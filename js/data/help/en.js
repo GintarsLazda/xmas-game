@@ -18,7 +18,7 @@ export default c => [
   {id:'sagatavot', title:'Preparation (before the guests arrive)', blocks:[
     {ol:['On the computer, open the game address with “?host” at the end, for example gintarslazda.github.io/xmas-game/?host. Next time, in the same browser, the address without “?host” is enough.',
          'Settings open. Under “Appearance” pick a style: Neon, Studio, Paper or 🎄 Christmas edition (available until ' + c.xmasDate + ').',
-         'Under “Questions” type your categories, questions, values and answers. There are sample questions you can use or replace. “+ Category” and “+ Question” add new ones.',
+         'Under “Questions” type your categories, questions, values and answers. There are sample questions you can use or replace. “+ Category” and “+ Question” add new ones (at most 5 questions per category).',
          'Under “⚔️ Tie-break questions” enter up to 3 questions in case 1st place ends in a tie.',
          'Under “Rules” choose how many seconds the buzzers stay locked after a question appears (time to read it) and whether wrong answers lose points.',
          'Optionally, under “🏆 Victory song” drag in an MP3 file and set where it should start. The file stays in your browser only and is not uploaded anywhere. Without a song, a fanfare plays.',
@@ -76,7 +76,7 @@ export default c => [
   {id:'taustini', title:'Keys (in the game window and host window)', blocks:[
     {keys:[['Enter or P', 'Correct'], ['N or Backspace', 'Wrong'], ['A', 'Show answer'], ['Esc', 'To the board / cancel question'],
            ['Space', 'Unlock the buzzers right away (no need to wait for the lock time)'],
-           ['Enter / Space / click', 'In the draw – to the board; in a tie – start the tie-break question'],
+           ['Enter / Space / click', 'In the draw – to the board; in a tie – start the tie-break question; on the hug screen – to the results'],
            ['Esc (in results)', 'Back to the board'], ['M (in results)', 'Pause / resume music']]},
   ]},
   {id:'jauna', title:'New game, reloading and several games', blocks:[

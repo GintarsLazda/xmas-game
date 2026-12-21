@@ -19,7 +19,7 @@ export default c => [
   {id:'sagatavot', title:'Sagatavošana (pirms viesi ierodas)', blocks:[
     {ol:['Datorā atver spēles adresi ar „?host” beigās, piemēram gintarslazda.github.io/xmas-game/?host. Nākamreiz tajā pašā pārlūkā pietiek ar adresi bez „?host”.',
          'Atveras Iestatījumi. Sadaļā „Izskats” izvēlies izskatu: Neons, Studija, Papīrs vai 🎄 Ziemassvētku edition (pieejama līdz ' + c.xmasDate + ').',
-         'Sadaļā „Jautājumi” ieraksti savas tēmas, jautājumus, vērtības un atbildes. Ir piemēra jautājumi, ko var izmantot vai aizstāt. „+ Tēma” un „+ Jautājums” pievieno jaunus.',
+         'Sadaļā „Jautājumi” ieraksti savas tēmas, jautājumus, vērtības un atbildes. Ir piemēra jautājumi, ko var izmantot vai aizstāt. „+ Tēma” un „+ Jautājums” pievieno jaunus (vienā tēmā ne vairāk kā 5 jautājumi).',
          'Sadaļā „⚔️ Izšķirošie jautājumi” ieraksti līdz 3 jautājumiem gadījumam, ja beigās 1. vietā ir neizšķirts.',
          'Sadaļā „Noteikumi” izvēlies, cik sekundes pogas ir bloķētas pēc jautājuma parādīšanās (laiks to izlasīt), un vai par nepareizu atbildi atņem punktus.',
          'Ja gribi, sadaļā „🏆 Uzvaras dziesma” ievelc MP3 failu un norādi, no kuras vietas sākt. Fails paliek tikai tavā pārlūkā, internetā tas netiek augšupielādēts. Bez dziesmas skan fanfaras.',
@@ -77,7 +77,7 @@ export default c => [
   {id:'taustini', title:'Taustiņi (spēles logā un vadītāja logā)', blocks:[
     {keys:[['Enter vai P', 'Pareizi'], ['N vai Backspace', 'Nepareizi'], ['A', 'Rādīt atbildi'], ['Esc', 'Uz tabulu / atcelt jautājumu'],
            ['Atstarpe', 'Atvērt pogas uzreiz (nav jāgaida bloķēšanas laiks)'],
-           ['Enter / Atstarpe / klikšķis', 'Izlozē – uz tabulu; neizšķirtā – sākt izšķirošo jautājumu'],
+           ['Enter / Atstarpe / klikšķis', 'Izlozē – uz tabulu; neizšķirtā – sākt izšķirošo jautājumu; apķeršanās ekrānā – uz rezultātiem'],
            ['Esc (rezultātos)', 'Atpakaļ uz tabulu'], ['M (rezultātos)', 'Mūzika pauze / turpināt']]},
   ]},
   {id:'jauna', title:'Jauna spēle, pārlāde un vairākas spēles', blocks:[

@@ -27,7 +27,7 @@ js/
   net/peer.js           PeerJS iestatījumi un makeClient (telefona / pults savienojums, kas pats atjaunojas)
   vendor/               PeerJS 1.5.5 un qrcode-generator 1.4.4 (MIT) – iebūvēti, nevis no CDN; nelabo
   landing.js            sākumlapa
-  help.js               instrukcijas lapa (?help): viss saturs SECTIONS masīvā; mainot spēli, atjauno arī to
+  help.js               instrukcijas lapa (?help): saturs js/data/help/<valoda>.js; mainot spēli, atjauno visas 3 valodas
   player.js             komandas telefons
   remote.js             vadītāja pults (telefons) un vadītāja logs (šis dators)
   host/                 TV / vadītājs
@@ -62,16 +62,19 @@ Cikliskie importi starp `host/*` moduļiem ir apzināti: funkcijas tiek sauktas 
 - `index.html?join=<peerId>&k=<key>` → **vadītāja pults** (`remoteMain`). Redz atbildes un var vadīt spēli.
 - `index.html?presenter=1` → **vadītāja logs** tajā pašā datorā (`remoteMain(..., local=true)`): tas pats pults UI, bet sazinās ar TV logu caur `BroadcastChannel('xmasPresenter_v1')`, nevis PeerJS. Taustiņi strādā arī tajā (ne ar Cmd/Ctrl/Alt). Spēles logs atbild uz `ping` ar `alive`; ja 5 s nav ziņu, vadītāja logs atkal gaida.
 - `index.html?help` → **Instrukcija** (`helpMain`): kam spēle domāta, sagatavošana, gaita, taustiņi, problēmas. Bez atbildēm,
-  tāpēc droši arī telefoniem; saites no sākumlapas, telefona pieteikšanās un Iestatījumiem (`helpUrl()`). Tēma – no vadītāja glabātuves.
+  tāpēc droši arī telefoniem; saites no sākumlapas, telefona pieteikšanās un Iestatījumiem (`helpUrl(theme)`). Izskats – no `&theme=` vai vadītāja glabātuves.
   Saites uz instrukciju no spēles ir `target=_blank` ar `rel=opener`: „← Uz spēli” aizver instrukcijas cilni un atgriežas atvērējā
   (atverot spēli vēlreiz, vecā spēles cilne apstātos). Telefons saitē padod izskatu (`&theme=`).
-- `index.html?inactive` → cilne apturēta: ja tajā pašā pārlūkā atver vēl vienu vadītāja cilni, vecākā saņem `{t:'hostHere'}` un pāriet uz šo ekrānu, lai divas cilnes nevadītu spēli (un nerādītu rezultātus) reizē.
+- `index.html?inactive` → cilne apturēta: ja tajā pašā pārlūkā atver vēl vienu vadītāja cilni, vecākā saņem `{t:'hostHere'}` un pāriet uz šo ekrānu, lai divas cilnes nevadītu spēli (un nerādītu rezultātus) reizē. Rāda saglabāto izskatu (`H.theme`).
 - `&ps=host:port` → izmanto lokālu PeerJS serveri (tikai testiem). Bez tā izmanto PeerJS bezmaksas mākoni (0.peerjs.com).
 
 ## Tīkls
 TV dators ir PeerJS "serveris" ar fiksētu ID `lvxmas-xxxxxxxx`. Telefoni ar to savienojas caur WebRTC DataChannel.
-- Telefons → TV: `{t:'join', id, name, re?}` (atbilde kļūdas gadījumā `{t:'err', msg}`), `{t:'buzz'}`, `{t:'remote', k}`, `{t:'ctl', a:'open'|'ok'|'bad'|'reveal'|'board'|'unlock', c?, r?}`
-- TV → telefons: `{t:'state', me, started, ...}` (pilns publiskais stāvoklis; `me` = šī telefona komandas indekss), pultij `{t:'host', ...}` (ar jautājumu, atbildi un tabulu)
+- Telefons → TV: `{t:'join', id, name, re?}` (atbilde kļūdas gadījumā `{t:'err', msg, vars?}` – `msg` ir latviskā atslēga, telefons to tulko), `{t:'buzz'}`, `{t:'remote', k}`,
+  `{t:'ctl', a:'open'|'ok'|'bad'|'reveal'|'board'|'unlock'|'final'|'music', c?, r?}` ('open' tikai, kad TV rāda spēli, nevis iestatījumus / QR logu)
+- TV → telefons: `{t:'state', me, started, ...}` (pilns publiskais stāvoklis; `me` = šī telefona komandas indekss), pultij `{t:'host', ...}` (ar jautājumu, atbildi un tabulu).
+  Vadītāja logam caur BroadcastChannel: tas pats `host` stāvoklis; `hello`/`ping`/`bye` → TV, `alive`/`hostHere` → logam.
+- Izšķirošā jautājuma laikā pogu spiedienus pieņem tikai no neizšķirtajām komandām (arī ja kāda pievienojas tagad).
 - Vienmēr tiek sūtīts **pilns stāvoklis**, nevis izmaiņas. Kurš nospieda pirmais, nosaka pēc tā, kad TV saņēma ziņu.
 - Klienti katras 2,5 s pārbauda savienojumu un paši pievienojas atkārtoti (`makeClient`).
 - Pēc TV lapas pārlādes PeerJS ID var būt vēl aizņemts, tāpēc `unavailable-id` tiek atkārtots ik 2,5 s
@@ -118,6 +121,7 @@ spēli, vadītājam jautā: turpināt / jauna spēle ar tām pašām komandām /
 ## Jautājumi
 Vienā tēmā max `MAX_QUESTIONS` (5) jautājumi: „+ Jautājums” 6. reizē rāda kļūdu tēmā; ielādējot no faila, liekos nogriež (ar paziņojumu).
 Vecos datos ar vairāk jautājumiem tēmā redzams brīdinājums (dati netiek dzēsti paši).
+Jautājuma / tēmas dzēšana spēles laikā izspēlētos nezaudē: `H.used` atslēgas pārbīda `remapUsed()`. Punktu labošana iestatījumos atceļ veco izšķirošā jautājuma uzvarētāju (`st.tbWinner`).
 
 ## Spēles fāzes (`G.phase`)
 `board` → (izvēlas jautājumu) → `reading` (pogas bloķētas `H.delay` sekundes; spiedējs par agru dabū 1 s sodu)
@@ -136,7 +140,8 @@ pip install playwright && python -m playwright install chromium
 python test/e2e.py    # 3. terminālis; ekrānšāviņi tiek saglabāti test/screens/
 # TEST_SONG=/ceļš/uz/faila.wav – pārbauda arī uzvaras dziesmu; CHROME_PATH=… – izmanto instalēto Chrome
 ```
-Gaidāmā izvade beidzas ar `reconnect after host reload OK` un `ERRORS []`.
+Gaidāmā izvade beidzas ar `tie-break OK` un `ERRORS []` (pa ceļam arī `cancel refund OK`, `languages OK`, `max questions OK`).
+Pēc teksta maiņas arī `python3 tools/i18n_keys.py` → `problems 0`.
 
 ## Publicēšana
 **Pirms katra commit, kas maina `js/` vai `css/`: `python3 tools/stamp.py`.** Tas index.html ieraksta versijas (`?v=<hash>`, import map),
