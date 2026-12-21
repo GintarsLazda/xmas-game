@@ -26,7 +26,7 @@ export function renderSetup(){
         h('button', {class:'gold', onclick: startGame}, '▶ Uz spēli'),
         h('button', {onclick: openPresenter}, '🖥 Atvērt vadītāja logu'),
         h('button', {onclick: () => { st.askNew = 'new'; renderSetup(); }}, '↺ Jauna spēle'),
-        h('a', {class:'helplink', href: helpUrl(), target:'_blank', rel:'noopener'}, '📖 Instrukcija')),
+        h('a', {class:'btn', href: helpUrl(), target:'_blank', rel:'noopener'}, '📖 Instrukcija')),
       themePanel(),
       h('div', {class:'panel', id:'teamsPanel'}, ...teamsPanelKids()),
       rulesPanel(), songPanel(), remotePanel(), questionsPanel(), tiebreakPanel(),

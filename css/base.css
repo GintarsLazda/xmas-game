@@ -5,8 +5,9 @@ html,body{margin:0;height:100%;background-color:var(--bg);color:var(--text);font
 body{background-image:var(--bgimg);background-attachment:fixed}
 h1,h2,h3{margin:.2em 0}
 
-button{font:inherit;cursor:pointer;border:0;border-radius:min(var(--radius),10px);padding:10px 16px;background:var(--card);color:var(--text)}
-button:hover{filter:brightness(1.15)}
+button,a.btn{font:inherit;cursor:pointer;border:0;border-radius:min(var(--radius),10px);padding:10px 16px;background:var(--card);color:var(--text)}
+a.btn{display:inline-block;text-decoration:none}
+button:hover,a.btn:hover{filter:brightness(1.15)}
 button:disabled{opacity:.35;cursor:default;filter:none}
 button.gold{background:var(--accent);color:var(--accent-ink);font-weight:700}
 button.ok{background:var(--ok);color:#00230e;font-weight:700}
