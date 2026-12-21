@@ -1,7 +1,7 @@
 /* How-to-play page in English (same structure as lv.js). c = {maxTeams, maxName, xmasDate}. */
 export default c => [
-  {id:'kas', title:'What is „Kurš zina?”', blocks:[
-    {p:'„Kurš zina?” (Latvian for “Who knows?”) is a quiz for a family or friends’ evening, in the style of the TV show Jeopardy. The big screen (TV) shows a board of categories and questions worth 100 to 500 points. Teams play with their own phones – each phone becomes a big buzzer to press when you know the answer.'},
+  {id:'kas', title:'What is “Who Knows?”', blocks:[
+    {p:'“Who Knows?” (in Latvian „Kurš zina?”) is a quiz for a family or friends’ evening, in the style of the TV show Jeopardy. The big screen (TV) shows a board of categories and questions worth 100 to 500 points. Teams play with their own phones – each phone becomes a big buzzer to press when you know the answer.'},
     {p:'The team that buzzes first answers. A correct answer earns the points, a wrong one loses them, and then the other teams get a chance. The team with the most points wins.'},
     {ul:['Teams: 2 to ' + c.maxTeams + ' (one or more people per team, sharing one phone).',
          'Host: one person who reads the questions, judges the answers and runs the game from the computer.',

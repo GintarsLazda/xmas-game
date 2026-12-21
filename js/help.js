@@ -4,7 +4,7 @@ import { h, mount } from './lib/dom.js';
 import { lsGet } from './lib/storage.js';
 import { baseUrl, params } from './lib/util.js';
 import { STORAGE, MAX_TEAMS, MAX_NAME, XMAS_UNTIL } from './config.js';
-import { applyTheme, brandEl } from './lib/theme.js';
+import { applyTheme, brandEl, appName } from './lib/theme.js';
 import { t, getLang, onLangChange, langSwitch } from './lib/i18n.js';
 import LV from './data/help/lv.js';
 import EN from './data/help/en.js';
@@ -27,7 +27,7 @@ function block(b){
 
 function render(){
   const sections = CONTENT[getLang()](ctx);
-  document.title = t('Instrukcija') + ' – Kurš zina?';
+  document.title = t('Instrukcija') + ' – ' + appName();
   const back = baseUrl() + (params.get('ps') ? '?ps=' + params.get('ps') : '');
   mount(h('div', {class:'help'},
     h('div', {class:'help-top'}, brandEl('44px'), h('div', {class:'grow'}), langSwitch(), h('a', {class:'btnlink', href: back}, t('← Uz spēli'))),

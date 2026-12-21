@@ -3,7 +3,7 @@
 import { h, mount, isTyping } from './lib/dom.js';
 import { baseUrl, withTestServer, medal } from './lib/util.js';
 import { makeClient } from './net/peer.js';
-import { applyTheme } from './lib/theme.js';
+import { applyTheme, appName } from './lib/theme.js';
 import { PRESENTER_CHANNEL, TIMING } from './config.js';
 import { t, tk, onLangChange, langSwitch } from './lib/i18n.js';
 
@@ -20,7 +20,7 @@ export function remoteMain(hostId, key, local){
       hello(); setInterval(()=>{ if (S) bc.postMessage({t:'ping'}); else hello(); }, TIMING.presenterPingMs);
       window.addEventListener('pagehide', ()=>{ try{ bc.postMessage({t:'bye'}); }catch(e){} });
       client = { send(d){ bc.postMessage(d); return true; } };
-      const setTitle = () => { document.title = t('Vadītāja logs') + ' – Kurš zina?'; };
+      const setTitle = () => { document.title = t('Vadītāja logs') + ' – ' + appName(); };
       setTitle(); onLangChange(setTitle);
       document.addEventListener('keydown', e=>{
         if (!S || isTyping(e)) return;

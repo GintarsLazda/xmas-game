@@ -32,7 +32,13 @@ let lang = detect();
 document.documentElement.lang = lang;
 const listeners = new Set();
 
+/* Cilnes virsraksts: spēles nosaukums šajā valodā (lapas ar savu virsrakstu – instrukcija, vadītāja logs – to pārraksta) */
+const NAMES = ['Kurš zina?', EN['Kurš zina'] + '?', RU['Kurš zina'] + '?'];
+const syncTitle = () => { if (NAMES.includes(document.title)) document.title = t('Kurš zina') + '?'; };
+listeners.add(syncTitle);
+
 export const getLang = () => lang;
+syncTitle();
 
 /** Atzīmē tekstu, ko tulko vēlāk (ar t(mainīgais)), lai tests to atrastu vārdnīcās */
 export const tk = s => s;

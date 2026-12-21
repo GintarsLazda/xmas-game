@@ -10,7 +10,7 @@ import { removeTeams, resetGame } from '../teams.js';
 import { joinUrl, remoteUrl } from '../links.js';
 import { startGame, openPresenter } from '../render.js';
 import { TIEBREAK_MAX } from '../tiebreak.js';
-import { brandEl, applyTheme, effectiveTheme } from '../../lib/theme.js';
+import { brandEl, applyTheme, effectiveTheme, appName } from '../../lib/theme.js';
 import { availableThemes } from '../../config.js';
 import { statusEl } from './board.js';
 import { t, langSwitch } from '../../lib/i18n.js';
@@ -21,7 +21,7 @@ export function renderSetup(){
     st.askNew ? newGameEl() : null,
     h('div', {class:'setup'},
       h('div', {class:'row'},
-        h('h1', {style:'flex:1;margin:0', 'aria-label':'Kurš zina? – ' + t('iestatījumi')}, brandEl('48px')),
+        h('h1', {style:'flex:1;margin:0', 'aria-label':appName() + ' – ' + t('iestatījumi')}, brandEl('48px')),
         h('span', {id:'setupStatus'}, statusEl()),
         langSwitch()),
       h('div', {class:'row'},

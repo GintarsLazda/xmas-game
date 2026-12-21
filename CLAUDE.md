@@ -87,7 +87,7 @@ LV / EN / RU. **Katra ierīce izvēlas savu** (TV, katrs telefons, pults) ar pā
 - Teksts, ko tulko vēlāk (TV kļūdas telefonam, savienojuma statusi, konstantes), tiek atzīmēts ar `tk('…')`. TV telefonam sūta latvisko
   atslēgu (`{t:'err', msg, vars}`), telefons to tulko savā valodā. Stāvoklī nesūta gatavus tekstus (izšķirošajam – `tbq: [n, no]`).
 - Pēc jebkura UI teksta maiņas: `python3 tools/i18n_keys.py` (jābūt `problems 0`), un pievieno tulkojumu abām vārdnīcām.
-- Jautājumi un komandu nosaukumi netiek tulkoti. Logo „Kurš zina?” paliek visās valodās.
+- Jautājumi un komandu nosaukumi netiek tulkoti. Spēles nosaukums tiek tulkots: Kurš zina? / Who Knows? / Кто знает? (`appName()`, logo `brandEl`, cilnes virsraksts).
 - Mainīgo nosaukumu `t` nelieto citam nolūkam (komandai – `tm`), citādi tas aizsedz `t()`.
 
 ## Izskats

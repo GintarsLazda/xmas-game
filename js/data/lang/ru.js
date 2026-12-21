@@ -2,6 +2,7 @@
    Проверка: python3 tools/i18n_keys.py */
 export default {
   '+ Jautājums': '+ Вопрос',
+  'Kurš zina': 'Кто знает',
   'Vienā tēmā var būt ne vairāk kā {max} jautājumi.': 'В одной теме может быть не больше {max} вопросов.',
   'Šajā tēmā ir {n} jautājumi – atļauti ne vairāk kā {max}. Izdzēs liekos.': 'В этой теме вопросов: {n} – можно не больше {max}. Удалите лишние.',
   'Vienā tēmā var būt ne vairāk kā {max} jautājumi. Lieko neielādēja tēmās: {list}': 'В одной теме может быть не больше {max} вопросов. Лишние не загружены в темах: {list}',
