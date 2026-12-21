@@ -2531,8 +2531,19 @@ if (params.get('presenter')) {
 } else if (params.get('join')) {
   if (params.get('k')) remoteMain(params.get('join'), params.get('k'));
   else playerMain(params.get('join'));
-} else {
+} else if (params.has('host') || localStorage.getItem('xmasHost_v1') != null) {
+  // vadītāja režīms: ar ?host vai pārlūkā, kur spēle jau ir iestatīta (Mac)
   hostMain();
+} else {
+  landingMain();
+}
+
+/* Tukša adrese citā ierīcē (piem., telefonā) – nerāda jautājumus, tikai aicina noskenēt QR */
+function landingMain(){
+  mount(h('div',{class:'ph', style:'justify-content:center;gap:18px'},
+    h('div',{style:'font-size:72px',text:'🎄'}),
+    h('h1',{style:'color:var(--gold);margin:0',text:'Ziemassvētku spēle'}),
+    h('div',{class:'msg',text:'Lai pievienotos, noskenē QR kodu uz lielā ekrāna.'})));
 }
 
 /* ============================================================
@@ -2555,6 +2566,7 @@ function hostMain(){
 
   let view = 'setup';           // 'setup' | 'game'
   let showJoin = false;
+  let showRemoteQr = false;
   let G = freshG();
   let qid = 0;
   let peer = null, peerOk = false, peerMsg = 'Savienojas ar serveri…', idRetries = 0;
@@ -2904,7 +2916,9 @@ function hostMain(){
 
     const remoteUrl = baseUrl() + '?join=' + encodeURIComponent(H.peerId) + '&k=' + H.key + (params.get('ps')?'&ps='+params.get('ps'):'');
     const remoteBox = h('div',{class:'panel'},
-      h('h2',{text:'Vadītāja pults (tavam telefonam)'}),
+      h('div',{class:'row'}, h('h2',{style:'flex:1',text:'Vadītāja pults (tavam telefonam)'}),
+        h('button',{onclick:()=>{ showRemoteQr=!showRemoteQr; renderSetup(); }}, showRemoteQr ? 'Paslēpt QR kodu' : '📱 Rādīt QR kodu')),
+      !showRemoteQr ? h('div',{class:'muted',text:'QR kods ir paslēpts, lai to nenoskenētu spēlētāji (ar to redz atbildes). Rādi to tikai tad, kad ekrānu neredz citi.'}) :
       h('div',{class:'row', style:'align-items:flex-start'}, qrSvg(remoteUrl, 4),
         h('div',{style:'flex:1;min-width:240px;display:flex;flex-direction:column;gap:8px'},
           h('p',{text:'Noskenē ar savu telefonu: tur redzēsi pareizo atbildi un varēsi spiest ✓ / ✗ un izvēlēties jautājumus, nestaigājot pie datora.'}),

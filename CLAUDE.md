@@ -12,7 +12,9 @@ Lietotāja valoda ir latviešu, un visam UI tekstam jābūt latviski.
 - `test/peer-server.js`: lokāls PeerJS signalizācijas serveris testiem (127.0.0.1:9000).
 
 ## Režīmi (pēc URL)
-- `index.html` → **TV / vadītājs** (`hostMain`). Glabā stāvokli `localStorage` atslēgā `xmasHost_v1`
+- `index.html` bez parametriem → **sākumlapa** („noskenē QR kodu”, `landingMain`), lai telefoni neredzētu jautājumus.
+  Izņēmums: pārlūkā, kurā jau ir `xmasHost_v1` (vadītāja Mac), atveras vadītāja režīms.
+- `index.html?host` → **TV / vadītājs** (`hostMain`). Glabā stāvokli `localStorage` atslēgā `xmasHost_v1`
   (komandas `{id, name, color}`, punkti, jautājumi, izspēlētie jautājumi, `peerId`, pults `key`).
   Komandas netiek iestatītas iepriekš: tās izveidojas, kad telefons piesakās ar nosaukumu (max 8, nosaukumi unikāli).
 - `index.html?join=<peerId>` → **komandas telefons** (`playerMain`). Ievada nosaukumu → „Gatavi!” → gaida spēles sākumu (`started`) → poga.

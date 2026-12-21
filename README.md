@@ -4,7 +4,7 @@ Viktorīna "Savas spēles" stilā: jautājumu tabula uz TV, komandu telefoni kā
 
 ## Palaišana
 1. Publicē repo ar GitHub Pages (Settings → Pages → `main` / root).
-2. Atver `https://<lietotājs>.github.io/<repo>/` klēpjdatorā, kas pieslēgts TV.
+2. Atver `https://<lietotājs>.github.io/<repo>/?host` klēpjdatorā, kas pieslēgts TV (pēc pirmās reizes tajā pašā pārlūkā pietiek ar adresi bez `?host`). Citās ierīcēs adrese bez `?host` rāda tikai aicinājumu noskenēt QR kodu.
 3. Iestatījumos sagatavo jautājumus, tad spied **▶ Uz spēli**.
 4. Komandas noskenē QR kodu, telefonā ievada savu komandas nosaukumu un spiež **Gatavi!**. Uz ekrāna redzams, kuras komandas ir pieteikušās un gaida. Kad visi ir klāt, spied **Aiziet!**.
 5. Vadītāja pults QR kods ir Iestatījumos (tavam telefonam).

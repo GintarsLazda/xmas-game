@@ -11,10 +11,17 @@ async def main():
             return b.new_context(viewport={'width':1280,'height':720})
         hc=await ctx_page(); host=await hc.new_page()
         host.on('pageerror', lambda e: errs.append('HOST '+str(e)))
-        await host.goto(BASE+'?'+PS)
+        # a phone opening the plain address sees only the "scan QR" page, no questions
+        lc=await b.new_context(viewport={'width':390,'height':800}); lp=await lc.new_page()
+        await lp.goto(BASE+'?'+PS); await lp.wait_for_selector('text=noskenē QR kodu')
+        txt=await lp.inner_text('body'); assert 'Bluķi' not in txt and 'Iestatījumi' not in txt, txt
+        await lp.screenshot(path='test/screens/p_landing.png'); await lc.close()
+        print('plain address on phone: landing page only')
+        await host.goto(BASE+'?host&'+PS)
         await host.wait_for_selector('text=Gaida komandas', timeout=15000)
         pid = await host.evaluate("JSON.parse(localStorage.getItem('xmasHost_v1')).peerId")
         key = await host.evaluate("JSON.parse(localStorage.getItem('xmasHost_v1')).key")
+        assert 'Nerādi šo kodu' not in await host.inner_text('body'), 'remote QR should be hidden by default'
         await host.screenshot(path='test/screens/s_setup.png', full_page=False)
         await host.click('text=▶ Uz spēli >> nth=0')
         await host.wait_for_selector('.joinbox')
