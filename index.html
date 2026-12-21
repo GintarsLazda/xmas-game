@@ -2380,6 +2380,8 @@ h1,h2,h3{margin:.2em 0}
 .joinbox{display:flex;gap:40px;align-items:center;flex-wrap:wrap;justify-content:center}
 .qr{background:#fff;padding:14px;border-radius:16px;line-height:0}
 .qr svg{width:min(42vh,360px);height:auto}
+.qr.small svg{width:170px}
+.joinqr{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:#0b1f15;border-radius:12px;padding:12px}
 .joinlist{display:flex;flex-direction:column;gap:8px;min-width:260px}
 .joinlist div{padding:8px 12px;border-radius:10px;background:var(--bg2);border-left:6px solid var(--c);font-size:20px}
 .url{font-family:monospace;font-size:14px;word-break:break-all;color:var(--muted);max-width:420px}
@@ -2512,7 +2514,7 @@ function baseUrl(){ return location.href.split('#')[0].split('?')[0]; }
 function qrSvg(text, cell){
   if (typeof qrcode !== 'function') return h('div',{style:'color:#000;padding:20px',text:'QR nav pieejams'});
   const q = qrcode(0,'M'); q.addData(text); q.make();
-  const d = h('div',{class:'qr'}); d.innerHTML = q.createSvgTag({cellSize:cell||6, margin:2}); return d;
+  const d = h('div',{class:'qr'+(cell && cell<5 ? ' small' : '')}); d.innerHTML = q.createSvgTag({cellSize:cell||6, margin:2}); return d;
 }
 /* optional test override: ?ps=host:port uses a local PeerJS server */
 function peerOpts(){
@@ -2844,7 +2846,7 @@ function hostMain(){
   }
 
   function joinEl(){
-    const url = baseUrl() + '?join=' + encodeURIComponent(H.peerId) + (params.get('ps')?'&ps='+params.get('ps'):'');
+    const url = joinUrl();
     const list = h('div',{class:'joinlist'},
       h('h2',{text:`Komandas (${H.teams.length})`}),
       H.teams.length ? H.teams.map(t=> h('div',{style:'--c:'+t.color},
@@ -2867,13 +2869,20 @@ function hostMain(){
     if (tp && !tp.contains(document.activeElement)) tp.replaceChildren(...teamsPanelKids());
   }
 
+  function joinUrl(){ return baseUrl() + '?join=' + encodeURIComponent(H.peerId) + (params.get('ps')?'&ps='+params.get('ps'):''); }
+
   function teamsPanelKids(){
     return [
       h('div',{class:'row'}, h('h2',{style:'flex:1',text:`Komandas (${H.teams.length})`}),
         H.teams.length ? h('button',{class:'bad', onclick:()=>{ if(confirm('Noņemt visas komandas? Telefoniem būs jāpiesakās no jauna.')) removeTeams(H.teams.map((_,i)=>i)); }},'Noņemt visas') : null),
+      h('div',{class:'joinqr'}, qrSvg(joinUrl(), 4),
+        h('div',{style:'flex:1;min-width:220px;display:flex;flex-direction:column;gap:6px'},
+          h('b',{style:'font-size:20px;color:var(--gold)',text:'📱 Komandām: noskenējiet šo QR kodu'}),
+          h('div',{text:'Telefonā ievadiet komandas nosaukumu un spiediet „Gatavi!”. Komanda parādīsies šeit.'}),
+          h('div',{class:'url',text:joinUrl()}))),
       H.teams.length
         ? h('div',{class:'teamrow muted'}, h('span'), h('span',{text:'Nosaukums'}), h('span',{text:'Krāsa'}), h('span',{text:'Punkti'}), h('span'))
-        : h('div',{class:'muted',text:'Komandas piesakās pašas: spied „▶ Uz spēli”, komandas noskenē QR kodu un telefonā ievada savu nosaukumu.'}),
+        : h('div',{class:'muted',text:'Vēl neviena komanda nav pieteikusies.'}),
       H.teams.map((t,i)=> h('div',{class:'teamrow'},
         h('span',{class:'dot '+(isOnline(t)?'on':'off'), title: isOnline(t)?'Telefons pievienots':'Nav pievienots'}),
         h('input',{value:t.name, maxlength:24, oninput:e=>{t.name=e.target.value; save(); broadcast();}}),
@@ -3182,13 +3191,18 @@ function remoteMain(hostId, key, local){
     c => { online=true; c.send({t:'remote', k:key}); render(); },
     d => { if (d && d.t==='host'){ S=d; render(); } },
     s => { if (s){ online=false; status=s; } render(); });
-  const title = local ? '🖥 Vadītāja logs' : '🎄 Vadītāja pults';
+  const title = local ? '🖥 Vadītāja logs' : '🎛 Vadītāja pults';
+  // telefona pultij: skaidri pasaka, ka tā ir tikai vadītājam, un piedāvā ceļu komandām, kas noskenējušas nepareizo kodu
+  const intro = () => local ? null : h('div',{class:'muted',style:'font-size:14px;display:flex;flex-direction:column;gap:4px;align-items:flex-start'},
+    h('span',{text:'Tikai spēles vadītājam – šeit redzamas pareizās atbildes.'}),
+    h('button',{class:'link',style:'padding:0', onclick:()=>{ location.href = baseUrl() + '?join=' + encodeURIComponent(hostId) + (params.get('ps')?'&ps='+params.get('ps'):''); }},
+      'Esat komanda? Pievienojieties šeit →'));
   const cls = local ? 'rm pc' : 'rm';
   const ctl = (a, extra) => client.send(Object.assign({t:'ctl', a}, extra||{}));
 
   function render(){
     if (!online || !S){
-      mount(h('div',{class:cls}, h('h2',{text:title}), h('div',{class:'spin'}), h('div',{class:'muted',text: online?'Gaida atļauju…':status})));
+      mount(h('div',{class:cls}, h('h2',{text:title}), intro(), h('div',{class:'spin'}), h('div',{class:'muted',text: online?'Gaida atļauju…':status})));
       return;
     }
     const T=S.teams;
@@ -3203,7 +3217,7 @@ function remoteMain(hostId, key, local){
         const v=c.vals[r];
         grid.append(v ? h('button',{disabled:v.used, onclick:()=>ctl('open',{c:ci,r})}, v.used?'·':String(v.v)) : h('div'));
       });
-      body=[h('div',{class:'q',text: T[S.chooser] ? 'Izvēlas: '+T[S.chooser].name : 'Vēl nav komandu'}), grid];
+      body=[h('div',{class:'q',text: T[S.chooser] ? 'Izvēlas: '+T[S.chooser].name : 'Komandas vēl nav pieteikušās'}), grid];
     } else {
       let st='';
       if (S.phase==='reading') st='Pogas vēl bloķētas…';
@@ -3225,7 +3239,7 @@ function remoteMain(hostId, key, local){
           h('button',{class:S.phase==='reveal'?'gold':'', onclick:()=>ctl('board')}, S.phase==='reveal'?'Uz tabulu →':'Atcelt jautājumu'))
       ];
     }
-    mount(h('div',{class:cls}, h('h2',{text:title}), scores, ...body,
+    mount(h('div',{class:cls}, h('h2',{text:title}), intro(), scores, ...body,
       local ? h('div',{class:'muted',style:'font-size:13px',text:'Taustiņi: Enter = pareizi · N = nepareizi · A = atbilde · Esc = uz tabulu · Atstarpe = atvērt pogas'}) : null));
   }
   render();

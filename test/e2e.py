@@ -21,7 +21,9 @@ async def main():
         await host.wait_for_selector('text=Gaida komandas', timeout=15000)
         pid = await host.evaluate("JSON.parse(localStorage.getItem('xmasHost_v1')).peerId")
         key = await host.evaluate("JSON.parse(localStorage.getItem('xmasHost_v1')).key")
-        assert 'Nerādi šo kodu' not in await host.inner_text('body'), 'remote QR should be hidden by default'
+        body = await host.inner_text('body')
+        assert 'Nerādi šo kodu' not in body, 'remote QR should be hidden by default'
+        assert 'Komandām: noskenējiet šo QR kodu' in body, 'team QR should be on the settings page'
         await host.screenshot(path='test/screens/s_setup.png', full_page=False)
         await host.click('text=▶ Uz spēli >> nth=0')
         await host.wait_for_selector('.joinbox')
