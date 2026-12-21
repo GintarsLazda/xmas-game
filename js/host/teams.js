@@ -5,6 +5,7 @@ import { broadcast } from './network.js';
 import { refresh } from './render.js';
 import { endDraw } from './draw.js';
 import { endFinale } from './finale.js';
+import { cancelTiebreak } from './tiebreak.js';
 import { cleanName } from '../lib/util.js';
 import { MAX_TEAMS, MAX_NAME } from '../config.js';
 
@@ -34,6 +35,7 @@ export function joinTeam(d){
 
 /** Noņem komandas pēc indeksiem. Indeksi mainās, tāpēc iesāktais jautājums tiek atcelts. */
 export function removeTeams(idxs){
+  cancelTiebreak();   // komandu indeksi mainās
   if (st.G.phase !== 'board') resetQuestion();
   for (const i of [...idxs].sort((a, b) => b - a)){
     H.teams.splice(i, 1); H.scores.splice(i, 1);
@@ -47,6 +49,7 @@ export function removeTeams(idxs){
 export function resetGame(keepTeams){
   if (st.fin) endFinale();
   if (st.draw) endDraw();
+  cancelTiebreak();
   resetQuestion();
   if (!keepTeams) H.teams = [];
   Object.assign(H, {scores: H.teams.map(() => 0), used: {}, chooser: 0, drawn: false, firstAnswer: null});

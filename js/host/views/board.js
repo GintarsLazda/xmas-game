@@ -7,11 +7,12 @@ import { openQ, openBuzzers, correct, wrong, reveal, toBoard } from '../game.js'
 import { startFinale } from '../finale.js';
 import { openPresenter, openJoin, showSetup } from '../render.js';
 import { joinEl } from './join.js';
-import { drawEl, finaleEl } from './show.js';
+import { drawEl, finaleEl, tiebreakEl } from './show.js';
+import { tiebreakQuestions } from '../tiebreak.js';
 
 export function renderGame(){
   const G = st.G;
-  const overlay = st.showJoin ? joinEl() : st.draw ? drawEl() : st.fin ? finaleEl() : null;
+  const overlay = st.showJoin ? joinEl() : st.draw ? drawEl() : st.fin ? finaleEl() : st.tb && st.tb.intro ? tiebreakEl() : null;
   mount(
     h('div', {class:'tv'}, topBar(), boardEl(), scoresEl()),
     G.phase !== 'board' ? questionEl() : null,
@@ -72,7 +73,8 @@ function questionEl(){
       G.bonus ? h('div', {class:'qstatus muted', style:'font-size:.55em', text:'🎉 Izlozes balva: pirmais jautājums – pirmie atbild jūs'}) : null];
   } else {
     status = [
-      G.result && G.result.ok ? h('div', {class:'qstatus', style:'color:var(--ok)', text:`✓ ${T[G.result.team].name} +${q[0]}`}) : null,
+      G.result && G.result.ok ? h('div', {class:'qstatus', style:'color:var(--ok)',
+        text: G.tb != null ? `🏆 ${T[G.result.team].name} uzvar!` : `✓ ${T[G.result.team].name} +${q[0]}`}) : null,
       h('div', {class:'qanswer', text:'Atbilde: ' + q[2]})];
   }
   const order = h('div', {class:'order'},
@@ -86,9 +88,12 @@ function questionEl(){
     h('button', {class:'ok', disabled: G.phase !== 'answering', onclick: correct}, '✓ Pareizi'),
     h('button', {class:'bad', disabled: G.phase !== 'answering', onclick: wrong}, '✗ Nepareizi'),
     G.phase !== 'reveal' ? h('button', {onclick: reveal}, 'Rādīt atbildi') : null,
-    h('button', {class: G.phase === 'reveal' ? 'gold' : '', onclick: toBoard}, G.phase === 'reveal' ? 'Uz tabulu →' : 'Atcelt'));
+    h('button', {class: G.phase === 'reveal' ? 'gold' : '', onclick: toBoard},
+      G.tb != null ? (G.phase === 'reveal' ? 'Tālāk →' : 'Izlaist') : G.phase === 'reveal' ? 'Uz tabulu →' : 'Atcelt'));
   return h('div', {class:'qwrap'},
-    h('div', {class:'qmeta', text:`${H.cats[G.c].name} · ${q[0]}`}),
+    h('div', {class:'qmeta', text: G.tb != null
+      ? `⚔️ Izšķirošais jautājums ${G.tb + 1}/${tiebreakQuestions().length} · spēlē: ${st.tb.teams.map(i => T[i].name).join(', ')}`
+      : `${H.cats[G.c].name} · ${q[0]}`}),
     h('div', {class:'qtext', text:q[1]}),
     ...status, order, ctrls,
     hideCtrls ? null : h('div', {class:'keys', text:'Taustiņi: Enter = pareizi · N = nepareizi · A = atbilde · Esc = uz tabulu · Atstarpe = atvērt pogas'}));

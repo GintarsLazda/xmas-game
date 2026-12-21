@@ -8,6 +8,7 @@ import { handleCtl } from './controls.js';
 import { refresh } from './render.js';
 import { peerOpts } from '../net/peer.js';
 import { rand, baseUrl } from '../lib/util.js';
+import { tiebreakQuestions } from './tiebreak.js';
 import { PRESENTER_CHANNEL, TIMING } from '../config.js';
 
 let peer = null, peerOk = false, peerMsg = 'Savienojas ar serveri…', idRetries = 0;
@@ -54,14 +55,16 @@ export function publicState(conn){
     t: 'state', qid: st.qid,
     me: me >= 0 ? me : null,                         // šī telefona komandas indekss
     started: st.view === 'game' && !st.showJoin,     // telefoni rāda pogu tikai, kad spēle sākta
-    draw: st.draw ? {n: st.draw.n, winner: st.draw.winner} : null,
+    draw: st.draw ? {n: st.draw.n, winner: st.draw.winner, tie: !!st.draw.tie} : null,
     final: st.fin ? {rows: st.fin.rows, shown: st.fin.shown, drum: !!st.fin.drum, champ: st.fin.champ} : null,
     over: allUsed(),
     teams: H.teams.map((t, i) => ({name: t.name, color: t.color, score: H.scores[i] || 0, online: isOnline(t)})),
     phase: G.phase, order: G.order, blocked: [...G.blocked], answering: G.answering, chooser: H.chooser,
     bonus: G.bonus,                                  // izlozes uzvarētājs atbild pirmais (bez pogas)
     firstAnswer: bonusTeam() >= 0 ? bonusTeam() : null,   // kurai komandai vēl ir šīs tiesības
-    val: q ? q[0] : null, cat: G.c != null ? H.cats[G.c].name : null,
+    val: G.tb != null ? '⚔️' : q ? q[0] : null,
+    cat: G.tb != null ? 'Izšķirošais jautājums ' + (G.tb + 1) + '/' + tiebreakQuestions().length : G.c != null ? H.cats[G.c].name : null,
+    tb: st.tb ? {teams: st.tb.teams, n: st.tb.n + 1, of: tiebreakQuestions().length, intro: st.tb.intro} : null,
   };
 }
 /** Vadītājam: + jautājums, atbilde, tabula, skaņas stāvoklis */

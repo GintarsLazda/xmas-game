@@ -3,7 +3,7 @@
    st       – īslaicīgais stāvoklis: ekrāns, pašreizējais jautājums (st.G), izloze, rezultāti
    teamConn – team.id → PeerJS savienojums */
 import { STORAGE, TEAM_COLORS } from '../config.js';
-import { DEFAULT_CATEGORIES } from '../data/questions.js';
+import { DEFAULT_CATEGORIES, DEFAULT_TIEBREAK } from '../data/questions.js';
 import { lsGet, lsSet } from '../lib/storage.js';
 import { rand } from '../lib/util.js';
 
@@ -18,6 +18,8 @@ export const st = {
   G: freshQuestion(),     // pašreizējais jautājums
   qid: 0,                 // palielinās katru reizi, kad pogas atveras no jauna
   draw: null,             // izloze: {n: 5…1, winner: null | komandas indekss}
+  tb: null,               // izšķirošais jautājums: {teams:[indeksi], n: kurš jautājums, intro: rāda ievada ekrānu}
+  tbWinner: null,         // komanda, kas uzvarēja izšķirošajā jautājumā / izlozē (rezultātos 1. vieta)
   fin: null,              // rezultāti: {rows:[{i,place,score}] labākais pirmais, shown, others, drum, champ}
 };
 
@@ -30,6 +32,7 @@ function loadHost(){
     peerId: null, key: null,
   };
   if (!Array.isArray(H.teams) || H.teams.some(t => !t || !t.id)){ H.teams = []; H.scores = []; H.chooser = 0; }  // vecais formāts
+  if (!Array.isArray(H.tiebreak)) H.tiebreak = clone(DEFAULT_TIEBREAK);
   if (!H.peerId) H.peerId = 'lvxmas-' + rand(8);
   if (!H.key) H.key = rand(10);
   return H;
@@ -40,12 +43,17 @@ export function save(){ lsSet(STORAGE.host, H); }
 
 /* ---------- jautājums ---------- */
 export function freshQuestion(){
-  return {phase:'board', c:null, r:null, order:[], blocked:new Set(), early:new Set(), openAt:0, answering:null, timer:null, result:null, bonus:false};
+  return {phase:'board', c:null, r:null, tb:null, order:[], blocked:new Set(), early:new Set(), openAt:0, answering:null, timer:null, result:null, bonus:false};
 }
 /** Atceļ iesākto jautājumu (taimeri ieskaitot) */
 export function resetQuestion(){ clearTimeout(st.G.timer); st.G = freshQuestion(); }
 export function qKey(c, r){ return c + '-' + r; }
-export function curQ(){ const G = st.G; return G.c == null ? null : H.cats[G.c].qs[G.r]; }
+/** Pašreizējais jautājums [vērtība, jautājums, atbilde]; izšķirošajam jautājumam vērtība 0 */
+export function curQ(){
+  const G = st.G;
+  if (G.tb != null){ const t = H.tiebreak.filter(q => q && String(q[0] || '').trim())[G.tb]; return t ? [0, t[0], t[1]] : null; }
+  return G.c == null ? null : H.cats[G.c].qs[G.r];
+}
 export function allUsed(){ return H.cats.every((c, ci) => c.qs.every((_, ri) => H.used[qKey(ci, ri)])); }
 export function gameInProgress(){ return H.scores.some(x => x) || Object.keys(H.used).length > 0; }
 
@@ -64,9 +72,9 @@ export function syncScores(){
   for (const [id, conn] of teamConn) if (!H.teams.some(t => t.id === id)){ teamConn.delete(id); conn.teamId = null; }
 }
 
-/** Vietas: labākais pirmais; vienādi punkti = vienāda vieta */
-export function ranking(){
-  const sc = i => H.scores[i] || 0;
+/** Vietas: labākais pirmais; vienādi punkti = vienāda vieta. winner – izšķirošā jautājuma uzvarētājs (stāv augstāk par neizšķirtajiem) */
+export function ranking(winner = null){
+  const pts = i => H.scores[i] || 0, sc = i => pts(i) + (i === winner ? .5 : 0);
   const idx = H.teams.map((_, i) => i).sort((a, b) => sc(b) - sc(a));
-  return idx.map(i => ({i, score: sc(i), place: 1 + idx.filter(j => sc(j) > sc(i)).length}));
+  return idx.map(i => ({i, score: pts(i), place: 1 + idx.filter(j => sc(j) > sc(i)).length}));
 }

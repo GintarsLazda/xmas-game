@@ -6,6 +6,7 @@ import { startFinale, endFinale } from './finale.js';
 import { toggleSong } from './audio.js';
 import { broadcast } from './network.js';
 import { isTyping } from '../lib/dom.js';
+import { startTiebreakQuestion } from './tiebreak.js';
 
 const music = () => { toggleSong(H.songStart, !!(st.fin && st.fin.champ)); setTimeout(broadcast, 50); };
 
@@ -15,7 +16,7 @@ export function handleCtl(d){
   switch (d.a){
     case 'open': {
       const c = +d.c, r = +d.r;
-      if (G.phase === 'board' && !st.draw && !st.fin && H.cats[c] && H.cats[c].qs[r] && !H.used[qKey(c, r)]) openQ(c, r);
+      if (G.phase === 'board' && !st.draw && !st.fin && !st.tb && H.cats[c] && H.cats[c].qs[r] && !H.used[qKey(c, r)]) openQ(c, r);
       break;
     }
     case 'ok':     correct(); break;
@@ -25,7 +26,8 @@ export function handleCtl(d){
     case 'final':  startFinale(); break;
     case 'music':  music(); break;
     case 'board':
-      if (st.fin) endFinale();
+      if (st.tb && st.tb.intro) startTiebreakQuestion();
+      else if (st.fin) endFinale();
       else if (st.draw){ if (st.draw.winner != null) endDraw(); }
       else toBoard();
       break;
@@ -38,6 +40,7 @@ export function installKeyboard(){
   document.addEventListener('keydown', e => {
     if (st.view !== 'game' || st.showJoin || isTyping(e)) return;
     const k = e.key.toLowerCase();
+    if (st.tb && st.tb.intro){ if (k === 'enter' || k === ' '){ e.preventDefault(); startTiebreakQuestion(); } return; }
     if (st.fin){ if (k === 'escape') endFinale(); else if (k === 'm') music(); return; }
     if (st.draw){ if (st.draw.winner != null && ['enter', ' ', 'escape'].includes(k)){ e.preventDefault(); endDraw(); } return; }
     if (k === 'enter' || k === 'p') correct();

@@ -37,3 +37,11 @@ export const DEFAULT_CATEGORIES = [
     [500,'Kā sauc vācu Ziemassvētku kūku ar žāvētiem augļiem un pūdercukuru?','Štolle'],
   ]},
 ];
+
+/** Izšķirošie jautājumi, ja beigās 1. vietā ir vairākas komandas ar vienādiem punktiem: [jautājums, atbilde].
+    Izmanto pēc kārtas, līdz kāda komanda atbild pareizi (max 3). */
+export const DEFAULT_TIEBREAK = [
+  ['Kā sauc Latvijas augstāko kalnu?', 'Gaiziņkalns'],
+  ['Kurā gadā tika proklamēta Latvijas valsts?', '1918. gadā (18. novembrī)'],
+  ['Kā sauc Latvijas garāko upi, kas visa tek pa Latvijas teritoriju?', 'Gauja'],
+];

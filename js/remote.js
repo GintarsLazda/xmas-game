@@ -62,8 +62,12 @@ export function remoteMain(hostId, key, local){
           S.hasSong && F.champ ? h('button',{onclick:()=>ctl('music')}, S.songOn ? '⏸ Mūzika' : '▶ Mūzika') : null)];
     } else if (S.draw){
       const w = S.draw.winner!=null ? T[S.draw.winner] : null;
-      body = [h('div',{class:'q',text: w ? '🎉 Pirmo jautājumu izvēlas un pirmie atbild: ' + w.name : 'Izloze… ' + S.draw.n}),
+      body = [h('div',{class:'q',text: w ? (S.draw.tie ? '🏆 Izlozē čempioni: ' : '🎉 Pirmo jautājumu izvēlas un pirmie atbild: ') + w.name : 'Izloze… ' + S.draw.n}),
         w ? h('div',{class:'big'}, h('button',{class:'gold', onclick:()=>ctl('board')},'Uz tabulu →')) : null];
+    } else if (S.tb && S.tb.intro){
+      body = [h('div',{class:'q',text:'⚔️ Neizšķirts: ' + S.tb.teams.map(i=>T[i].name).join(', ')}),
+        h('div',{class:'muted',text:'Izšķirošais jautājums ' + S.tb.n + '/' + S.tb.of + ' – sāksies pats pēc dažām sekundēm.'}),
+        h('div',{class:'big'}, h('button',{class:'gold', onclick:()=>ctl('board')},'Sākt jautājumu →'))];
     } else if (S.phase==='board'){
       const cols=S.cats.length, rows=Math.max(...S.cats.map(c=>c.vals.length));
       const grid=h('div',{class:'rgrid', style:`grid-template-columns:repeat(${cols},1fr)`});
@@ -92,7 +96,7 @@ export function remoteMain(hostId, key, local){
         h('div',{class:'row'},
           S.phase==='reading' ? h('button',{onclick:()=>ctl('unlock')},'Atvērt pogas') : null,
           S.phase!=='reveal' ? h('button',{onclick:()=>ctl('reveal')},'Rādīt atbildi') : null,
-          h('button',{class:S.phase==='reveal'?'gold':'', onclick:()=>ctl('board')}, S.phase==='reveal'?'Uz tabulu →':'Atcelt jautājumu'))
+          h('button',{class:S.phase==='reveal'?'gold':'', onclick:()=>ctl('board')}, S.tb ? (S.phase==='reveal'?'Tālāk →':'Izlaist jautājumu') : S.phase==='reveal'?'Uz tabulu →':'Atcelt jautājumu'))
       ];
     }
     const soundWarn = S.audioOk === false ? h('div',{class:'warn',text:'🔇 Spēles logā (uz TV) skaņa vēl nav ieslēgta. Noklikšķini vienreiz jebkur spēles logā – citādi nebūs bungu un dziesmas.'}) : null;

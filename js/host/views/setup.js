@@ -9,6 +9,7 @@ import { broadcast } from '../network.js';
 import { removeTeams, resetGame } from '../teams.js';
 import { joinUrl, remoteUrl } from '../links.js';
 import { startGame, openPresenter } from '../render.js';
+import { TIEBREAK_MAX } from '../tiebreak.js';
 import { statusEl } from './board.js';
 
 export function renderSetup(){
@@ -24,7 +25,7 @@ export function renderSetup(){
         h('button', {onclick: openPresenter}, '🖥 Atvērt vadītāja logu'),
         h('button', {onclick: () => { st.askNew = 'new'; renderSetup(); }}, '↺ Jauna spēle')),
       h('div', {class:'panel', id:'teamsPanel'}, ...teamsPanelKids()),
-      rulesPanel(), songPanel(), remotePanel(), questionsPanel(),
+      rulesPanel(), songPanel(), remotePanel(), questionsPanel(), tiebreakPanel(),
       h('div', {class:'row'}, h('button', {class:'gold', onclick: startGame}, '▶ Uz spēli'))));
 }
 
@@ -141,8 +142,20 @@ function questionsPanel(){
           h('button', {title:'Dzēst jautājumu', disabled: c.qs.length <= 1, onclick: edit(() => { c.qs.splice(ri, 1); H.used = {}; })}, '✕')))))));
 }
 
+/* ---------- izšķirošie jautājumi (ja 1. vietā neizšķirts) ---------- */
+function tiebreakPanel(){
+  while (H.tiebreak.length < TIEBREAK_MAX) H.tiebreak.push(['', '']);
+  return h('div', {class:'panel'},
+    h('h2', {text:'⚔️ Izšķirošie jautājumi'}),
+    h('div', {class:'muted', text:'Ja beigās 1. vietā ir vairākas komandas ar vienādiem punktiem, tām tiek uzdots 1. jautājums (pārējām pogas bloķētas). Kura pirmā atbild pareizi – čempione. Ja neviena neatbild pareizi – nākamais jautājums. Ja arī tie beidzas (vai ir tukši) – izloze. Punkti nemainās.'}),
+    H.tiebreak.slice(0, TIEBREAK_MAX).map((q, i) => h('div', {class:'qrow'},
+      h('b', {style:'align-self:center', text: (i + 1) + '.'}),
+      h('textarea', {rows:2, placeholder:'Izšķirošais jautājums', value:q[0], oninput: e => { q[0] = e.target.value; save(); }}),
+      h('input', {class:'ans', placeholder:'Atbilde', value:q[1], oninput: e => { q[1] = e.target.value; save(); }}))));
+}
+
 function exportJson(){
-  const blob = new Blob([JSON.stringify({cats:H.cats, delay:H.delay, minus:H.minus}, null, 2)], {type:'application/json'});
+  const blob = new Blob([JSON.stringify({cats:H.cats, tiebreak:H.tiebreak, delay:H.delay, minus:H.minus}, null, 2)], {type:'application/json'});
   const a = h('a', {href:URL.createObjectURL(blob), download:'ziemassvetku-jautajumi.json'});
   document.body.append(a); a.click(); a.remove();
 }
@@ -152,6 +165,7 @@ function importJson(e){
     const d = JSON.parse(txt);
     if (!Array.isArray(d.cats) || !d.cats.every(c => typeof c.name === 'string' && Array.isArray(c.qs))) throw new Error('format');
     H.cats = d.cats.map(c => ({name:String(c.name), qs:c.qs.map(q => [+q[0] || 0, String(q[1] ?? ''), String(q[2] ?? '')])}));
+    if (Array.isArray(d.tiebreak)) H.tiebreak = d.tiebreak.slice(0, TIEBREAK_MAX).map(q => [String((q && q[0]) ?? ''), String((q && q[1]) ?? '')]);
     if (typeof d.delay === 'number') H.delay = d.delay;
     if (typeof d.minus === 'boolean') H.minus = d.minus;
     H.used = {}; syncScores(); save(); broadcast(); renderSetup();

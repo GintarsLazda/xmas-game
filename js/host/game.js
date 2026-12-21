@@ -5,11 +5,14 @@ import { broadcast } from './network.js';
 import { refresh } from './render.js';
 import { startFinale } from './finale.js';
 import { TIMING } from '../config.js';
+import { tiebreakDone } from './tiebreak.js';
 
 const update = () => { broadcast(); refresh(); };
 
 export function openQ(c, r){
+  if (st.tb) return;
   resetQuestion();
+  st.tbWinner = null;   // spēle turpinās – iepriekšējais izšķirošā jautājuma rezultāts vairs neder
   st.qid++;
   const b = bonusTeam();
   if (b >= 0){
@@ -51,6 +54,7 @@ export function correct(){
   const G = st.G;
   if (G.phase !== 'answering') return;
   const q = curQ(), i = G.answering;
+  if (G.tb != null){ G.phase = 'reveal'; G.result = {team: i, ok: true}; update(); return; }   // izšķirošais: punkti nemainās
   H.scores[i] = (H.scores[i] || 0) + q[0];
   H.chooser = i; H.used[qKey(G.c, G.r)] = true;      // pareizi atbildējusī komanda izvēlas nākamo
   useBonus();
@@ -62,7 +66,7 @@ export function wrong(){
   const G = st.G;
   if (G.phase !== 'answering') return;
   const q = curQ(), i = G.answering;
-  if (H.minus) H.scores[i] = (H.scores[i] || 0) - q[0];
+  if (H.minus && G.tb == null) H.scores[i] = (H.scores[i] || 0) - q[0];
   G.blocked.add(i); useBonus(); save();
   if (G.blocked.size >= H.teams.length){ reveal(); return; }   // visas kļūdījās → atbilde automātiski
   // pogas atveras no jauna pārējām komandām
@@ -75,7 +79,7 @@ export function reveal(){
   const G = st.G;
   if (G.phase === 'board') return;
   clearTimeout(G.timer);
-  H.used[qKey(G.c, G.r)] = true; useBonus();
+  if (G.tb == null){ H.used[qKey(G.c, G.r)] = true; useBonus(); }
   if (G.phase !== 'reveal') G.result = null;
   G.phase = 'reveal'; save(); update();
 }
@@ -83,6 +87,7 @@ export function reveal(){
 export function toBoard(){
   const G = st.G, closedQ = G.phase !== 'board';
   clearTimeout(G.timer);
+  if (G.tb != null){ tiebreakDone(G.result && G.result.ok ? G.result.team : null); return; }   // izšķirošais jautājums aizvērts
   if (G.phase === 'reveal') H.used[qKey(G.c, G.r)] = true;
   st.G = freshQuestion(); save();
   if (closedQ && allUsed()) startFinale();   // pēdējais jautājums aizvērts → uzreiz rezultāti (bez tukšas tabulas)

@@ -141,12 +141,23 @@ export function playerMain(hostId){
     if (S.draw){
       const w = S.draw.winner!=null ? S.teams[S.draw.winner] : null;
       show('draw', h('div',{class:'ph', style:'justify-content:center;gap:24px'},
-        h('div',{class:'msg',style:'color:var(--gold)',text:DRAW_TITLE}),
+        h('div',{class:'msg',style:'color:var(--gold)',text: S.draw.tie ? 'Neizšķirts! Izloze – šī vakara čempioni būs…' : DRAW_TITLE}),
         w ? h('div',{class:'drawwin', style:'--c:'+w.color},
               h('div',{class:'party',text: S.draw.winner===me ? '🥳' : '🎉'}), h('div',{class:'wname',text:w.name}),
-              S.draw.winner===me ? h('div',{class:'msg',text:'Jūs izvēlaties pirmo jautājumu un atbildat uz to pirmie!'}) : null)
+              S.draw.winner===me ? h('div',{class:'msg',text: S.draw.tie ? 'Jūs esat čempioni! 🥳' : 'Jūs izvēlaties pirmo jautājumu un atbildat uz to pirmie!'}) : null)
           : h('div',{class:'count',text:String(S.draw.n)})));
       return;
+    }
+    // izšķirošais jautājums: spēlē tikai neizšķirtās komandas
+    if (S.tb){
+      const inTb = S.tb.teams.includes(me), names = S.tb.teams.map(i=>S.teams[i].name).join(', ');
+      if (S.tb.intro || !inTb){
+        show('tb', h('div',{class:'ph', style:'justify-content:center;gap:22px'},
+          h('div',{class:'msg',style:'color:var(--gold)',text:'⚔️ Neizšķirts! Izšķirošais jautājums ' + S.tb.n + '/' + S.tb.of}),
+          h('div',{class:'buzz locked', style:'--c:'+t.color}, inTb ? '⚔️' : '🔒'),
+          h('div',{class:'msg',text: inTb ? 'Gatavojieties! Kura komanda pirmā atbildēs pareizi – čempione.' : 'Spēlē tikai: ' + names})));
+        return;
+      }
     }
     const blocked = S.blocked.includes(me);
     let cls='', label='', msg='';
