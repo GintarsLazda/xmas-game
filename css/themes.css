@@ -1,0 +1,83 @@
+/* Izskati (tēmas): <html data-theme="neon|studio|paper|xmas">. Visi krāsu un fontu mainīgie ir šeit.
+   Elementam ar savu data-theme (piem., izskata izvēles kartītei) mainīgie darbojas tikai tajā. */
+:root,[data-theme=neon]{
+  --font:"Space Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; --font-d:var(--font);
+  --bg:#101114; --bgimg:none; --bg2:#1b1d22; --card:#2a2e35; --input:#0b0c0e; --line:#3a3f48;
+  --accent:#c6ff3d; --accent-ink:#0e1400; --accent2:#ff6ad5;
+  --cell:#101114; --cell-ink:#c6ff3d; --cell-line:#c6ff3d; --cell-used:#16181c; --cell-shadow:none; --radius:14px;
+  --cat:#101114; --cat-ink:#ff6ad5; --cat-line:#ff6ad5;
+  --text:#f2f2f2; --muted:#a3a8b2; --ok:#3ee07a; --bad:#ff5a5f; --overlay:rgba(10,11,13,.97); --glow:rgba(198,255,61,.35);
+  --buzz:#2a2e35; --buzz-wait:#4a4f58;
+}
+[data-theme=studio]{
+  --font:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; --font-d:Unbounded,var(--font);
+  --bg:#0d1233; --bgimg:radial-gradient(ellipse at top,#1d2668 0%,#0d1233 65%); --bg2:#1a2152; --card:#2a3478; --input:#0a0e28; --line:#3a4590;
+  --accent:#ffc54d; --accent-ink:#1a1300; --accent2:#ffc54d;
+  --cell:#232c6e; --cell-ink:#ffc54d; --cell-line:#232c6e; --cell-used:#121839; --cell-shadow:0 4px 0 #0a0e2a; --radius:14px;
+  --cat:#1a2152; --cat-ink:#ffc54d; --cat-line:#0a0e2a;
+  --text:#f5f2ea; --muted:#b3b9de; --ok:#3ccf6e; --bad:#ff5a5f; --overlay:rgba(9,12,36,.97); --glow:rgba(255,197,77,.45);
+  --buzz:#2a3478; --buzz-wait:#46509a;
+}
+[data-theme=paper]{
+  --font:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; --font-d:"Archivo Black",var(--font);
+  --bg:#f3efe6; --bgimg:none; --bg2:#ffffff; --card:#e2dccf; --input:#ffffff; --line:#b9b19f;
+  --accent:#e8492b; --accent-ink:#ffffff; --accent2:#e8492b;
+  --cell:#141414; --cell-ink:#f3efe6; --cell-line:#141414; --cell-used:#e2dccf; --cell-shadow:none; --radius:4px;
+  --cat:#f3efe6; --cat-ink:#141414; --cat-line:#141414;
+  --text:#141414; --muted:#5a5852; --ok:#1f8f4c; --bad:#cf3030; --overlay:rgba(243,239,230,.98); --glow:rgba(232,73,43,.35);
+  --buzz:#3b3a37; --buzz-wait:#77736a;
+}
+[data-theme=xmas]{
+  --font:"Space Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; --font-d:var(--font);
+  --bg:#0b2a1c; --bgimg:radial-gradient(ellipse at top,#1e5a3c 0%,#0b2a1c 65%); --bg2:#123d29; --card:#1c5038; --input:#082016; --line:#2f6a4a;
+  --accent:#f7c948; --accent-ink:#2a1d00; --accent2:#ff4d5e;
+  --cell:#14472f; --cell-ink:#f7c948; --cell-line:#f7c948; --cell-used:#0e2f20; --cell-shadow:0 4px 0 #06180f; --radius:14px;
+  --cat:#c8102e; --cat-ink:#ffffff; --cat-line:#7d0a1d;
+  --text:#fffaf0; --muted:#c3d8c9; --ok:#3ccf6e; --bad:#ff5a5f; --overlay:rgba(6,22,14,.96); --glow:rgba(247,201,72,.5);
+  --buzz:#3a4a42; --buzz-wait:#5a6a62;
+}
+
+/* ---------- logo „Kurš zina?” ---------- */
+.brand{display:inline-flex;align-items:center;gap:.35em;font-family:var(--font-d);font-weight:800;font-size:calc(var(--bs,40px)*.62);color:var(--text);letter-spacing:-.01em;line-height:1;white-space:nowrap}
+.brand svg{width:var(--bs,40px);height:var(--bs,40px);flex:none}
+.brand .b{stroke:var(--accent2)} .brand .m{stroke:var(--text)} .brand .d{fill:var(--text)}
+.brand .q{color:var(--accent2)}
+.brand .ed{display:none;font-family:var(--font);font-size:.5em;font-weight:700;color:var(--accent);margin-left:.3em}
+
+/* ---------- 🎄 Ziemassvētku edition: daudz emocijzīmju ---------- */
+[data-theme=xmas] .brand .ed{display:inline}
+[data-theme=xmas] .brand::before{content:'🎅';font-size:1.1em}
+[data-theme=xmas] .tv::before{content:'🎄 🎁 ⭐ 🔔 🦌 🎅 ❄️ 🍪 🧦 ⛄ 🕯️ 🎄 🎁 ⭐ 🔔 🦌 🎅 ❄️ 🍪 🧦 ⛄ 🕯️ 🎄 🎁 ⭐ 🔔 🦌 🎅';
+  display:block;text-align:center;font-size:clamp(14px,1.6vw,24px);letter-spacing:.35em;white-space:nowrap;overflow:hidden;margin:-8px 0 -6px}
+[data-theme=xmas] .cell{position:relative}
+[data-theme=xmas] .cell::after{position:absolute;top:6%;right:6%;font-size:clamp(12px,1.4vw,22px);content:'🎄'}
+[data-theme=xmas] .cell:nth-child(3n)::after{content:'🎁'}
+[data-theme=xmas] .cell:nth-child(3n+1)::after{content:'⭐'}
+[data-theme=xmas] .cell:nth-child(4n)::after{content:'🔔'}
+[data-theme=xmas] .cell.used::after{content:'❄️';opacity:.5}
+[data-theme=xmas] .cat::before{content:'🎄 '}
+[data-theme=xmas] .team::after{content:'🎅';position:absolute;top:-16px;right:-10px;font-size:26px;transform:rotate(18deg)}
+[data-theme=xmas] .qwrap::before,[data-theme=xmas] .overlay::before{content:'🎄 🎁 ⭐ 🔔 🎅 ⭐ 🎁 🎄';position:absolute;top:18px;left:0;right:0;text-align:center;font-size:clamp(20px,2.4vw,34px);letter-spacing:.4em}
+[data-theme=xmas] .qwrap::after,[data-theme=xmas] .overlay::after{content:'❄️ 🦌 🍪 🧦 ⛄ 🧦 🍪 🦌 ❄️';position:absolute;bottom:18px;left:0;right:0;text-align:center;font-size:clamp(20px,2.4vw,34px);letter-spacing:.4em}
+[data-theme=xmas] .buzz{position:relative}
+[data-theme=xmas] .buzz::before{content:'🎄';position:absolute;top:2%;left:10%;font-size:.6em}
+[data-theme=xmas] .buzz::after{content:'🎁';position:absolute;bottom:4%;right:10%;font-size:.6em}
+[data-theme=xmas] .panel h2::before{content:'🎄 '}
+
+/* krītošs sniegs (tikai Ziemassvētku edition) */
+#snow{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+#snow span{position:absolute;top:-6vh;color:#fff;opacity:.75;animation:snow linear infinite}
+@keyframes snow{to{transform:translate(4vw,112vh) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#snow{display:none}}
+
+/* ---------- izskata izvēle iestatījumos (katra kartīte ar savu data-theme) ---------- */
+.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.theme-opt{background:var(--bg);background-image:var(--bgimg);color:var(--text);border:3px solid var(--line);border-radius:14px;padding:14px;text-align:left;
+  display:flex;flex-direction:column;gap:10px;font-family:var(--font)}
+.theme-opt.sel{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
+.theme-opt .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.theme-opt .tiles i{height:30px;border-radius:min(var(--radius),8px);background:var(--cell);border:2px solid var(--cell-line);color:var(--cell-ink);
+  font:800 13px var(--font-d);font-style:normal;display:flex;align-items:center;justify-content:center}
+.theme-opt .tiles i.c{background:var(--cat);color:var(--cat-ink);border-color:var(--cat)}
+.theme-opt .nm{font-weight:700;font-size:17px}
+.theme-opt .sw{color:var(--accent);font-weight:700;font-size:13px}

@@ -1,5 +1,6 @@
 /* TV spēles ekrāns: augšējā josla, jautājumu tabula, punkti un virs tā – jautājums / QR / izloze / rezultāti */
 import { h, mount } from '../../lib/dom.js';
+import { brandEl } from '../../lib/theme.js';
 import { H, st, qKey, curQ, isOnline, allUsed } from '../state.js';
 import { audioReady } from '../audio.js';
 import { netStatus, presenterOn } from '../network.js';
@@ -29,7 +30,7 @@ export function statusEl(){
 
 function topBar(){
   return h('div', {class:'topbar'},
-    h('h1', {text:'🎄 Ziemassvētku spēle'}), statusEl(),
+    brandEl(), h('div', {class:'grow'}), statusEl(),
     audioReady() ? null : h('span', {class:'warn', style:'padding:6px 12px;cursor:pointer', text:'🔇 Noklikšķini, lai ieslēgtu skaņu'}),
     h('button', {onclick: openPresenter, title:'Atver logu ar atbildēm šī datora ekrānam'}, '🖥 Vadītāja logs'),
     h('button', {onclick: () => { if (confirm('Beigt spēli un rādīt rezultātus?')) startFinale(); }}, '🏆 Rezultāti'),

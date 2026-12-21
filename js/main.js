@@ -3,12 +3,13 @@
 import { h, mount } from './lib/dom.js';
 import { params } from './lib/util.js';
 import { STORAGE } from './config.js';
+import { brandEl } from './lib/theme.js';
 
 async function main(){
   if (params.has('inactive')){
     // šī cilne apturēta, jo spēle atvērta citā cilnē / logā
     mount(h('div', {class:'ph', style:'justify-content:center;gap:18px'},
-      h('div', {style:'font-size:64px', text:'🎄'}),
+      brandEl('56px'),
       h('div', {class:'msg', text:'Spēle ir atvērta citā cilnē vai logā – šī cilne ir apturēta.'}),
       h('button', {class:'gold', onclick: () => location.replace(location.pathname + '?host')}, 'Spēlēt šajā cilnē')));
   } else if (params.get('presenter')){

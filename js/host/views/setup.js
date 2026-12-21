@@ -10,6 +10,8 @@ import { removeTeams, resetGame } from '../teams.js';
 import { joinUrl, remoteUrl } from '../links.js';
 import { startGame, openPresenter } from '../render.js';
 import { TIEBREAK_MAX } from '../tiebreak.js';
+import { brandEl, applyTheme } from '../../lib/theme.js';
+import { THEMES, DEFAULT_THEME } from '../../config.js';
 import { statusEl } from './board.js';
 
 export function renderSetup(){
@@ -18,12 +20,13 @@ export function renderSetup(){
     st.askNew ? newGameEl() : null,
     h('div', {class:'setup'},
       h('div', {class:'row'},
-        h('h1', {style:'flex:1;color:var(--gold)', text:'🎄 Ziemassvētku spēle – iestatījumi'}),
+        h('h1', {style:'flex:1;margin:0;display:flex;align-items:center;gap:14px;flex-wrap:wrap'}, brandEl('48px'), h('span', {class:'muted', style:'font-size:22px', text:'iestatījumi'})),
         h('span', {id:'setupStatus'}, statusEl())),
       h('div', {class:'row'},
         h('button', {class:'gold', onclick: startGame}, '▶ Uz spēli'),
         h('button', {onclick: openPresenter}, '🖥 Atvērt vadītāja logu'),
         h('button', {onclick: () => { st.askNew = 'new'; renderSetup(); }}, '↺ Jauna spēle')),
+      themePanel(),
       h('div', {class:'panel', id:'teamsPanel'}, ...teamsPanelKids()),
       rulesPanel(), songPanel(), remotePanel(), questionsPanel(), tiebreakPanel(),
       h('div', {class:'row'}, h('button', {class:'gold', onclick: startGame}, '▶ Uz spēli'))));
@@ -48,7 +51,7 @@ function teamsPanelKids(){
       }}, 'Noņemt visas') : null),
     h('div', {class:'joinqr'}, qrSvg(url, 4),
       h('div', {style:'flex:1;min-width:220px;display:flex;flex-direction:column;gap:6px'},
-        h('b', {style:'font-size:20px;color:var(--gold)', text:'📱 Komandām: noskenējiet šo QR kodu'}),
+        h('b', {style:'font-size:20px;color:var(--accent)', text:'📱 Komandām: noskenējiet šo QR kodu'}),
         h('div', {text:'Telefonā ievadiet komandas nosaukumu un spiediet „Gatavi!”. Komanda parādīsies šeit.'}),
         h('div', {class:'url', text:url}))),
     H.teams.length
@@ -61,6 +64,20 @@ function teamsPanelKids(){
       h('input', {type:'number', value:H.scores[i] || 0, step:100, oninput: e => { H.scores[i] = +e.target.value || 0; save(); broadcast(); }}),
       h('button', {class:'bad', title:'Noņemt komandu', onclick: () => { if (confirm('Noņemt komandu "' + t.name + '"?')) removeTeams([i]); }}, '✕'))),
   ];
+}
+
+/* ---------- izskats (redz TV, telefoni un vadītāja logs) ---------- */
+function themePanel(){
+  const cur = H.theme || DEFAULT_THEME;
+  return h('div', {class:'panel'},
+    h('h2', {text:'Izskats'}),
+    h('div', {class:'themes'}, THEMES.map(t => h('button', {class:'theme-opt' + (t.id === cur ? ' sel' : ''), 'data-theme':t.id,
+        'aria-pressed': t.id === cur ? 'true' : 'false',
+        onclick: () => { H.theme = t.id; save(); applyTheme(t.id); broadcast(); renderSetup(); }},
+      h('div', {class:'tiles'}, h('i', {class:'c', text:'TĒMA'}), h('i', {text:'100'}), h('i', {text:'200'})),
+      h('span', {class:'nm', text:t.name}),
+      h('span', {class:'muted', style:'font-size:13px', text:t.note}),
+      t.id === cur ? h('span', {class:'sw', text:'✓ Izvēlēts'}) : null))));
 }
 
 /* ---------- noteikumi ---------- */
@@ -156,7 +173,7 @@ function tiebreakPanel(){
 
 function exportJson(){
   const blob = new Blob([JSON.stringify({cats:H.cats, tiebreak:H.tiebreak, delay:H.delay, minus:H.minus}, null, 2)], {type:'application/json'});
-  const a = h('a', {href:URL.createObjectURL(blob), download:'ziemassvetku-jautajumi.json'});
+  const a = h('a', {href:URL.createObjectURL(blob), download:'kurs-zina-jautajumi.json'});
   document.body.append(a); a.click(); a.remove();
 }
 function importJson(e){
@@ -178,7 +195,7 @@ function newGameEl(){
   const total = H.cats.reduce((n, c) => n + c.qs.length, 0), used = Object.keys(H.used).length;
   const close = () => { st.askNew = null; renderSetup(); };
   return h('div', {class:'overlay'}, h('div', {class:'ask'},
-    h('h2', {style:'color:var(--gold)', text: resume ? 'Iepriekšējā spēle nav pabeigta' : 'Sākt jaunu spēli?'}),
+    h('h2', {style:'color:var(--accent)', text: resume ? 'Iepriekšējā spēle nav pabeigta' : 'Sākt jaunu spēli?'}),
     gameInProgress() ? h('div', {class:'muted', text:`Izspēlēti ${used} no ${total} jautājumiem.` +
       (H.teams.length ? ' Punkti: ' + H.teams.map((t, i) => t.name + ' ' + (H.scores[i] || 0)).join(', ') : '')}) : null,
     resume ? h('button', {class:'gold', onclick: close}, '▶ Turpināt iepriekšējo spēli') : null,

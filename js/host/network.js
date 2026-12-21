@@ -58,6 +58,7 @@ export function publicState(conn){
     draw: st.draw ? {n: st.draw.n, winner: st.draw.winner} : null,
     final: st.fin ? {rows: st.fin.rows, shown: st.fin.shown, drum: !!st.fin.drum, champ: st.fin.champ} : null,
     over: allUsed(),
+    theme: H.theme || 'neon',                       // izskats – telefoni un vadītāja logs to pārņem
     teams: H.teams.map((t, i) => ({name: t.name, color: t.color, score: H.scores[i] || 0, online: isOnline(t)})),
     phase: G.phase, order: G.order, blocked: [...G.blocked], answering: G.answering, chooser: H.chooser,
     bonus: G.bonus,                                  // izlozes uzvarētājs atbild pirmais (bez pogas)

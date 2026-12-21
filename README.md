@@ -1,6 +1,7 @@
-# 🎄 Ziemassvētku spēle
+# Kurš zina?
 
 Viktorīna "Savas spēles" stilā: jautājumu tabula uz TV, komandu telefoni kā pogas, vadītāja pults telefonā.
+Iestatījumos var izvēlēties izskatu: Neons, Studija, Papīrs vai 🎄 Ziemassvētku edition.
 
 ## Palaišana
 1. Publicē repo ar GitHub Pages (Settings → Pages → `main` / root).

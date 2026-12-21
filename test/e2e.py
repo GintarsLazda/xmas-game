@@ -171,6 +171,16 @@ async def main():
         assert await host.eval_on_selector_all('#teamsPanel .teamrow input[maxlength]', 'e=>e.map(x=>x.value)') == ['Rūķi','Brieži']
         await host.screenshot(path='test/screens/s_setup_teams.png')
         print('settings team list OK')
+        # look: 4 themes in Settings; the pick goes to the TV, phones and the host phone
+        assert await host.eval_on_selector('html', 'e=>e.dataset.theme') == 'neon'
+        assert await host.locator('.theme-opt').count() == 4
+        await host.click('.theme-opt[data-theme=xmas]')
+        assert await host.eval_on_selector('html', 'e=>e.dataset.theme') == 'xmas'
+        assert await host.query_selector('#snow') is not None
+        await players[1].wait_for_function("document.documentElement.dataset.theme==='xmas'", timeout=5000)
+        await rm.wait_for_function("document.documentElement.dataset.theme==='xmas'", timeout=5000)
+        await host.screenshot(path='test/screens/s_theme_xmas_setup.png')
+        print('themes OK')
         # phone reload: comes back as the same team without typing the name again
         await players[0].reload()
         await host.wait_for_selector('text=Komandas tiešsaistē: 2/2', timeout=40000)

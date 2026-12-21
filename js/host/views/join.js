@@ -14,7 +14,7 @@ export function joinEl(){
           h('span', {class:'st', text: isOnline(t) ? '– gatavi, gaida' : '– nav savienojuma'})))
       : h('div', {class:'muted', style:'border:0;background:none', text:'Vēl neviena komanda nav pieteikusies…'}));
   return h('div', {class:'overlay'}, h('div', {style:'display:flex;flex-direction:column;align-items:center;gap:18px'},
-    h('h1', {style:'color:var(--gold)', text:'Noskenē ar telefonu un ievadi komandas nosaukumu'}),
+    h('h1', {style:'color:var(--accent)', text:'Noskenē ar telefonu un ievadi komandas nosaukumu'}),
     h('div', {class:'joinbox'}, qrSvg(url, 7), list),
     h('div', {class:'url', text:url}),
     h('button', {class:'gold', disabled: !H.teams.length, onclick: closeJoin}, 'Aiziet! →')));

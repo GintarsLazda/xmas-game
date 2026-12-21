@@ -5,6 +5,7 @@ import { presenterOn } from '../network.js';
 import { endDraw } from '../draw.js';
 import { startTiebreakQuestion, tiebreakQuestions, endHug, HUG_TEXT } from '../tiebreak.js';
 import { medal } from '../../lib/util.js';
+import { partyEmoji, winEmoji } from '../../lib/theme.js';
 
 export const DRAW_TITLE = 'Un komanda, kura uzsāks spēli šovakar, būūūūsss…';
 
@@ -13,7 +14,7 @@ export function drawEl(){
   const el = h('div', {class:'overlay draw', onclick: () => { if (st.draw && st.draw.winner != null) endDraw(); }},
     h('div', {class:'drawbox'},
       h('div', {class:'drawtitle', text: DRAW_TITLE}),
-      w ? h('div', {class:'drawwin', style:'--c:' + w.color}, h('div', {class:'party', text:'🎉🥳🎉'}), h('div', {class:'wname', text:w.name}),
+      w ? h('div', {class:'drawwin', style:'--c:' + w.color}, h('div', {class:'party', text: winEmoji()}), h('div', {class:'wname', text:w.name}),
           h('div', {class:'champpts', text:'izvēlas pirmo jautājumu un atbild uz to pirmie'}))
         : h('div', {class:'count', text:String(draw.n)}),
       w && !presenterOn() ? h('div', {class:'keys', text:'Enter vai klikšķis – uz tabulu'}) : null));
@@ -53,5 +54,5 @@ export function finaleEl(){
       h('div', {class:'finrow', style:'--c:' + T[x.i].color},
         h('span', {text:medal(x.place)}), h('span', {text:T[x.i].name}), h('span', {class:'pt', text:String(x.score)})))),
     fin.champ && !presenterOn() ? h('div', {class:'keys', text:'Esc – uz tabulu · M – mūzika pauze/turpināt'}) : null));
-  return fin.champ ? confetti(el, {loop: true, emoji: ['🎉','🎊','✨','🏆','⭐','🎄']}) : el;
+  return fin.champ ? confetti(el, {loop: true, emoji: [...partyEmoji(), '🏆']}) : el;
 }

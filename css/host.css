@@ -3,35 +3,36 @@
 /* ---------- spēles tabula ---------- */
 .tv{display:flex;flex-direction:column;height:100vh;padding:14px 18px;gap:12px}
 .topbar{display:flex;align-items:center;gap:12px}
-.topbar h1{font-size:clamp(18px,2.2vw,30px);flex:1;color:var(--gold);letter-spacing:.5px}
+.topbar .brand{--bs:clamp(28px,3.2vw,46px)}
+.topbar .grow{flex:1}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#888;margin-right:6px;vertical-align:middle}
 .dot.on{background:var(--ok)} .dot.off{background:var(--bad)}
 .board{flex:1;display:grid;gap:10px;min-height:0}
-.cat{background:var(--red);border-radius:12px;display:flex;align-items:center;justify-content:center;text-align:center;
-  font-weight:800;font-size:clamp(14px,1.8vw,26px);padding:8px;text-transform:uppercase;box-shadow:0 4px 0 #8c1424}
-.cell{background:linear-gradient(#25604a,#1b4a36);border-radius:12px;display:flex;align-items:center;justify-content:center;
-  font-size:clamp(22px,3.6vw,56px);font-weight:900;color:var(--gold);box-shadow:0 4px 0 #0c2418;cursor:pointer;user-select:none}
-.cell:hover{filter:brightness(1.2)}
-.cell.used{background:#11301f;color:transparent;box-shadow:none;cursor:default}
+.cat{background:var(--cat);color:var(--cat-ink);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;text-align:center;
+  font-family:var(--font-d);font-weight:800;font-size:clamp(14px,1.6vw,24px);padding:8px;text-transform:uppercase;box-shadow:0 4px 0 var(--cat-line)}
+.cell{background:var(--cell);border:2px solid var(--cell-line);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-d);font-size:clamp(22px,3.4vw,54px);font-weight:800;color:var(--cell-ink);box-shadow:var(--cell-shadow);cursor:pointer;user-select:none}
+.cell:hover{filter:brightness(1.2);box-shadow:var(--cell-shadow),0 0 22px var(--glow)}
+.cell.used{background:var(--cell-used);border-color:var(--cell-used);color:transparent;box-shadow:none;cursor:default}
 
 /* ---------- punktu tabula ---------- */
 .scores{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.team{min-width:150px;padding:10px 16px;border-radius:14px;background:var(--bg2);border-top:6px solid var(--c);text-align:center;position:relative}
+.team{min-width:150px;padding:10px 16px;border-radius:var(--radius);background:var(--bg2);border-top:6px solid var(--c);text-align:center;position:relative}
 .team .n{font-weight:700;font-size:clamp(14px,1.5vw,22px)}
-.team .s{font-size:clamp(24px,3vw,44px);font-weight:900}
-.team.chooser{outline:3px solid var(--gold);box-shadow:0 0 24px rgba(242,193,78,.5)}
-.team .badge{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--gold);color:#2a1d00;font-size:12px;font-weight:800;padding:2px 8px;border-radius:8px;white-space:nowrap}
+.team .s{font-family:var(--font-d);font-size:clamp(24px,3vw,44px);font-weight:800}
+.team.chooser{outline:3px solid var(--accent);box-shadow:0 0 24px var(--glow)}
+.team .badge{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--accent);color:var(--accent-ink);font-size:12px;font-weight:800;padding:2px 8px;border-radius:8px;white-space:nowrap}
 .team .on{position:absolute;top:8px;right:8px}
 
 /* ---------- jautājums ---------- */
-.qwrap{position:fixed;inset:0;background:rgba(6,20,13,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;gap:22px;z-index:10}
-.qmeta{font-size:clamp(16px,2vw,28px);color:var(--gold);font-weight:700;text-transform:uppercase}
-.qtext{font-size:clamp(26px,4.2vw,64px);font-weight:800;text-align:center;max-width:1300px;line-height:1.2}
+.qwrap{position:fixed;inset:0;background:var(--overlay);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;gap:22px;z-index:10}
+.qmeta{font-size:clamp(16px,2vw,28px);color:var(--accent);font-weight:700;text-transform:uppercase}
+.qtext{font-family:var(--font-d);font-size:clamp(26px,4vw,62px);font-weight:800;text-align:center;max-width:1300px;line-height:1.2}
 .qanswer{font-size:clamp(24px,3.6vw,54px);font-weight:800;color:var(--ok);text-align:center}
 .qstatus{font-size:clamp(22px,3vw,44px);font-weight:900;text-align:center;min-height:1.3em}
-.go{color:var(--red);animation:pulse .6s infinite alternate}
-.bar{width:min(600px,80vw);height:10px;background:#244;border-radius:6px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--gold);width:0;animation:fill linear forwards}
+.go{color:var(--accent2);animation:pulse .6s infinite alternate}
+.bar{width:min(600px,80vw);height:10px;background:var(--card);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);width:0;animation:fill linear forwards}
 @keyframes fill{to{width:100%}}
 .order{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .order span{padding:6px 12px;border-radius:10px;background:var(--bg2);border-left:6px solid var(--c);font-size:clamp(14px,1.4vw,20px)}
@@ -42,18 +43,18 @@
 
 /* ---------- pievienošanās (QR) ---------- */
 .joinbox{display:flex;gap:40px;align-items:center;flex-wrap:wrap;justify-content:center}
-.joinqr{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:#0b1f15;border-radius:12px;padding:12px}
+.joinqr{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:var(--input);border-radius:12px;padding:12px}
 .joinlist{display:flex;flex-direction:column;gap:8px;min-width:260px}
 .joinlist div{padding:8px 12px;border-radius:10px;background:var(--bg2);border-left:6px solid var(--c);font-size:20px}
 .joinlist .st{font-size:15px;color:var(--muted)}
 
 /* ---------- iestatījumi ---------- */
 .setup{max-width:1100px;margin:0 auto;padding:20px;display:flex;flex-direction:column;gap:18px}
-.panel{background:rgba(29,74,51,.6);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
-.panel.drop{outline:3px dashed var(--gold)}
+.panel{background:var(--bg2);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.panel.drop{outline:3px dashed var(--accent)}
 .teamrow{display:grid;grid-template-columns:30px 1fr 60px 110px 44px;gap:8px;align-items:center}
 .teamrow input[type=color]{padding:0;height:38px;width:60px}
-.catbox{border:1px solid #2f6a4a;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.catbox{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
 .qrow{display:grid;grid-template-columns:80px 1fr 260px;gap:8px;align-items:start}
 @media (max-width:800px){.qrow{grid-template-columns:70px 1fr}.qrow input.ans{grid-column:2}}
 

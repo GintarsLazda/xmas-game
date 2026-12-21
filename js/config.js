@@ -21,4 +21,13 @@ export const TIMING = {
   presenterTimeoutMs: 5000,
 };
 
+/** Izskati: id → nosaukums Iestatījumos (krāsas – css/themes.css) */
+export const THEMES = [
+  {id: 'neon',   name: 'Neons',   note: 'Tumšs, spilgti zaļš un rozā – spēļu vakars'},
+  {id: 'studio', name: 'Studija', note: 'Tumši zils ar zeltu – TV viktorīnas studija'},
+  {id: 'paper',  name: 'Papīrs',  note: 'Gaišs, melnas kartītes – gaišai telpai'},
+  {id: 'xmas',   name: '🎄 Ziemassvētku edition', note: 'Eglītes zaļš, sniegs un daudz svētku emocijzīmju'},
+];
+export const DEFAULT_THEME = 'neon';
+
 export const MAX_SONG_BYTES = 60 * 1024 * 1024;

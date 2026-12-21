@@ -3,6 +3,7 @@ import { h, mount } from './lib/dom.js';
 import { lsGet, lsSet } from './lib/storage.js';
 import { rand, medal, cleanName, vibrate } from './lib/util.js';
 import { makeClient } from './net/peer.js';
+import { applyTheme, brandEl, isXmas } from './lib/theme.js';
 import { STORAGE, MAX_NAME, TIMING } from './config.js';
 
 const DRAW_TITLE = 'Un komanda, kura uzsāks spēli šovakar, būūūūsss…';
@@ -26,7 +27,7 @@ export function playerMain(hostId){
     c => { online=true; if (ident.name) c.send({t:'join', id:ident.id, name:ident.name, re:true}); render(); },
     d => {
       if (!d) return;
-      if (d.t==='state'){ S=d; onState(); render(); }
+      if (d.t==='state'){ S=d; applyTheme(S.theme); onState(); render(); }
       else if (d.t==='err'){ joining=false; clearTimeout(joinTimer); joinErr=String(d.msg||'Kļūda'); render(); }
     },
     s => { if (s){ online=false; status=s; } render(); });
@@ -79,7 +80,7 @@ export function playerMain(hostId){
     const cancel = h('button',{class:'link', onclick:()=>{ editing=false; joinErr=''; draft=null; render(); }}, 'Atcelt');
     form = {inp, btn, err, cancel};
     return h('div',{class:'ph', style:'justify-content:flex-start;gap:18px'},
-      h('h2',{style:'margin-top:24px',text:'🎄 Ziemassvētku spēle'}),
+      h('div',{style:'margin-top:24px'}, brandEl('40px')),
       h('div',{class:'msg',text:'Ievadiet savas komandas nosaukumu'}),
       h('div',{class:'joinform'}, inp, btn, err),
       cancel);
@@ -99,7 +100,7 @@ export function playerMain(hostId){
   function render(){
     if (!online || !S){
       show('spin', h('div',{class:'ph', style:'justify-content:center'},
-        h('h2',{text:'🎄 Ziemassvētku spēle'}), h('div',{class:'spin'}), h('div',{class:'msg',text:status})));
+        brandEl('40px'), h('div',{class:'spin'}), h('div',{class:'msg',text:status})));
       return;
     }
     if (myTeam==null || editing){
@@ -129,7 +130,7 @@ export function playerMain(hostId){
       const mine = row && (F.champ || shownRows.includes(row));
       const champs = F.rows.filter(x=>x.place===1);
       show('final', h('div',{class:'ph', style:'justify-content:center;gap:22px'},
-        h('div',{class:'msg',style:'color:var(--gold)',text: F.champ ? '🎉 Šī vakara čempioni!' : 'Un šī vakara uzvarētāji ir…'}),
+        h('div',{class:'msg',style:'color:var(--accent)',text: F.champ ? '🎉 Šī vakara čempioni!' : 'Un šī vakara uzvarētāji ir…'}),
         F.champ ? h('div',{class:'drawwin'}, h('div',{class:'party',text:'🏆'}),
             champs.map(x=> h('div',{class:'wname', style:'--c:'+S.teams[x.i].color, text:S.teams[x.i].name}))) : null,
         mine ? (row.place===1 && F.champ
@@ -141,9 +142,9 @@ export function playerMain(hostId){
     if (S.draw){
       const w = S.draw.winner!=null ? S.teams[S.draw.winner] : null;
       show('draw', h('div',{class:'ph', style:'justify-content:center;gap:24px'},
-        h('div',{class:'msg',style:'color:var(--gold)',text:DRAW_TITLE}),
+        h('div',{class:'msg',style:'color:var(--accent)',text:DRAW_TITLE}),
         w ? h('div',{class:'drawwin', style:'--c:'+w.color},
-              h('div',{class:'party',text: S.draw.winner===me ? '🥳' : '🎉'}), h('div',{class:'wname',text:w.name}),
+              h('div',{class:'party',text: S.draw.winner===me ? '🥳' : isXmas() ? '🎅' : '🎉'}), h('div',{class:'wname',text:w.name}),
               S.draw.winner===me ? h('div',{class:'msg',text:'Jūs izvēlaties pirmo jautājumu un atbildat uz to pirmie!'}) : null)
           : h('div',{class:'count',text:String(S.draw.n)})));
       return;
@@ -159,7 +160,7 @@ export function playerMain(hostId){
       }
       if (S.tb.intro || !inTb){
         show('tb', h('div',{class:'ph', style:'justify-content:center;gap:22px'},
-          h('div',{class:'msg',style:'color:var(--gold)',text:'⚔️ Neizšķirts! Izšķirošais jautājums ' + S.tb.n + '/' + S.tb.of}),
+          h('div',{class:'msg',style:'color:var(--accent)',text:'⚔️ Neizšķirts! Izšķirošais jautājums ' + S.tb.n + '/' + S.tb.of}),
           h('div',{class:'buzz locked', style:'--c:'+t.color}, inTb ? '⚔️' : '🔒'),
           h('div',{class:'msg',text: inTb ? 'Gatavojieties! Kura komanda pirmā atbildēs pareizi – čempione.' : 'Spēlē tikai: ' + names})));
         return;

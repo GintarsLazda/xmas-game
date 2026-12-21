@@ -3,6 +3,7 @@
 import { h, mount, isTyping } from './lib/dom.js';
 import { baseUrl, withTestServer, medal } from './lib/util.js';
 import { makeClient } from './net/peer.js';
+import { applyTheme } from './lib/theme.js';
 import { PRESENTER_CHANNEL, TIMING } from './config.js';
 
 export function remoteMain(hostId, key, local){
@@ -13,12 +14,12 @@ export function remoteMain(hostId, key, local){
     if (!('BroadcastChannel' in window)){ status = 'Šis pārlūks neatbalsta vadītāja logu.'; client = {send(){return false;}}; }
     else {
       const bc = new BroadcastChannel(PRESENTER_CHANNEL);
-      bc.onmessage = e => { const d = e.data; if (d && d.t==='host'){ online=true; S=d; render(); } };
+      bc.onmessage = e => { const d = e.data; if (d && d.t==='host'){ online=true; S=d; applyTheme(S.theme); render(); } };
       const hello = () => bc.postMessage({t:'hello'});
       hello(); setInterval(()=>{ if (S) bc.postMessage({t:'ping'}); else hello(); }, TIMING.presenterPingMs);
       window.addEventListener('pagehide', ()=>{ try{ bc.postMessage({t:'bye'}); }catch(e){} });
       client = { send(d){ bc.postMessage(d); return true; } };
-      document.title = 'Vadītāja logs – Ziemassvētku spēle';
+      document.title = 'Vadītāja logs – Kurš zina?';
       document.addEventListener('keydown', e=>{
         if (!S || isTyping(e)) return;
         const k = e.key.toLowerCase();
@@ -31,7 +32,7 @@ export function remoteMain(hostId, key, local){
     }
   } else client = makeClient(hostId,
     c => { online=true; c.send({t:'remote', k:key}); render(); },
-    d => { if (d && d.t==='host'){ S=d; render(); } },
+    d => { if (d && d.t==='host'){ S=d; applyTheme(S.theme); render(); } },
     s => { if (s){ online=false; status=s; } render(); });
   const title = local ? '🖥 Vadītāja logs' : '🎛 Vadītāja pults';
   // telefona pultij: skaidri pasaka, ka tā ir tikai vadītājam, un piedāvā ceļu komandām, kas noskenējušas nepareizo kodu

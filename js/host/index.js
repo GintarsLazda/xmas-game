@@ -1,5 +1,6 @@
 /* TV / vadītājs (?host): palaišana */
-import { st, save, gameInProgress } from './state.js';
+import { H, st, save, gameInProgress } from './state.js';
+import { applyTheme } from '../lib/theme.js';
 import { onAudio, loadSong, unlockAudioOnInteraction } from './audio.js';
 import { startPeer, broadcast, initPresenterChannel } from './network.js';
 import { installKeyboard } from './controls.js';
@@ -7,6 +8,7 @@ import { refresh } from './render.js';
 import { renderSetup } from './views/setup.js';
 
 export function hostMain(){
+  applyTheme(H.theme);
   save();                       // jauns peerId / pults atslēga paliek pēc pārlādes
   unlockAudioOnInteraction();
   onAudio({

@@ -1,6 +1,6 @@
-# Ziemassvētku spēle – projekta konteksts
+# „Kurš zina?” – projekta konteksts
 
-Jeopardy / "Savā spēle" stila viktorīna ģimenes saietam. Telefoni kalpo kā komandu pogas.
+Jeopardy / "Savā spēle" stila viktorīna ģimenes saietam (agrāk „Ziemassvētku spēle”; repo un adrese joprojām `xmas-game`). Telefoni kalpo kā komandu pogas.
 Lietotāja valoda ir latviešu, un visam UI tekstam jābūt latviski.
 
 ## Struktūra
@@ -8,7 +8,9 @@ Bez build soļa: pārlūks ielādē ES moduļus tieši. Tāpēc lapai vajag http
 ```
 index.html              tikai HTML karkass: <div id="app">, CSS saites un skripti
 css/
-  base.css              krāsas, fonts, pogas, ievades lauki, kopīgās klases
+  themes.css            4 izskati (`<html data-theme>`): neon (noklusējums), studio, paper, xmas – krāsu/fontu mainīgie,
+                        logo stils un Ziemassvētku edition rotājumi (sniegs, emocijzīmes)
+  base.css              pogas, ievades lauki, kopīgās klases (krāsas tikai caur mainīgajiem)
   host.css              TV: tabula, punkti, jautājums, QR logs, iestatījumi
   show.css              izloze, rezultāti, bungas, konfeti
   phone.css             telefons (poga, forma) un vadītāja pults / logs
@@ -16,7 +18,8 @@ js/
   main.js               ieejas punkts: izvēlas režīmu pēc URL un ielādē tikai tā kodu (dynamic import)
   config.js             visas konstantes: glabātuves atslēgas, krāsas, limiti, laiki (TIMING)
   data/questions.js     piemēra jautājumi (DEFAULT_CATEGORIES)
-  lib/                  dom.js (h, mount, qrSvg, confetti), storage.js (localStorage, IndexedDB), util.js
+  lib/                  dom.js (h, mount, qrSvg, confetti), storage.js (localStorage, IndexedDB), util.js,
+                        theme.js (applyTheme, logo brandEl, tēmas emocijzīmes)
   net/peer.js           PeerJS iestatījumi un makeClient (telefona / pults savienojums, kas pats atjaunojas)
   vendor/               PeerJS 1.5.5 un qrcode-generator 1.4.4 (MIT) – iebūvēti, nevis no CDN; nelabo
   landing.js            sākumlapa
@@ -67,6 +70,11 @@ TV dators ir PeerJS "serveris" ar fiksētu ID `lvxmas-xxxxxxxx`. Telefoni ar to 
 Spēles sākumā (pirmais „▶ Uz spēli” / „Aiziet!”, kad visas komandas savienotas) `startDraw()` nejauši izvēlas komandu, kas izvēlas pirmo jautājumu:
 atskaite 5…1 un uzvarētājs ar 🎉 uz TV, telefoniem un vadītāja logā (`state.draw = {n, winner}`). Uzvarētājs arī **pirmais atbild uz pirmo jautājumu** bez pogas spiešanas (`H.firstAnswer` = komandas id, jautājumā `G.bonus`, fāze uzreiz `answering`); pēc ✓/✗/atbildes parādīšanas tiesības beidzas, pēc ✗ pogas atveras pārējām. Notiek vienreiz (`H.drawn`);
 „Jauna spēle” vai visu komandu noņemšana to atiestata. Enter / klikšķis / vadītāja loga „Uz tabulu →” aizver uzreiz, citādi pēc 6 s.
+
+## Izskats
+Iestatījumos „Izskats” – 4 tēmas (`THEMES` config.js, krāsas css/themes.css), glabājas `H.theme`. TV uzliek to ar `applyTheme()`,
+telefoni un vadītāja logs to saņem stāvoklī (`theme`). Jaunas krāsas CSS liek tikai kā mainīgos (`--accent`, `--cell`…), nevis tieši.
+„🎄 Ziemassvētku edition” papildus: krītošs sniegs (`#snow` ārpus `#app`), emocijzīmju vītnes, rotājumi uz kartītēm, 🎅 un svētku konfeti.
 
 ## Rezultāti
 Uzreiz pēc tam, kad aizvērts pēdējais jautājums (vai vadītājs spiež „🏆 Rezultāti”), `startFinale()` (ja rezultāti jau rāda, otrreiz nesākas): uzreiz viena bungu rīboņa (2,6 s),

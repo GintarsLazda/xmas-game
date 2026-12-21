@@ -1,3 +1,5 @@
+import { partyEmoji } from './theme.js';
+
 /* DOM palīgfunkcijas. Lietotāja dati vienmēr tiek likti kā teksts (textContent), nekad kā HTML. */
 
 /** h('div', {class, style, text, onclick, …}, ...bērni) → elements */
@@ -33,7 +35,7 @@ export function qrSvg(text, cell){
 }
 
 /** Krītošas konfeti emocijzīmes */
-export function confetti(container, {count = 40, loop = false, emoji = ['🎉','🎊','✨','🎄','⭐','🎁']} = {}){
+export function confetti(container, {count = 40, loop = false, emoji = partyEmoji()} = {}){
   for (let i = 0; i < count; i++){
     const dur = loop ? 3 + Math.random()*4 : 2.5 + Math.random()*3;
     const delay = loop ? -Math.random()*6 : Math.random()*1.5;

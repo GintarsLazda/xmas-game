@@ -3,14 +3,14 @@
 /* ---------- izloze ---------- */
 .draw{flex-direction:column;text-align:center;z-index:30;overflow:hidden;cursor:default}
 .drawbox{display:flex;flex-direction:column;align-items:center;gap:30px;max-width:1200px;padding:0 20px}
-.drawtitle{font-size:clamp(24px,4vw,60px);font-weight:800;color:var(--gold);line-height:1.25}
-.count{font-size:clamp(130px,22vw,320px);font-weight:900;line-height:1;animation:pop .9s ease-out both}
+.drawtitle{font-family:var(--font-d);font-size:clamp(24px,4vw,58px);font-weight:800;color:var(--accent);line-height:1.25}
+.count{font-family:var(--font-d);font-size:clamp(130px,22vw,320px);font-weight:800;line-height:1;animation:pop .9s ease-out both}
 @keyframes pop{0%{transform:scale(2.2);opacity:0}30%{transform:scale(1);opacity:1}100%{transform:scale(.9);opacity:1}}
 
 /* ---------- uzvarētājs (izlozē un rezultātos) ---------- */
 .drawwin{display:flex;flex-direction:column;align-items:center;gap:10px;animation:win .8s cubic-bezier(.2,1.6,.4,1) both}
 .drawwin .party{font-size:clamp(64px,9vw,140px);line-height:1}
-.drawwin .wname{font-size:clamp(46px,9vw,140px);font-weight:900;color:var(--c);text-shadow:0 0 40px var(--c);line-height:1.1;word-break:break-word}
+.drawwin .wname{font-family:var(--font-d);font-size:clamp(46px,9vw,140px);font-weight:800;color:var(--c);text-shadow:0 0 40px var(--c);line-height:1.1;word-break:break-word}
 @keyframes win{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
 
 /* ---------- rezultāti ---------- */
@@ -21,8 +21,8 @@
 .finlist{display:flex;flex-direction:column;gap:10px;width:100%}
 .finrow{display:grid;grid-template-columns:clamp(50px,7vw,100px) 1fr auto;align-items:center;gap:14px;padding:10px 20px;border-radius:14px;
   background:var(--bg2);border-left:10px solid var(--c);font-size:clamp(20px,2.6vw,40px);font-weight:800;text-align:left}
-.finrow .pt{color:var(--gold)}
-.champpts{font-size:clamp(24px,3vw,48px);font-weight:800;color:var(--gold)}
+.finrow .pt{color:var(--accent)}
+.champpts{font-size:clamp(24px,3vw,48px);font-weight:800;color:var(--accent)}
 
 /* ---------- konfeti ---------- */
 .confetti{position:fixed;top:-12vh;font-size:clamp(24px,3vw,44px);animation:fall linear forwards;pointer-events:none}
