@@ -2454,15 +2454,13 @@ h1,h2,h3{margin:.2em 0}
 .confetti.loop{animation-iteration-count:infinite}
 .ask{max-width:620px;width:100%;background:var(--bg2);border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:14px}
 .ask button{font-size:18px;padding:14px;text-align:left}
-#ytbox{position:fixed;right:16px;bottom:16px;z-index:50;border-radius:12px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.6);line-height:0}
-#ytbox.off{left:-10000px;right:auto}
+#songPanel.drop{outline:3px dashed var(--gold)}
 .spin{width:40px;height:40px;border:5px solid #2f6a4a;border-top-color:var(--gold);border-radius:50%;animation:sp 1s linear infinite;margin:20px auto}
 @keyframes sp{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
 <div id="app"></div>
-<div id="ytbox" class="off"><div id="ytplayer"></div></div>
 <script>
 "use strict";
 /* ============================================================
@@ -2542,18 +2540,10 @@ function baseUrl(){ return location.href.split('#')[0].split('?')[0]; }
 function medal(p){ return p===1 ? '🏆' : p===2 ? '🥈' : p===3 ? '🥉' : p + '.'; }
 function parseTime(v){ const m = String(v).trim().match(/^(?:(\d+):)?(\d+(?:[.,]\d+)?)$/); return m ? (+(m[1]||0))*60 + parseFloat(m[2].replace(',','.')) : 0; }
 function fmtTime(sec){ sec = Math.max(0, +sec||0); const m = Math.floor(sec/60), s = sec - m*60; return m + ':' + (s<10?'0':'') + (Math.round(s*10)/10); }
-/* YouTube saite → video ID un sākuma laiks (t=55, t=55s, t=1m20s) */
-function ytId(u){
-  u = String(u||'').trim();
-  const m = u.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([A-Za-z0-9_-]{11})/);
-  return m ? m[1] : (/^[A-Za-z0-9_-]{11}$/.test(u) ? u : null);
-}
-function ytStart(u){
-  const m = String(u||'').match(/[?&#](?:t|start)=([0-9hms]+)/); if (!m) return null;
-  if (/^\d+$/.test(m[1])) return +m[1];
-  let sec = 0; for (const x of m[1].matchAll(/(\d+)([hms])/g)) sec += +x[1] * ({h:3600, m:60, s:1})[x[2]];
-  return sec;
-}
+/* uzvaras dziesmas fails glabājas tikai šajā pārlūkā (IndexedDB), netiek augšupielādēts internetā */
+function idbOpen(){ return new Promise((res,rej)=>{ const q = indexedDB.open('xmasGame', 1); q.onupgradeneeded = ()=> q.result.createObjectStore('files'); q.onsuccess = ()=> res(q.result); q.onerror = ()=> rej(q.error); }); }
+async function idbGet(k){ const db = await idbOpen(); return new Promise((res,rej)=>{ const q = db.transaction('files').objectStore('files').get(k); q.onsuccess = ()=> res(q.result); q.onerror = ()=> rej(q.error); }); }
+async function idbPut(k, v){ const db = await idbOpen(); return new Promise((res,rej)=>{ const tx = db.transaction('files','readwrite'); const st = tx.objectStore('files'); v == null ? st.delete(k) : st.put(v, k); tx.oncomplete = ()=> res(); tx.onerror = ()=> rej(tx.error); }); }
 function qrSvg(text, cell){
   if (typeof qrcode !== 'function') return h('div',{style:'color:#000;padding:20px',text:'QR nav pieejams'});
   const q = qrcode(0,'M'); q.addData(text); q.make();
@@ -2615,8 +2605,10 @@ function hostMain(){
   let askNew = null;   // null | 'resume' (atverot lapu ar nepabeigtu spēli) | 'new'
   let draw = null, drawTimer = null;   // izloze: {n: 5..1, winner: null | komandas indekss}
   let fin = null, finTimer = null;     // rezultāti: {rows:[{i,place,score}] labākais pirmais, shown, others, drum, champ}
-  // uzvaras dziesma no YouTube (H.songUrl, H.songStart); atskaņotājs ir #ytbox ārpus #app, lai pārzīmēšana to neiznīcina
-  let yt = null, ytVid = null, ytApi = null, ytErr = null, ytWant = false, ytFade = null, ytCheck = null, ytReady = null;
+  // uzvaras dziesma: {name, blob} no IndexedDB, atskaņo caur Web Audio (tikai skaņa)
+  let songRec = null, songBuf = null, songReady = null, songErr = false;
+  let songSrc = null, songGain = null, songAt = 0, songPaused = null, songTok = 0;
+  idbGet('song').then(v=>{ if (v && v.blob){ songRec = v; decodeSong(); if (view==='setup') renderSetup(); } }).catch(()=>{});
   function ctx(){
     if (!audio){ audio = new (window.AudioContext||window.webkitAudioContext)(); audio.onstatechange = ()=>{ broadcast(); refresh(); }; }
     return audio;
@@ -2706,7 +2698,7 @@ function hostMain(){
   }
   function remoteState(){
     const s = publicState(); const q = curQ();
-    s.t = 'host'; s.q = q ? q[1] : null; s.a = q ? q[2] : null; s.hasSong = !!ytId(H.songUrl); s.songOn = songOn(); s.audioOk = !!audio && audio.state === 'running';
+    s.t = 'host'; s.q = q ? q[1] : null; s.a = q ? q[2] : null; s.hasSong = !!songRec; s.songOn = songOn(); s.audioOk = !!audio && audio.state === 'running';
     s.cats = H.cats.map((c,ci)=>({name:c.name, vals:c.qs.map((x,ri)=>({v:x[0], used:!!H.used[qKey(ci,ri)]}))}));
     return s;
   }
@@ -2820,9 +2812,9 @@ function hostMain(){
     clearTimeout(finTimer); stopSong(); if (draw) endDraw();
     clearTimeout(G.timer); G = freshG();
     const rows = ranking();
-    fin = {rows, shown:0, others: rows.filter(x=>x.place>1).length, drum:true, champ:false};
+    fin = {rows, shown:0, others: rows.filter(x=>x.place>1).length, drum:false, champ:false};
     view = 'game'; showJoin = false;
-    drumroll(2.4); broadcast(); refresh();
+    broadcast(); refresh();
     const champ = ()=>{ if (!fin) return; fin.drum = false; fin.champ = true; if (!playSong()) fanfare(); broadcast(); refresh(); };
     const next = ()=>{
       if (!fin) return;
@@ -2831,74 +2823,65 @@ function hostMain(){
         fin.shown++; hit(0, .5, .5, 900); tone(330, 0, .35);
         broadcast(); refresh();
         finTimer = setTimeout(next, fin.shown < fin.others ? 2200 : 1400);
-      } else if (fin.others === 0) champ();
-      else { fin.drum = true; drumroll(2.6); broadcast(); refresh(); finTimer = setTimeout(champ, 2600); }
+      } else {   // vienīgā bungu rīboņa – tieši pirms čempiona
+        fin.drum = true; drumroll(2.6); broadcast(); refresh(); finTimer = setTimeout(champ, 2600); }
     };
-    finTimer = setTimeout(next, 2600);
+    finTimer = setTimeout(next, 1800);
   }
   function endFinale(){ clearTimeout(finTimer); fin = null; stopSong(); broadcast(); refresh(); }
 
-  /* ---------- uzvaras dziesma (YouTube) ---------- */
-  function ytLoadApi(){
-    if (!ytApi) ytApi = new Promise(res=>{
-      if (window.YT && YT.Player) return res();
-      window.onYouTubeIframeAPIReady = ()=> res();
-      const sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api'; document.head.append(sc);
-    });
-    return ytApi;
-  }
-  function ytBox(show){ const b = document.getElementById('ytbox'); if (b) b.classList.toggle('off', !show); }
-  function ytPrepare(){
-    const id = ytId(H.songUrl); if (!id) return Promise.resolve(null);
-    return ytLoadApi().then(()=>{
-      if (!ytReady){
-        // pirmā reize: izveido atskaņotāju; pirms onReady to nedrīkst vadīt, tāpēc visi gaida ytReady
-        ytVid = id; ytErr = null;
-        ytReady = new Promise(res=>{
-          yt = new YT.Player('ytplayer', { width:320, height:180, videoId:id,
-            playerVars:{ start:Math.floor(H.songStart||0), playsinline:1, rel:0 },
-            events:{
-              onReady: ()=> res(yt),
-              onError: e=>{ res(yt); ytErr = e.data; ytWant = false; ytBox(false); if (fin && fin.champ) fanfare(); if (view==='setup') renderSetup(); broadcast(); },
-              onStateChange: ()=> broadcast(),
-            }});
-        });
-        return ytReady;
-      }
-      return ytReady.then(p=>{ if (ytVid !== id){ ytErr = null; ytVid = id; p.cueVideoById({videoId:id, startSeconds:H.songStart||0}); } return p; });
-    });
-  }
+  /* ---------- uzvaras dziesma ----------
+     Atskaņo caur Web Audio (tāpat kā bungas): pietiek ar vienu klikšķi spēles logā,
+     un pēc tam tā var sākties arī bez klikšķa (no vadītāja loga vai automātiski). */
   function playSong(){
-    if (!ytId(H.songUrl)) return false;
+    if (!songRec || !songReady) return false;
     try{ ctx().resume(); }catch(e){}
-    ytWant = true;
-    ytPrepare().then(p=>{
-      if (!p || !ytWant) return;
-      clearInterval(ytFade);
-      p.setVolume(100); p.unMute(); p.seekTo(H.songStart||0, true); p.playVideo(); ytBox(true);
-      // ja pārlūks neļauj atskaņot (vai video bloķēts), skan fanfaras
-      clearTimeout(ytCheck);
-      ytCheck = setTimeout(()=>{ if (ytWant && ![1,3].includes(p.getPlayerState())){ ytWant = false; ytBox(false); if (fin && fin.champ) fanfare(); broadcast(); } }, 4000);
-    }).catch(()=>{ if (fin && fin.champ) fanfare(); });
+    stopSong(true);
+    const tok = ++songTok;
+    songReady.then(buf=>{ if (tok !== songTok) return; if (buf) startSrc(buf, H.songStart||0); else fanfare(); });
     return true;
   }
-  function stopSong(now){
-    ytWant = false; clearTimeout(ytCheck); clearInterval(ytFade);
-    if (!yt || !yt.getPlayerState) return ytBox(false);
-    if (now){ try{ yt.pauseVideo(); }catch(e){} return ytBox(false); }
-    let v = 100;
-    ytFade = setInterval(()=>{ v -= 10; try{ yt.setVolume(Math.max(0,v)); }catch(e){}
-      if (v <= 0){ clearInterval(ytFade); try{ yt.pauseVideo(); }catch(e){} ytBox(false); } }, 60);
+  function startSrc(buf, offset){
+    try{
+      const c = ctx(); if (c.state !== 'running') c.resume().catch(()=>{});
+      const src = c.createBufferSource(), g = c.createGain();
+      src.buffer = buf;
+      g.gain.setValueAtTime(0.0001, c.currentTime); g.gain.exponentialRampToValueAtTime(1, c.currentTime + 1);
+      src.connect(g).connect(c.destination);
+      const off = Math.min(Math.max(0, offset), Math.max(0, buf.duration - 1));
+      src.start(0, off);
+      songSrc = src; songGain = g; songAt = c.currentTime - off; songPaused = null;
+      src.onended = ()=>{ if (songSrc === src){ songSrc = null; broadcast(); } };
+      broadcast();
+    }catch(e){ fanfare(); }
   }
-  function songOn(){ try{ return !!yt && yt.getPlayerState && yt.getPlayerState() === 1; }catch(e){ return false; } }
+  function stopSong(now){
+    songTok++; songPaused = null;
+    const src = songSrc, g = songGain; songSrc = null;
+    if (!src) return;
+    src.onended = null;
+    try{
+      const c = ctx();
+      if (now) src.stop();
+      else { g.gain.cancelScheduledValues(c.currentTime); g.gain.setValueAtTime(g.gain.value, c.currentTime); g.gain.linearRampToValueAtTime(0, c.currentTime + .6); src.stop(c.currentTime + .65); }
+    }catch(e){}
+  }
+  function songOn(){ return !!songSrc; }
   function toggleSong(){
     try{ ctx().resume(); }catch(e){}
-    if (songOn()){ yt.pauseVideo(); }
-    else if (yt && fin && fin.champ && ytWant !== null){ ytWant = true; yt.setVolume(100); yt.playVideo(); ytBox(true); }
+    if (songSrc){ const pos = ctx().currentTime - songAt; stopSong(true); songPaused = pos; }
+    else if (songPaused != null && songReady){ const p = songPaused; songPaused = null; songReady.then(buf=> buf && startSrc(buf, p)); }
     else if (fin && fin.champ) playSong();
-    setTimeout(broadcast, 300);
+    setTimeout(broadcast, 50);
   }
-  if (ytId(H.songUrl)) ytPrepare();
+  function decodeSong(){
+    songBuf = null; songErr = false; songReady = null;
+    if (!songRec) return;
+    songReady = songRec.blob.arrayBuffer()
+      .then(b=> new Promise((res,rej)=> ctx().decodeAudioData(b, res, rej)))
+      .then(buf=>{ songBuf = buf; return buf; })
+      .catch(()=>{ songErr = true; if (view==='setup') renderSetup(); return null; });
+  }
 
   function finEl(){
     const T = H.teams;
@@ -3193,28 +3176,31 @@ function hostMain(){
     if (w) w.focus();
   }
   function songBox(){
-    const id = ytId(H.songUrl);
-    const errText = {2:'Saite nav derīga.', 5:'Šo video nevar atskaņot.', 100:'Video nav atrasts (izdzēsts vai privāts).',
-      101:'Video īpašnieks neļauj to atskaņot citās lapās – izvēlies citu video ar šo dziesmu.', 150:'Video īpašnieks neļauj to atskaņot citās lapās – izvēlies citu video ar šo dziesmu.'}[ytErr];
-    return h('div',{class:'panel'},
+    const useFile = f=>{
+      if (!f) return;
+      if (!/^audio\//.test(f.type) && !/\.(mp3|m4a|aac|wav|ogg|flac)$/i.test(f.name)){ alert('Tas nav audio fails (der MP3, M4A, WAV…).'); return; }
+      if (f.size > 60*1024*1024){ alert('Fails ir pārāk liels (max 60 MB).'); return; }
+      stopSong(true);
+      const rec = {name:f.name, blob:f};
+      idbPut('song', rec).then(()=>{ songRec = rec; decodeSong(); renderSetup(); broadcast(); }).catch(()=> alert('Neizdevās saglabāt failu šajā pārlūkā.'));
+    };
+    const panel = h('div',{class:'panel', id:'songPanel',
+        ondragover:e=>{ e.preventDefault(); panel.classList.add('drop'); },
+        ondragleave:()=> panel.classList.remove('drop'),
+        ondrop:e=>{ e.preventDefault(); panel.classList.remove('drop'); useFile(e.dataTransfer.files[0]); }},
       h('h2',{text:'🏆 Uzvaras dziesma'}),
-      h('div',{class:'muted',text:'Skan, kad parādās čempions. Ielīmē YouTube saiti. Padoms: YouTube spied „Kopīgot”, atzīmē „Sākt no …” un kopē saiti – sākuma laiks tiks ņemts no tās. Bez saites skanēs fanfaras.'}),
+      h('div',{class:'muted',text:'Skan, kad parādās čempions (tikai skaņa). Ievelc šeit MP3 failu no sava datora vai izvēlies to ar pogu. Fails netiek augšupielādēts internetā – tas paliek tikai šajā pārlūkā. Bez dziesmas skanēs fanfaras.'}),
       h('div',{class:'row'},
-        h('input',{id:'songUrl', value:H.songUrl||'', placeholder:'https://www.youtube.com/watch?v=…', style:'flex:1;min-width:280px',
-          onchange:e=>{
-            stopSong(true);
-            H.songUrl = e.target.value.trim();
-            const st = ytStart(H.songUrl); if (st != null) H.songStart = st;
-            ytErr = null; save(); if (ytId(H.songUrl)) ytPrepare(); renderSetup(); broadcast();
-          }}),
-        H.songUrl ? h('button',{class:'bad', onclick:()=>{ stopSong(true); H.songUrl=''; ytErr=null; save(); renderSetup(); broadcast(); }},'Noņemt') : null),
-      H.songUrl && !id ? h('div',{style:'color:var(--bad);font-weight:700',text:'Tā neizskatās pēc YouTube saites.'}) : null,
-      errText ? h('div',{style:'color:var(--bad);font-weight:700',text:'⚠ ' + errText}) : null,
-      id ? h('div',{class:'row'},
+        h('b',{text: songRec ? '🎵 ' + songRec.name : '⬇ Ievelc failu šeit'}),
+        h('input',{type:'file', accept:'audio/*', onchange:e=> useFile(e.target.files[0])}),
+        songRec ? h('button',{class:'bad', onclick:()=>{ stopSong(true); idbPut('song', null).finally(()=>{ songRec=null; decodeSong(); renderSetup(); broadcast(); }); }},'Noņemt') : null),
+      songErr ? h('div',{style:'color:var(--bad);font-weight:700',text:'⚠ Šo failu pārlūks nevar atskaņot – izvēlies MP3 vai M4A.'}) : null,
+      songRec ? h('div',{class:'row'},
         h('label',{class:'row'}, 'Sākt no (min:sek):',
           h('input',{id:'songStart', value:fmtTime(H.songStart||0), style:'width:100px', onchange:e=>{ H.songStart = parseTime(e.target.value); e.target.value = fmtTime(H.songStart); save(); }})),
-        h('button',{onclick:()=>{ playSong(); }},'▶ Pārbaudīt no šī brīža'),
+        h('button',{onclick:()=>{ playSong(); }},'▶ Klausīties no šī brīža'),
         h('button',{onclick:()=>{ stopSong(); }},'⏹ Apturēt')) : null);
+    return panel;
   }
 
   /* ---------- jauna spēle / turpināt iepriekšējo ---------- */
@@ -3438,7 +3424,7 @@ function playerMain(hostId){
         mine ? (row.place===1 && F.champ
                  ? h('div',{class:'msg',text:'Jūs esat čempioni! 🥳 ' + row.score + ' punkti'})
                  : h('div',{class:'msg',text: medal(row.place) + (row.place>3 ? '' : ' ' + row.place + '.') + ' vieta – ' + row.score + ' punkti'}))
-             : (F.champ ? null : h('div',{class:'drum',text:'🥁'}))));
+             : (F.drum ? h('div',{class:'drum',text:'🥁'}) : null)));
       return;
     }
     if (S.draw){

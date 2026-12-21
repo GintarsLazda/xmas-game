@@ -24,14 +24,13 @@ async def main():
         body = await host.inner_text('body')
         assert 'Nerādi šo kodu' not in body, 'remote QR should be hidden by default'
         assert 'Komandām: noskenējiet šo QR kodu' in body, 'team QR should be on the settings page'
-        # victory song: YouTube link; start time is taken from the link (&t=1m2s -> 62 s)
-        await host.fill('#songUrl', 'https://www.youtube.com/watch?v=abcdefghijk&t=1m2s'); await host.keyboard.press('Tab')
-        await host.wait_for_selector('#songStart', timeout=5000)
-        assert await host.input_value('#songStart') == '1:02', await host.input_value('#songStart')
-        print('song link set, start =', await host.evaluate("JSON.parse(localStorage.getItem('xmasHost_v1')).songStart"))
-        song = os.environ.get('TEST_YT')   # real playable link -> also checks that it plays
+        # victory song: a local audio file (stays in the browser) and a start time
+        song = os.environ.get('TEST_SONG')
         if song:
-            await host.fill('#songUrl', song); await host.keyboard.press('Tab')
+            await host.set_input_files('input[accept="audio/*"]', song)
+            await host.wait_for_selector('#songStart', timeout=5000)
+            await host.fill('#songStart', '0:02'); await host.keyboard.press('Tab')
+            print('song set, start =', await host.evaluate("JSON.parse(localStorage.getItem('xmasHost_v1')).songStart"))
         await host.screenshot(path='test/screens/s_setup.png', full_page=False)
         await host.click('text=▶ Uz spēli >> nth=0')
         await host.wait_for_selector('.joinbox')
@@ -124,12 +123,14 @@ async def main():
         # final results: from the host phone; reveal last -> first, then champion + song
         rm.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
         await rm.click('text=🏆 Rādīt rezultātus')
-        await host.wait_for_selector('.fin .drum', timeout=5000)
-        await host.screenshot(path='test/screens/s_fin_drum.png')
+        await host.wait_for_selector('.fin', timeout=5000)
+        assert await host.query_selector('.fin .drum') is None, 'no drumroll at the start'
         await host.wait_for_selector('.finrow', timeout=6000)
         await players[0].wait_for_selector('text=2. vieta', timeout=5000)
         await host.screenshot(path='test/screens/s_fin_row.png')
         await players[0].screenshot(path='test/screens/p0_fin_place.png')
+        await host.wait_for_selector('.fin .drum', timeout=5000)   # the single drumroll, right before the champion
+        await host.screenshot(path='test/screens/s_fin_drum.png')
         await host.wait_for_selector('.fin .wname', timeout=12000)
         champ = await host.inner_text('.fin .wname'); print('champion:', champ)
         assert champ == 'Brieži', champ
