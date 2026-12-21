@@ -139,6 +139,17 @@ async def main():
         await asyncio.sleep(0.5)
         scores = await host.eval_on_selector_all('.team .s','e=>e.map(x=>x.textContent)')
         print('scores2', scores, 'used cells', await host.eval_on_selector_all('.cell.used','e=>e.length'))
+        # cancel after a wrong answer gives the points back and keeps the question playable
+        used_before = await host.eval_on_selector_all('.cell.used','e=>e.length')
+        await host.click('.cell:not(.used) >> nth=0')
+        await host.keyboard.press('Space'); await players[0].wait_for_selector('.buzz.go')
+        await players[0].dispatch_event('.buzz','pointerdown'); await players[0].wait_for_selector('.buzz.win')
+        await rm.click('text=✗ Nepareizi'); await asyncio.sleep(0.4)
+        assert await host.eval_on_selector_all('.team .s','e=>e.map(x=>x.textContent)') != scores, 'penalty applied'
+        await rm.click('text=Atcelt jautājumu'); await asyncio.sleep(0.5)
+        assert await host.eval_on_selector_all('.team .s','e=>e.map(x=>x.textContent)') == scores, 'cancel refunds'
+        assert await host.eval_on_selector_all('.cell.used','e=>e.length') == used_before
+        print('cancel refund OK')
         # final results: from the host phone; reveal last -> first, then champion + song
         rm.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
         await rm.click('text=🏆 Rādīt rezultātus')

@@ -124,6 +124,8 @@ Vecos datos ar vairāk jautājumiem tēmā redzams brīdinājums (dati netiek dz
 → `open` → (pirmā nospiešana) → `answering` → ✓ `reveal` (+punkti, komanda izvēlas nākamo)
   vai ✗ (−punkti, ja `H.minus`; komanda bloķēta; atpakaļ uz `open` pārējām) → `reveal` → `board`.
 Ja visas komandas atbildējušas nepareizi, atbilde tiek parādīta automātiski.
+„Atcelt” / Esc pirms atbildes parādīšanas: jautājums paliek neizspēlēts, par nepareizām atbildēm atņemtie punkti (`G.penalties`)
+un šajā jautājumā iztērētā izlozes balva (`G.bonusOwner`) tiek atdoti. Pēc atbildes parādīšanas punkti paliek.
 
 ## Testēšana
 ```bash

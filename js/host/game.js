@@ -1,5 +1,5 @@
 /* Jautājuma gaita: board → reading (pogas bloķētas) → open → answering → reveal → board */
-import { H, st, save, curQ, qKey, allUsed, freshQuestion, resetQuestion, bonusTeam } from './state.js';
+import { H, st, save, curQ, qKey, allUsed, freshQuestion, resetQuestion, bonusTeam, teamIdx } from './state.js';
 import { buzzerBeep } from './audio.js';
 import { broadcast } from './network.js';
 import { refresh } from './render.js';
@@ -26,7 +26,7 @@ export function openQ(c, r){
   update();
 }
 /** Izlozes balva izmantota (atbildēts vai atbilde parādīta) – turpmāk visiem jautājumiem parastā kārtība */
-function useBonus(){ if (st.G.bonus) H.firstAnswer = null; }
+function useBonus(){ if (st.G.bonus && H.firstAnswer){ st.G.bonusOwner = H.firstAnswer; H.firstAnswer = null; } }
 
 export function openBuzzers(){
   const G = st.G;
@@ -67,7 +67,7 @@ export function wrong(){
   const G = st.G;
   if (G.phase !== 'answering') return;
   const q = curQ(), i = G.answering;
-  if (H.minus && G.tb == null) H.scores[i] = (H.scores[i] || 0) - q[0];
+  if (H.minus && G.tb == null){ H.scores[i] = (H.scores[i] || 0) - q[0]; G.penalties.push({id: H.teams[i].id, pts: q[0]}); }
   G.blocked.add(i); useBonus(); save();
   const canAnswer = j => !G.blocked.has(j) && (G.tb == null || (st.tb && st.tb.teams.includes(j)));
   if (!H.teams.some((_, j) => canAnswer(j))){ reveal(); return; }   // visas kļūdījās → atbilde automātiski
@@ -86,11 +86,18 @@ export function reveal(){
   G.phase = 'reveal'; save(); update();
 }
 
+/** „Atcelt” (jautājums aizvērts bez atbildes parādīšanas): kā nebūtu bijis – atdod atņemtos punktus un izlozes balvu */
+function cancelled(G){
+  for (const p of G.penalties){ const j = teamIdx(p.id); if (j >= 0) H.scores[j] = (H.scores[j] || 0) + p.pts; }
+  if (G.bonusOwner && teamIdx(G.bonusOwner) >= 0) H.firstAnswer = G.bonusOwner;
+}
+
 export function toBoard(){
   const G = st.G, closedQ = G.phase !== 'board';
   clearTimeout(G.timer);
   if (G.tb != null){ tiebreakDone(G.result && G.result.ok ? G.result.team : null); return; }   // izšķirošais jautājums aizvērts
   if (G.phase === 'reveal') H.used[qKey(G.c, G.r)] = true;
+  else if (closedQ) cancelled(G);
   st.G = freshQuestion(); save();
   if (closedQ && allUsed()) startFinale();   // pēdējais jautājums aizvērts → uzreiz rezultāti (bez tukšas tabulas)
   if (!st.fin && !st.tb) update();           // rezultāti nesākās (piem., nav komandu) – parāda tabulu

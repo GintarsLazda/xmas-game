@@ -43,7 +43,8 @@ export function save(){ lsSet(STORAGE.host, H); }
 
 /* ---------- jautājums ---------- */
 export function freshQuestion(){
-  return {phase:'board', c:null, r:null, tb:null, order:[], blocked:new Set(), early:new Set(), openAt:0, answering:null, timer:null, result:null, bonus:false};
+  return {phase:'board', c:null, r:null, tb:null, order:[], blocked:new Set(), early:new Set(), openAt:0, answering:null, timer:null, result:null, bonus:false,
+          penalties:[], bonusOwner:null};   // atņemtie punkti {id, pts} un iztērētā izlozes balva – atdod, ja jautājumu atceļ
 }
 /** Atceļ iesākto jautājumu (taimeri ieskaitot) */
 export function resetQuestion(){ clearTimeout(st.G.timer); st.G = freshQuestion(); }

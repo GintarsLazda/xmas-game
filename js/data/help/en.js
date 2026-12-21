@@ -51,6 +51,7 @@ export default c => [
          'If every team answered wrong, the correct answer appears automatically. The host can also show it with “Show answer”.',
          '“To the board →” returns to the board; the played question becomes empty.']},
     {tip:'Pressing while the buzzer is still locked (“TOO EARLY!”) gives a 1-second penalty: the phone shows “PENALTY 1 s” and presses don’t count during that time. So don’t jump the gun!'},
+    {p:'“Cancel” (or Esc before the answer is shown) cancels the question, for example if it was opened by mistake: it stays on the board and points taken for wrong answers are given back.'},
     {p:'Who was first is decided by when the press reached the computer. A very slow phone connection can lag a little – Wi-Fi is better.'},
   ]},
   {id:'beigas', title:'End of the game and results', blocks:[

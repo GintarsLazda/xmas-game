@@ -52,6 +52,7 @@ export default c => [
          'Ja visas komandas atbildējušas nepareizi, pareizā atbilde parādās automātiski. Vadītājs atbildi var parādīt arī pats („Rādīt atbildi”).',
          'Ar „Uz tabulu →” atgriežas pie tabulas; izspēlētais jautājums kļūst tukšs.']},
     {tip:'Kas nospiež pogu, kamēr tā vēl bloķēta („PAR AGRU!”), saņem 1 sekundes sodu: telefonā „SODS 1 s”, un šajā laikā spiediens neskaitās. Tāpēc negaidiet pirms laika!'},
+    {p:'„Atcelt” (vai Esc, kamēr atbilde vēl nav parādīta) atceļ jautājumu, piemēram, ja tas atvērts kļūdas pēc: tas paliek tabulā, un par nepareizām atbildēm atņemtie punkti tiek atdoti.'},
     {p:'Kurš bija pirmais, nosaka pēc tā, kad spiediens pienāca datoram. Ļoti lēns telefona internets var nedaudz kavēt – labāk lietot Wi-Fi.'},
   ]},
   {id:'beigas', title:'Spēles beigas un rezultāti', blocks:[
