@@ -40,9 +40,15 @@ atskaite 5…1 un uzvarētājs ar 🎉 uz TV, telefoniem un vadītāja logā (`s
 ## Rezultāti
 Kad aizvērts pēdējais jautājums (vai vadītājs spiež „🏆 Rezultāti”), `startFinale()`: bungu rīboņa, komandas atklātas no pēdējās vietas
 uz augšu, tad čempions(-i) ar 🏆 un konfeti (`state.final = {rows, shown, drum, champ}`, vienādi punkti = vienāda vieta).
-Uzvaras dziesma: vadītājs Iestatījumos izvēlas savu audio failu; tas glabājas tikai pārlūka IndexedDB (`xmasGame/files/song`),
-sākuma laiks `H.songStart`. Repo nedrīkst likt autortiesību aizsargātu mūziku. Bez faila skan sintezētas fanfaras.
+Uzvaras dziesma: YouTube saite Iestatījumos (`H.songUrl`, sākums `H.songStart`, tiek nolasīts arī no saites `t=`).
+Atskaņotājs `#ytbox` atrodas ārpus `#app` (lai pārzīmēšana to neizdzēš) un ir redzams stūrī, kamēr skan. Ja video
+nevar iegult (kļūda 101/150) vai pārlūks bloķē skaņu, skan sintezētas fanfaras. Repo nedrīkst likt autortiesību aizsargātu mūziku.
+Pārlūks atļauj skaņu tikai pēc klikšķa spēles logā – ja tā nav, TV un vadītāja logā redzams 🔇 brīdinājums.
 TV taustiņi rezultātos: Esc – uz tabulu, M – mūzika pauze/turpināt.
+
+## Jauna spēle
+Punkti, izspēlētie jautājumi un komandas glabājas `localStorage`, lai pārlāde nepazaudētu spēli. Atverot lapu ar nepabeigtu
+spēli, vadītājam jautā: turpināt / jauna spēle ar tām pašām komandām / jauna spēle ar jaunām komandām (`resetGame`).
 
 ## Spēles fāzes (`G.phase`)
 `board` → (izvēlas jautājumu) → `reading` (pogas bloķētas `H.delay` sekundes; spiedējs par agru dabū 1 s sodu)
@@ -57,7 +63,7 @@ npm run peer          # 1. terminālis: PeerJS serveris uz 127.0.0.1:9000
 python -m http.server 8080   # 2. terminālis: projekta saknē
 pip install playwright && python -m playwright install chromium
 python test/e2e.py    # 3. terminālis; ekrānšāviņi tiek saglabāti test/screens/
-# TEST_SONG=/ceļš/uz/faila.wav – pārbauda arī uzvaras dziesmu; CHROME_PATH=… – izmanto instalēto Chrome
+# TEST_YT='https://www.youtube.com/watch?v=…' – pārbauda arī uzvaras dziesmu; CHROME_PATH=… – izmanto instalēto Chrome
 ```
 Gaidāmā izvade beidzas ar `reconnect after host reload OK` un `ERRORS []`.
 

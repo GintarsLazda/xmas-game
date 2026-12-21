@@ -24,13 +24,14 @@ async def main():
         body = await host.inner_text('body')
         assert 'Nerādi šo kodu' not in body, 'remote QR should be hidden by default'
         assert 'Komandām: noskenējiet šo QR kodu' in body, 'team QR should be on the settings page'
-        # victory song: pick a local audio file and a start time
-        song = os.environ.get('TEST_SONG')
+        # victory song: YouTube link; start time is taken from the link (&t=1m2s -> 62 s)
+        await host.fill('#songUrl', 'https://www.youtube.com/watch?v=abcdefghijk&t=1m2s'); await host.keyboard.press('Tab')
+        await host.wait_for_selector('#songStart', timeout=5000)
+        assert await host.input_value('#songStart') == '1:02', await host.input_value('#songStart')
+        print('song link set, start =', await host.evaluate("JSON.parse(localStorage.getItem('xmasHost_v1')).songStart"))
+        song = os.environ.get('TEST_YT')   # real playable link -> also checks that it plays
         if song:
-            await host.set_input_files('input[accept="audio/*"]', song)
-            await host.wait_for_selector('text=Sākt no', timeout=5000)
-            await host.fill('#songStart', '0:02'); await host.keyboard.press('Tab')
-            print('song set, start =', await host.evaluate("JSON.parse(localStorage.getItem('xmasHost_v1')).songStart"))
+            await host.fill('#songUrl', song); await host.keyboard.press('Tab')
         await host.screenshot(path='test/screens/s_setup.png', full_page=False)
         await host.click('text=▶ Uz spēli >> nth=0')
         await host.wait_for_selector('.joinbox')
@@ -145,6 +146,9 @@ async def main():
         print('final results OK')
         # reconnect test: reload host page, players should come back
         await host.reload()
+        await host.wait_for_selector('text=Turpināt iepriekšējo spēli', timeout=10000)
+        await host.screenshot(path='test/screens/s_resume.png')
+        await host.click('text=Turpināt iepriekšējo spēli')
         await host.wait_for_selector('text=Komandas tiešsaistē: 2/2', timeout=40000)
         print('reconnect after host reload OK')
         # settings page re-draws the team list when phones join; must show real rows
@@ -158,6 +162,15 @@ async def main():
         await host.wait_for_selector('text=Komandas tiešsaistē: 2/2', timeout=40000)
         print('teams after phone reload:', await host.evaluate("JSON.parse(localStorage.getItem('xmasHost_v1')).teams.map(t=>t.name)"))
         await rm.screenshot(path='test/screens/r_board.png')
+        # new game with the same teams: scores and questions reset, teams stay
+        await host.click('text=↺ Jauna spēle')
+        await host.click('text=tās pašas komandas')
+        hs = await host.evaluate("JSON.parse(localStorage.getItem('xmasHost_v1'))")
+        assert hs['scores'] == [0,0] and hs['used'] == {} and [x['name'] for x in hs['teams']] == ['Rūķi','Brieži'] and not hs['drawn'], hs
+        # a fresh open has no "continue?" prompt
+        await host.reload(); await host.wait_for_selector('#teamsPanel')
+        assert await host.query_selector('text=Turpināt iepriekšējo spēli') is None
+        print('new game reset OK')
         print('ERRORS', errs)
         await b.close()
 asyncio.run(main())
