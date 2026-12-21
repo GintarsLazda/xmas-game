@@ -2866,7 +2866,7 @@ function hostMain(){
     if (el) el.replaceChildren(statusEl());
     // komandu saraksts mainās, kad telefoni piesakās; nepārzīmē, ja vadītājs tajā raksta
     const tp = document.getElementById('teamsPanel');
-    if (tp && !tp.contains(document.activeElement)) tp.replaceChildren(...teamsPanelKids());
+    if (tp && !tp.contains(document.activeElement)) tp.replaceChildren(...teamsPanelKids().flat());
   }
 
   function joinUrl(){ return baseUrl() + '?join=' + encodeURIComponent(H.peerId) + (params.get('ps')?'&ps='+params.get('ps'):''); }

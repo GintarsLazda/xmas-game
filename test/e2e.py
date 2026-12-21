@@ -102,6 +102,12 @@ async def main():
         await host.reload()
         await host.wait_for_selector('text=Komandas tiešsaistē: 2/2', timeout=40000)
         print('reconnect after host reload OK')
+        # settings page re-draws the team list when phones join; must show real rows
+        setup_txt = await host.inner_text('body')
+        assert '[object' not in setup_txt, 'team list rendered as text'
+        assert await host.eval_on_selector_all('#teamsPanel .teamrow input[maxlength]', 'e=>e.map(x=>x.value)') == ['Rūķi','Brieži']
+        await host.screenshot(path='test/screens/s_setup_teams.png')
+        print('settings team list OK')
         # phone reload: comes back as the same team without typing the name again
         await players[0].reload()
         await host.wait_for_selector('text=Komandas tiešsaistē: 2/2', timeout=40000)
