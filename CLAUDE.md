@@ -41,6 +41,7 @@ test/
   e2e.py                Playwright E2E tests (TV + 2 telefoni + pults)
   peer-server.js        lokāls PeerJS signalizācijas serveris testiem (127.0.0.1:9000)
   serve.py              statisks HTTP serveris testiem (127.0.0.1:8080)
+tools/stamp.py          kešatmiņas versijas index.html (palaist pirms publicēšanas)
 ```
 Cikliskie importi starp `host/*` moduļiem ir apzināti: funkcijas tiek sauktas tikai izpildes laikā, nevis ielādējot.
 
@@ -111,6 +112,8 @@ python test/e2e.py    # 3. terminālis; ekrānšāviņi tiek saglabāti test/scr
 Gaidāmā izvade beidzas ar `reconnect after host reload OK` un `ERRORS []`.
 
 ## Publicēšana
+**Pirms katra commit, kas maina `js/` vai `css/`: `python3 tools/stamp.py`.** Tas index.html ieraksta versijas (`?v=<hash>`, import map),
+citādi pārlūki līdz 10 min rāda vecos moduļus (dinamiski ielādētos JS neatjauno pat Cmd+Shift+R).
 GitHub Pages: repo Settings → Pages → Deploy from branch `main` / root.
 Telefoniem lapa jāatver caur https (nevis `file://`).
 
