@@ -12,6 +12,7 @@ export const PRESENTER_CHANNEL = 'xmasPresenter_v1';   // BroadcastChannel: spē
 export const TEAM_COLORS = ['#e53935','#1e88e5','#43a047','#fdd835','#8e24aa','#fb8c00','#00acc1','#d81b60'];
 export const MAX_TEAMS = TEAM_COLORS.length;
 export const MAX_NAME = 24;
+export const MAX_QUESTIONS = 5;   // jautājumi vienā tēmā (vairāk tabulā neizskatās labi)
 
 export const TIMING = {
   earlyPenaltyMs: 1000,      // sods par spiešanu, kamēr pogas vēl bloķētas

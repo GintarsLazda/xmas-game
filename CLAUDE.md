@@ -113,6 +113,10 @@ TV taustiņi rezultātos: Esc – uz tabulu, M – mūzika pauze/turpināt.
 Punkti, izspēlētie jautājumi un komandas glabājas `localStorage`, lai pārlāde nepazaudētu spēli. Atverot lapu ar nepabeigtu
 spēli, vadītājam jautā: turpināt / jauna spēle ar tām pašām komandām / jauna spēle ar jaunām komandām (`resetGame`).
 
+## Jautājumi
+Vienā tēmā max `MAX_QUESTIONS` (5) jautājumi: „+ Jautājums” 6. reizē rāda kļūdu tēmā; ielādējot no faila, liekos nogriež (ar paziņojumu).
+Vecos datos ar vairāk jautājumiem tēmā redzams brīdinājums (dati netiek dzēsti paši).
+
 ## Spēles fāzes (`G.phase`)
 `board` → (izvēlas jautājumu) → `reading` (pogas bloķētas `H.delay` sekundes; spiedējs par agru dabū 1 s sodu)
 → `open` → (pirmā nospiešana) → `answering` → ✓ `reveal` (+punkti, komanda izvēlas nākamo)

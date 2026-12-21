@@ -2,7 +2,7 @@
 import { h, mount, qrSvg } from '../../lib/dom.js';
 import { H, st, save, clone, syncScores, isOnline, gameInProgress } from '../state.js';
 import { DEFAULT_CATEGORIES } from '../../data/questions.js';
-import { MAX_NAME, MAX_SONG_BYTES } from '../../config.js';
+import { MAX_NAME, MAX_SONG_BYTES, MAX_QUESTIONS } from '../../config.js';
 import { fmtTime, parseTime, helpUrl } from '../../lib/util.js';
 import { songInfo, setSongFile, removeSong, playSong, stopSong } from '../audio.js';
 import { broadcast } from '../network.js';
@@ -149,17 +149,23 @@ function questionsPanel(){
       h('label', {class:'row', style:'cursor:pointer'}, h('span', {class:'muted', text:t('⬆ Ielādēt no faila')}),
         h('input', {type:'file', accept:'.json,application/json', style:'width:180px', onchange: importJson})),
       h('button', {onclick: () => { if (confirm(t('Atjaunot piemēra jautājumus? Tavi jautājumi tiks aizstāti.'))) edit(() => { H.cats = clone(DEFAULT_CATEGORIES); H.used = {}; })(); }}, t('↺ Piemēra jautājumi'))),
-    H.cats.map((c, ci) => h('div', {class:'catbox'},
+    H.cats.map((c, ci) => { const err = h('div', {class:'err', text: c.qs.length > MAX_QUESTIONS
+        ? t('Šajā tēmā ir {n} jautājumi – atļauti ne vairāk kā {max}. Izdzēs liekos.', {n: c.qs.length, max: MAX_QUESTIONS}) : ''});
+      return h('div', {class:'catbox'},
       h('div', {class:'row'},
         h('input', {value:c.name, style:'flex:1;font-weight:700', oninput: e => { c.name = e.target.value; save(); }}),
-        h('button', {onclick: edit(() => c.qs.push([(c.qs.length + 1) * 100, '', '']))}, t('+ Jautājums')),
+        h('button', {onclick: () => {
+          if (c.qs.length >= MAX_QUESTIONS){ err.textContent = t('Vienā tēmā var būt ne vairāk kā {max} jautājumi.', {max: MAX_QUESTIONS}); return; }
+          edit(() => c.qs.push([(c.qs.length + 1) * 100, '', '']))();
+        }}, t('+ Jautājums')),
         h('button', {class:'bad', disabled: H.cats.length <= 1, onclick: () => { if (confirm(t('Dzēst tēmu "{name}"?', {name: c.name}))) edit(() => { H.cats.splice(ci, 1); H.used = {}; })(); }}, t('Dzēst tēmu'))),
       c.qs.map((q, ri) => h('div', {class:'qrow'},
         h('input', {type:'number', value:q[0], step:100, oninput: e => { q[0] = +e.target.value || 0; save(); }}),
         h('textarea', {rows:2, placeholder:t('Jautājums'), value:q[1], oninput: e => { q[1] = e.target.value; save(); }}),
         h('div', {style:'display:flex;gap:6px'},
           h('input', {class:'ans', placeholder:t('Atbilde'), value:q[2], style:'flex:1;min-width:0', oninput: e => { q[2] = e.target.value; save(); }}),
-          h('button', {title:t('Dzēst jautājumu'), disabled: c.qs.length <= 1, onclick: edit(() => { c.qs.splice(ri, 1); H.used = {}; })}, '✕')))))));
+          h('button', {title:t('Dzēst jautājumu'), disabled: c.qs.length <= 1, onclick: edit(() => { c.qs.splice(ri, 1); H.used = {}; })}, '✕')))),
+      err); }));
 }
 
 /* ---------- izšķirošie jautājumi (ja 1. vietā neizšķirts) ---------- */
@@ -184,7 +190,9 @@ function importJson(e){
   f.text().then(txt => {
     const d = JSON.parse(txt);
     if (!Array.isArray(d.cats) || !d.cats.every(c => typeof c.name === 'string' && Array.isArray(c.qs))) throw new Error('format');
-    H.cats = d.cats.map(c => ({name:String(c.name), qs:c.qs.map(q => [+q[0] || 0, String(q[1] ?? ''), String(q[2] ?? '')])}));
+    const cut = d.cats.filter(c => c.qs.length > MAX_QUESTIONS).map(c => c.name);
+    H.cats = d.cats.map(c => ({name:String(c.name), qs:c.qs.slice(0, MAX_QUESTIONS).map(q => [+q[0] || 0, String(q[1] ?? ''), String(q[2] ?? '')])}));
+    if (cut.length) setTimeout(() => alert(t('Vienā tēmā var būt ne vairāk kā {max} jautājumi. Lieko neielādēja tēmās: {list}', {max: MAX_QUESTIONS, list: cut.join(', ')})), 0);
     if (Array.isArray(d.tiebreak)) H.tiebreak = d.tiebreak.slice(0, TIEBREAK_MAX).map(q => [String((q && q[0]) ?? ''), String((q && q[1]) ?? '')]);
     if (typeof d.delay === 'number') H.delay = d.delay;
     if (typeof d.minus === 'boolean') H.minus = d.minus;

@@ -2,6 +2,9 @@
    Check: python3 tools/i18n_keys.py */
 export default {
   '+ Jautājums': '+ Question',
+  'Vienā tēmā var būt ne vairāk kā {max} jautājumi.': 'A category can have at most {max} questions.',
+  'Šajā tēmā ir {n} jautājumi – atļauti ne vairāk kā {max}. Izdzēs liekos.': 'This category has {n} questions – at most {max} are allowed. Delete the extra ones.',
+  'Vienā tēmā var būt ne vairāk kā {max} jautājumi. Lieko neielādēja tēmās: {list}': 'A category can have at most {max} questions. The extra ones were not loaded in: {list}',
   'Instrukcija': 'How to play',
   'Saturs': 'Contents',
   '← Uz spēli': '← To the game',

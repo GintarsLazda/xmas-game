@@ -202,6 +202,14 @@ async def main():
         await host.click('.langsw >> text=LV'); await host.wait_for_selector('text=Noteikumi', timeout=5000)
         await players[1].click('.langsw >> text=LV'); await players[1].wait_for_selector('text=Mainīt nosaukumu', timeout=5000)
         print('languages OK')
+        # max 5 questions per category: the 6th shows an error and is not added
+        box = host.locator('.catbox').first
+        assert await box.locator('.qrow').count() == 5
+        await box.locator('text=+ Jautājums').click()
+        await box.locator('.err:has-text("ne vairāk kā 5")').wait_for(timeout=3000)
+        assert await box.locator('.qrow').count() == 5
+        await box.screenshot(path='test/screens/s_max_questions.png')
+        print('max questions OK')
         # phone reload: comes back as the same team without typing the name again
         await players[0].reload()
         await host.wait_for_selector('text=Komandas tiešsaistē: 2/2', timeout=40000)
