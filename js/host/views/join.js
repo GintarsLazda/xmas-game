@@ -2,7 +2,7 @@
 import { h, qrSvg } from '../../lib/dom.js';
 import { H, isOnline } from '../state.js';
 import { joinUrl } from '../links.js';
-import { closeJoin } from '../render.js';
+import { closeJoin, backFromJoin } from '../render.js';
 import { t } from '../../lib/i18n.js';
 
 export function joinEl(){
@@ -18,5 +18,7 @@ export function joinEl(){
     h('h1', {style:'color:var(--accent)', text:t('Noskenē ar telefonu un ievadi komandas nosaukumu')}),
     h('div', {class:'joinbox'}, qrSvg(url, 7), list),
     h('div', {class:'url', text:url}),
-    h('button', {class:'gold', disabled: !H.teams.length, onclick: closeJoin}, t('Aiziet! →'))));
+    h('div', {class:'row', style:'justify-content:center'},
+      h('button', {onclick: backFromJoin, title:'Esc'}, t('← Atpakaļ')),
+      h('button', {class:'gold', disabled: !H.teams.length, onclick: closeJoin}, t('Aiziet! →')))));
 }

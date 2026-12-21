@@ -3,6 +3,7 @@
 export default {
   '+ Jautājums': '+ Question',
   'Kurš zina': 'Who Knows',
+  '← Atpakaļ': '← Back',
   'Jautājums vēl nav ierakstīts': 'This question has not been written yet',
   'Vienā tēmā var būt ne vairāk kā {max} jautājumi.': 'A category can have at most {max} questions.',
   'Šajā tēmā ir {n} jautājumi – atļauti ne vairāk kā {max}. Izdzēs liekos.': 'This category has {n} questions – at most {max} are allowed. Delete the extra ones.',

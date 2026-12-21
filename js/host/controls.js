@@ -7,6 +7,7 @@ import { toggleSong } from './audio.js';
 import { broadcast } from './network.js';
 import { isTyping } from '../lib/dom.js';
 import { startTiebreakQuestion, endHug } from './tiebreak.js';
+import { backFromJoin } from './render.js';
 
 const music = () => { toggleSong(H.songStart, !!(st.fin && st.fin.champ)); setTimeout(broadcast, 50); };
 
@@ -39,7 +40,8 @@ export function handleCtl(d){
    Izlozē: Enter/Atstarpe/Esc – aizvērt · Rezultātos: Esc – uz tabulu, M – mūzika */
 export function installKeyboard(){
   document.addEventListener('keydown', e => {
-    if (st.view !== 'game' || st.showJoin || isTyping(e) || e.metaKey || e.ctrlKey || e.altKey) return;   // Cmd+P u.c. nav spēles taustiņi
+    if (st.view !== 'game' || isTyping(e) || e.metaKey || e.ctrlKey || e.altKey) return;   // Cmd+P u.c. nav spēles taustiņi
+    if (st.showJoin){ if (e.key === 'Escape') backFromJoin(); return; }
     const k = e.key.toLowerCase();
     if (st.tb && (st.tb.intro || st.tb.hug)){ if (k === 'enter' || k === ' '){ e.preventDefault(); st.tb.hug ? endHug() : startTiebreakQuestion(); } return; }
     if (st.fin){ if (k === 'escape') endFinale(); else if (k === 'm') music(); return; }

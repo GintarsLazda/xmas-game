@@ -3,6 +3,7 @@
 export default {
   '+ Jautājums': '+ Вопрос',
   'Kurš zina': 'Кто знает',
+  '← Atpakaļ': '← Назад',
   'Jautājums vēl nav ierakstīts': 'Этот вопрос ещё не вписан',
   'Vienā tēmā var būt ne vairāk kā {max} jautājumi.': 'В одной теме может быть не больше {max} вопросов.',
   'Šajā tēmā ir {n} jautājumi – atļauti ne vairāk kā {max}. Izdzēs liekos.': 'В этой теме вопросов: {n} – можно не больше {max}. Удалите лишние.',

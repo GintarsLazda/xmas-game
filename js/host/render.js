@@ -23,6 +23,11 @@ export function showSetup(){ st.view = 'setup'; broadcast(); renderSetup(); }
 export function openJoin(){ st.showJoin = true; broadcast(); renderGame(); }
 /** „Aiziet!” QR logā – spēle sākas (telefoni kļūst par pogām) */
 export function closeJoin(){ st.showJoin = false; broadcast(); renderGame(); maybeDraw(); }
+/** „← Atpakaļ” / Esc QR logā: pirms spēles sākuma – uz iestatījumiem (valoda, izskats…), spēles laikā – uz tabulu */
+export function backFromJoin(){
+  st.showJoin = false;
+  if (!H.drawn) showSetup(); else { broadcast(); renderGame(); }
+}
 
 export function openPresenter(){
   if (!presenterAvailable()){ alert(t('Šis pārlūks neatbalsta vadītāja logu – izmanto vadītāja pulti telefonā.')); return; }
