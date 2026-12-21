@@ -20,7 +20,7 @@ export function renderSetup(){
     st.askNew ? newGameEl() : null,
     h('div', {class:'setup'},
       h('div', {class:'row'},
-        h('h1', {style:'flex:1;margin:0;display:flex;align-items:center;gap:14px;flex-wrap:wrap'}, brandEl('48px'), h('span', {class:'muted', style:'font-size:22px', text:'iestatījumi'})),
+        h('h1', {style:'flex:1;margin:0', 'aria-label':'Kurš zina? – iestatījumi'}, brandEl('48px')),
         h('span', {id:'setupStatus'}, statusEl())),
       h('div', {class:'row'},
         h('button', {class:'gold', onclick: startGame}, '▶ Uz spēli'),
