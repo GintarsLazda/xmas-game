@@ -1,0 +1,124 @@
+/* TV tīkls: PeerJS "serveris" telefoniem un BroadcastChannel vadītāja logam tajā pašā datorā.
+   Vienmēr tiek sūtīts pilns stāvoklis (nevis izmaiņas): telefoniem publicState, pultij/vadītāja logam remoteState. */
+import { H, st, teamConn, save, curQ, teamIdx, isOnline, qKey, allUsed } from './state.js';
+import { audioReady, songInfo, songPlaying } from './audio.js';
+import { joinTeam } from './teams.js';
+import { buzz } from './game.js';
+import { handleCtl } from './controls.js';
+import { refresh } from './render.js';
+import { peerOpts } from '../net/peer.js';
+import { rand } from '../lib/util.js';
+import { PRESENTER_CHANNEL, TIMING } from '../config.js';
+
+let peer = null, peerOk = false, peerMsg = 'Savienojas ar serveri…', idRetries = 0;
+const allConns = new Set();
+const channel = ('BroadcastChannel' in window) ? new BroadcastChannel(PRESENTER_CHANNEL) : null;   // vadītāja logs
+
+export const netStatus = () => ({ ok: peerOk, msg: peerMsg });
+
+/* ---------- PeerJS ---------- */
+export function startPeer(){
+  try{ if (peer) peer.destroy(); }catch(e){}
+  peerOk = false;
+  peer = new window.Peer(H.peerId, peerOpts());
+  peer.on('open', () => { peerOk = true; idRetries = 0; peerMsg = ''; refresh(); });
+  peer.on('connection', conn => {
+    allConns.add(conn);
+    conn.on('open', () => sendTo(conn));
+    conn.on('data', d => onMessage(conn, d));
+    const gone = () => { allConns.delete(conn); for (const [k, v] of teamConn) if (v === conn) teamConn.delete(k); broadcast(); refresh(); };
+    conn.on('close', gone); conn.on('error', gone);
+  });
+  peer.on('disconnected', () => { peerOk = false; refresh(); setTimeout(() => { if (peer && !peer.destroyed && peer.disconnected) peer.reconnect(); }, 1000); });
+  peer.on('error', e => {
+    console.warn('peer error', e.type, e);
+    if (e.type === 'unavailable-id'){
+      // pēc lapas pārlādes vecais ID brīdi vēl ir aizņemts
+      idRetries++;
+      peerMsg = 'Atjauno savienojumu…';
+      if (idRetries > 12){ H.peerId = 'lvxmas-' + rand(8); save(); peerMsg = 'Jauns spēles kods – telefoniem jānoskenē QR vēlreiz'; }
+      setTimeout(startPeer, 2500);
+    } else if (['network','server-error','socket-error','socket-closed'].includes(e.type)){
+      peerOk = false; peerMsg = 'Nav savienojuma ar serveri – mēģina vēlreiz…';
+      setTimeout(() => { if (!peerOk) startPeer(); }, 3000);
+    }
+    refresh();
+  });
+}
+setInterval(() => { if (peer && !peer.destroyed && peer.disconnected && !peerOk){ try{ peer.reconnect(); }catch(e){} } }, 5000);
+
+/* ---------- stāvoklis, ko sūta ierīcēm ---------- */
+export function publicState(conn){
+  const q = curQ(), G = st.G, me = conn && conn.teamId != null ? teamIdx(conn.teamId) : -1;
+  return {
+    t: 'state', qid: st.qid,
+    me: me >= 0 ? me : null,                         // šī telefona komandas indekss
+    started: st.view === 'game' && !st.showJoin,     // telefoni rāda pogu tikai, kad spēle sākta
+    draw: st.draw ? {n: st.draw.n, winner: st.draw.winner} : null,
+    final: st.fin ? {rows: st.fin.rows, shown: st.fin.shown, drum: !!st.fin.drum, champ: st.fin.champ} : null,
+    over: allUsed(),
+    teams: H.teams.map((t, i) => ({name: t.name, color: t.color, score: H.scores[i] || 0, online: isOnline(t)})),
+    phase: G.phase, order: G.order, blocked: [...G.blocked], answering: G.answering, chooser: H.chooser,
+    val: q ? q[0] : null, cat: G.c != null ? H.cats[G.c].name : null,
+  };
+}
+/** Vadītājam: + jautājums, atbilde, tabula, skaņas stāvoklis */
+export function remoteState(){
+  const s = publicState(), q = curQ();
+  return Object.assign(s, {
+    t: 'host', q: q ? q[1] : null, a: q ? q[2] : null,
+    hasSong: !!songInfo().name, songOn: songPlaying(), audioOk: audioReady(),
+    cats: H.cats.map((c, ci) => ({name: c.name, vals: c.qs.map((x, ri) => ({v: x[0], used: !!H.used[qKey(ci, ri)]}))})),
+  });
+}
+export function sendTo(conn){
+  if (!conn.open) return;
+  try{ conn.send(conn.isRemote ? remoteState() : publicState(conn)); }catch(e){}
+}
+export function broadcast(){
+  for (const c of allConns) sendTo(c);
+  if (channel) try{ channel.postMessage(remoteState()); }catch(e){}
+}
+
+/* ---------- ziņas no telefoniem ---------- */
+function onMessage(conn, d){
+  if (!d || typeof d !== 'object') return;
+  if (d.t === 'join'){
+    const res = joinTeam(d);
+    if (res.status === 'invalid') return;
+    if (res.status === 'unknown'){ sendTo(conn); return; }          // komanda noņemta – telefons rādīs nosaukuma ievadi
+    if (res.status === 'error'){ try{ conn.send({t: 'err', msg: res.msg}); }catch(e){} return; }
+    const old = teamConn.get(res.id); if (old && old !== conn) old.teamId = null;   // tā pati komanda no cita telefona
+    for (const [k, v] of teamConn) if (v === conn) teamConn.delete(k);
+    teamConn.set(res.id, conn); conn.teamId = res.id;
+    broadcast(); refresh();
+  } else if (d.t === 'buzz'){
+    if (conn.teamId != null && teamConn.get(conn.teamId) === conn){ const i = teamIdx(conn.teamId); if (i >= 0) buzz(i); }
+  } else if (d.t === 'remote'){
+    if (d.k === H.key){ conn.isRemote = true; sendTo(conn); }
+  } else if (d.t === 'ctl' && conn.isRemote){
+    handleCtl(d);
+  }
+}
+
+/* ---------- vadītāja logs (?presenter=1) tajā pašā pārlūkā ---------- */
+let presenterSeen = 0, presenterWas = false;
+
+export const presenterAvailable = () => !!channel;
+/** Vai vadītāja logs ir atvērts (tad TV nerāda vadības pogas skatītājiem) */
+export const presenterOn = () => performance.now() - presenterSeen < TIMING.presenterTimeoutMs;
+
+export function initPresenterChannel(){
+  if (!channel) return;
+  const check = () => { const on = presenterOn(); if (on !== presenterWas){ presenterWas = on; refresh(); } };
+  channel.onmessage = e => {
+    const d = e.data; if (!d || typeof d !== 'object') return;
+    if (d.t === 'hello' || d.t === 'ping' || d.t === 'ctl') presenterSeen = performance.now();
+    if (d.t === 'bye') presenterSeen = 0;
+    if (d.t === 'hello') channel.postMessage(remoteState());
+    else if (d.t === 'ctl') handleCtl(d);
+    check();
+  };
+  setInterval(check, 1000);
+  channel.postMessage(remoteState());   // ja vadītāja logs jau atvērts (piem., pēc pārlādes)
+}

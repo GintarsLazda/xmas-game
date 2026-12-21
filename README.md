@@ -14,3 +14,11 @@ Viktorīna "Savas spēles" stilā: jautājumu tabula uz TV, komandu telefoni kā
 Enter: pareizi · N: nepareizi · A: rādīt atbildi · Esc: uz tabulu · Atstarpe: atvērt pogas uzreiz
 
 Tehniskās detaļas un testi ir aprakstīti `CLAUDE.md`.
+
+## Koda struktūra
+- `index.html`: tikai lapas karkass.
+- `css/`: stili (pamata, TV, šova momenti, telefons).
+- `js/data/questions.js`: piemēra jautājumi. `js/config.js`: visi iestatījumi un konstantes.
+- `js/host/`: TV un vadītāja loģika, ekrāni ir `js/host/views/`. `js/player.js`: komandas telefons. `js/remote.js`: vadītāja pults un logs.
+
+Lapa jāatver caur http(s) (GitHub Pages vai `python3 test/serve.py`), nevis kā failu no diska.

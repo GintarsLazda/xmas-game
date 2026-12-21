@@ -1,0 +1,24 @@
+/* Visas lietotnes konstantes vienuviet */
+
+export const STORAGE = {
+  host: 'xmasHost_v1',                       // vadītāja stāvoklis (localStorage)
+  team: hostId => 'xmasTeam2_' + hostId,     // telefona komanda {id, name}
+  songDb: 'xmasGame',                        // IndexedDB uzvaras dziesmai
+};
+
+export const PRESENTER_CHANNEL = 'xmasPresenter_v1';   // BroadcastChannel: spēles logs <-> vadītāja logs
+
+export const TEAM_COLORS = ['#e53935','#1e88e5','#43a047','#fdd835','#8e24aa','#fb8c00','#00acc1','#d81b60'];
+export const MAX_TEAMS = TEAM_COLORS.length;
+export const MAX_NAME = 24;
+
+export const TIMING = {
+  earlyPenaltyMs: 1000,      // sods par spiešanu, kamēr pogas vēl bloķētas
+  drawCountdown: 5,          // izlozes atskaite
+  drawAutoCloseMs: 6000,     // izlozes uzvarētāja ekrāns aizveras pats
+  clientTickMs: 2500,        // telefons pārbauda savienojumu
+  presenterPingMs: 1500,     // vadītāja logs ziņo, ka ir atvērts
+  presenterTimeoutMs: 5000,
+};
+
+export const MAX_SONG_BYTES = 60 * 1024 * 1024;

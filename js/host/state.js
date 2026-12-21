@@ -1,0 +1,70 @@
+/* Vadītāja (TV) stāvoklis un tīri aprēķini no tā.
+   H        – saglabājamie dati (localStorage): komandas, punkti, jautājumi, iestatījumi
+   st       – īslaicīgais stāvoklis: ekrāns, pašreizējais jautājums (st.G), izloze, rezultāti
+   teamConn – team.id → PeerJS savienojums */
+import { STORAGE, TEAM_COLORS } from '../config.js';
+import { DEFAULT_CATEGORIES } from '../data/questions.js';
+import { lsGet, lsSet } from '../lib/storage.js';
+import { rand } from '../lib/util.js';
+
+export const H = loadHost();
+export const teamConn = new Map();
+
+export const st = {
+  view: 'setup',          // 'setup' | 'game'
+  showJoin: false,        // QR / pievienošanās logs virs tabulas
+  showRemoteQr: false,    // vadītāja pults QR iestatījumos
+  askNew: null,           // null | 'resume' (lapa atvērta ar nepabeigtu spēli) | 'new'
+  G: freshQuestion(),     // pašreizējais jautājums
+  qid: 0,                 // palielinās katru reizi, kad pogas atveras no jauna
+  draw: null,             // izloze: {n: 5…1, winner: null | komandas indekss}
+  fin: null,              // rezultāti: {rows:[{i,place,score}] labākais pirmais, shown, others, drum, champ}
+};
+
+function loadHost(){
+  const H = lsGet(STORAGE.host, null) || {
+    teams: [],            // {id, name, color} – komandas piesakās pašas no telefona
+    scores: [],
+    cats: clone(DEFAULT_CATEGORIES),
+    used: {}, chooser: 0, delay: 2, minus: true,
+    peerId: null, key: null,
+  };
+  if (!Array.isArray(H.teams) || H.teams.some(t => !t || !t.id)){ H.teams = []; H.scores = []; H.chooser = 0; }  // vecais formāts
+  if (!H.peerId) H.peerId = 'lvxmas-' + rand(8);
+  if (!H.key) H.key = rand(10);
+  return H;
+}
+
+export function clone(x){ return JSON.parse(JSON.stringify(x)); }
+export function save(){ lsSet(STORAGE.host, H); }
+
+/* ---------- jautājums ---------- */
+export function freshQuestion(){
+  return {phase:'board', c:null, r:null, order:[], blocked:new Set(), early:new Set(), openAt:0, answering:null, timer:null, result:null};
+}
+/** Atceļ iesākto jautājumu (taimeri ieskaitot) */
+export function resetQuestion(){ clearTimeout(st.G.timer); st.G = freshQuestion(); }
+export function qKey(c, r){ return c + '-' + r; }
+export function curQ(){ const G = st.G; return G.c == null ? null : H.cats[G.c].qs[G.r]; }
+export function allUsed(){ return H.cats.every((c, ci) => c.qs.every((_, ri) => H.used[qKey(ci, ri)])); }
+export function gameInProgress(){ return H.scores.some(x => x) || Object.keys(H.used).length > 0; }
+
+/* ---------- komandas ---------- */
+export function teamIdx(id){ return H.teams.findIndex(t => t.id === id); }
+export function isOnline(t){ return teamConn.has(t.id); }
+export function freeColor(){ return TEAM_COLORS.find(c => !H.teams.some(t => t.color === c)) || TEAM_COLORS[H.teams.length % TEAM_COLORS.length]; }
+
+/** Punktu masīvs atbilst komandām; telefoni, kuru komanda vairs neeksistē, tiek atvienoti no tās */
+export function syncScores(){
+  while (H.scores.length < H.teams.length) H.scores.push(0);
+  H.scores.length = H.teams.length;
+  if (H.chooser >= H.teams.length) H.chooser = 0;
+  for (const [id, conn] of teamConn) if (!H.teams.some(t => t.id === id)){ teamConn.delete(id); conn.teamId = null; }
+}
+
+/** Vietas: labākais pirmais; vienādi punkti = vienāda vieta */
+export function ranking(){
+  const sc = i => H.scores[i] || 0;
+  const idx = H.teams.map((_, i) => i).sort((a, b) => sc(b) - sc(a));
+  return idx.map(i => ({i, score: sc(i), place: 1 + idx.filter(j => sc(j) > sc(i)).length}));
+}

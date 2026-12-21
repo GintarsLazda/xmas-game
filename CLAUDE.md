@@ -4,12 +4,42 @@ Jeopardy / "Savā spēle" stila viktorīna ģimenes saietam. Telefoni kalpo kā 
 Lietotāja valoda ir latviešu, un visam UI tekstam jābūt latviski.
 
 ## Struktūra
-- `index.html`: visa lietotne vienā failā (HTML + CSS + JS, bez build soļa).
-  - Faila sākumā ir iebūvētas bibliotēkas: **PeerJS 1.5.5** un **qrcode-generator 1.4.4** (abas MIT).
-    Tās netiek ielādētas no CDN, tāpēc šos garos `<script>` blokus nelabo.
-  - Lietotnes kods ir pēdējā `<script>` blokā.
-- `test/e2e.py`: Playwright E2E tests (TV + 2 telefoni + pults).
-- `test/peer-server.js`: lokāls PeerJS signalizācijas serveris testiem (127.0.0.1:9000).
+Bez build soļa: pārlūks ielādē ES moduļus tieši. Tāpēc lapai vajag http(s) (GitHub Pages vai lokāls serveris), `file://` nestrādā.
+```
+index.html              tikai HTML karkass: <div id="app">, CSS saites un skripti
+css/
+  base.css              krāsas, fonts, pogas, ievades lauki, kopīgās klases
+  host.css              TV: tabula, punkti, jautājums, QR logs, iestatījumi
+  show.css              izloze, rezultāti, bungas, konfeti
+  phone.css             telefons (poga, forma) un vadītāja pults / logs
+js/
+  main.js               ieejas punkts: izvēlas režīmu pēc URL un ielādē tikai tā kodu (dynamic import)
+  config.js             visas konstantes: glabātuves atslēgas, krāsas, limiti, laiki (TIMING)
+  data/questions.js     piemēra jautājumi (DEFAULT_CATEGORIES)
+  lib/                  dom.js (h, mount, qrSvg, confetti), storage.js (localStorage, IndexedDB), util.js
+  net/peer.js           PeerJS iestatījumi un makeClient (telefona / pults savienojums, kas pats atjaunojas)
+  vendor/               PeerJS 1.5.5 un qrcode-generator 1.4.4 (MIT) – iebūvēti, nevis no CDN; nelabo
+  landing.js            sākumlapa
+  player.js             komandas telefons
+  remote.js             vadītāja pults (telefons) un vadītāja logs (šis dators)
+  host/                 TV / vadītājs
+    index.js            hostMain: palaišana
+    state.js            H (saglabājamie dati), st (īslaicīgais stāvoklis), teamConn un tīri aprēķini
+    network.js          PeerJS serveris, stāvokļa sūtīšana, ienākošās ziņas, vadītāja loga kanāls
+    game.js             jautājuma gaita (open → answering → reveal → board)
+    teams.js            pieteikšanās, komandu noņemšana, jauna spēle
+    draw.js, finale.js  izloze un rezultāti
+    audio.js            Web Audio: skaņas efekti un uzvaras dziesma
+    controls.js         pults komandas (ctl) un taustiņi
+    links.js            QR / saišu adreses
+    render.js           kurš ekrāns redzams, pārejas starp tiem
+    views/              board.js (spēles ekrāns), join.js (QR), show.js (izloze, rezultāti), setup.js (iestatījumi)
+test/
+  e2e.py                Playwright E2E tests (TV + 2 telefoni + pults)
+  peer-server.js        lokāls PeerJS signalizācijas serveris testiem (127.0.0.1:9000)
+  serve.py              statisks HTTP serveris testiem (127.0.0.1:8080)
+```
+Cikliskie importi starp `host/*` moduļiem ir apzināti: funkcijas tiek sauktas tikai izpildes laikā, nevis ielādējot.
 
 ## Režīmi (pēc URL)
 - `index.html` bez parametriem → **sākumlapa** („noskenē QR kodu”, `landingMain`), lai telefoni neredzētu jautājumus.
@@ -60,7 +90,7 @@ Ja visas komandas atbildējušas nepareizi, atbilde tiek parādīta automātiski
 ```bash
 npm install
 npm run peer          # 1. terminālis: PeerJS serveris uz 127.0.0.1:9000
-python -m http.server 8080   # 2. terminālis: projekta saknē
+python3 test/serve.py  # 2. terminālis: statisks serveris uz 127.0.0.1:8080
 pip install playwright && python -m playwright install chromium
 python test/e2e.py    # 3. terminālis; ekrānšāviņi tiek saglabāti test/screens/
 # TEST_SONG=/ceļš/uz/faila.wav – pārbauda arī uzvaras dziesmu; CHROME_PATH=… – izmanto instalēto Chrome
@@ -74,4 +104,5 @@ Telefoniem lapa jāatver caur https (nevis `file://`).
 ## Konvencijas
 - Lietotāja un citu ierīču dati DOM tiek likti tikai ar `textContent` (palīgfunkcija `h()`), nekad ar `innerHTML`.
   Vienīgais izņēmums ir QR SVG, ko ģenerē bibliotēka.
-- Bez ietvariem un build rīkiem: lai paliek viens fails, kuru var vienkārši augšupielādēt.
+- Bez ietvariem un build rīkiem: faili tiek publicēti tieši tādi, kādi ir repo.
+- Konstantes – `js/config.js`, dati – `js/data/`, stili – `css/`. Nekādu iekļauto stilu blokus `index.html`.

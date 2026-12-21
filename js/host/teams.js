@@ -1,0 +1,54 @@
+/* Komandu pieteikšanās no telefoniem, noņemšana un jauna spēle */
+import { H, st, save, teamIdx, freeColor, syncScores, resetQuestion } from './state.js';
+import { buzzerBeep } from './audio.js';
+import { broadcast } from './network.js';
+import { refresh } from './render.js';
+import { endDraw } from './draw.js';
+import { endFinale } from './finale.js';
+import { cleanName } from '../lib/util.js';
+import { MAX_TEAMS, MAX_NAME } from '../config.js';
+
+/**
+ * Telefona ziņa {id, name, re}. re=true – telefons atjauno savienojumu (jaunu komandu neveido).
+ * Atgriež {status: 'ok', id} | {status: 'error', msg} | {status: 'unknown'} | {status: 'invalid'}
+ */
+export function joinTeam(d){
+  const id = (typeof d.id === 'string' && /^[a-z0-9]{8,24}$/.test(d.id)) ? d.id : null;
+  if (!id) return {status: 'invalid'};
+  const name = cleanName(d.name, MAX_NAME);
+  const taken = skip => H.teams.some((t, j) => j !== skip && t.name.toLowerCase() === name.toLowerCase());
+  const i = teamIdx(id);
+  if (i < 0){
+    if (d.re) return {status: 'unknown'};
+    if (!name) return {status: 'error', msg: 'Ievadiet komandas nosaukumu'};
+    if (H.teams.length >= MAX_TEAMS) return {status: 'error', msg: `Komandu skaits ir pilns (${MAX_TEAMS})`};
+    if (taken(-1)) return {status: 'error', msg: 'Šāds nosaukums jau ir – izvēlieties citu'};
+    H.teams.push({id, name, color: freeColor()}); syncScores(); save();
+    buzzerBeep(H.teams.length - 1);   // vadītājs dzird, ka pievienojās jauna komanda
+  } else if (!d.re && name && name !== H.teams[i].name){
+    if (taken(i)) return {status: 'error', msg: 'Šāds nosaukums jau ir – izvēlieties citu'};
+    H.teams[i].name = name; save();
+  }
+  return {status: 'ok', id};
+}
+
+/** Noņem komandas pēc indeksiem. Indeksi mainās, tāpēc iesāktais jautājums tiek atcelts. */
+export function removeTeams(idxs){
+  if (st.G.phase !== 'board') resetQuestion();
+  for (const i of [...idxs].sort((a, b) => b - a)){
+    H.teams.splice(i, 1); H.scores.splice(i, 1);
+    if (H.chooser > i) H.chooser--;
+  }
+  if (!H.teams.length) H.drawn = false;
+  syncScores(); save(); broadcast(); refresh();
+}
+
+/** Jauna spēle: punkti, izspēlētie jautājumi un izloze uz nulli; keepTeams=false – arī komandas */
+export function resetGame(keepTeams){
+  if (st.fin) endFinale();
+  if (st.draw) endDraw();
+  resetQuestion();
+  if (!keepTeams) H.teams = [];
+  Object.assign(H, {scores: H.teams.map(() => 0), used: {}, chooser: 0, drawn: false});
+  syncScores(); save(); broadcast();
+}

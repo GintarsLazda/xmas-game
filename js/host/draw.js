@@ -1,0 +1,38 @@
+/* Izloze spēles sākumā: kura komanda izvēlas pirmo jautājumu (atskaite 5…1 visiem ekrāniem) */
+import { H, st, save } from './state.js';
+import { countTick, drawFanfare } from './audio.js';
+import { broadcast } from './network.js';
+import { refresh } from './render.js';
+import { randomInt } from '../lib/util.js';
+import { TIMING } from '../config.js';
+
+let timer = null;
+const update = () => { broadcast(); refresh(); };
+
+export function startDraw(){
+  if (!H.teams.length) return;
+  clearInterval(timer);
+  const winner = randomInt(H.teams.length);
+  st.draw = {n: TIMING.drawCountdown, winner: null};
+  countTick(false);
+  update();
+  timer = setInterval(() => {
+    st.draw.n--;
+    if (st.draw.n > 0) countTick(st.draw.n === 1);
+    else {
+      clearInterval(timer);
+      st.draw.winner = winner; H.chooser = winner; H.drawn = true; save();
+      drawFanfare();
+      timer = setTimeout(endDraw, TIMING.drawAutoCloseMs);
+    }
+    update();
+  }, 1000);
+}
+
+export function endDraw(){
+  clearInterval(timer); clearTimeout(timer);
+  st.draw = null; update();
+}
+
+/** Izloze notiek vienreiz spēlē (H.drawn); „Jauna spēle” to atiestata */
+export function maybeDraw(){ if (!H.drawn && H.teams.length) startDraw(); }

@@ -1,0 +1,175 @@
+/* Iestatījumi (redz tikai vadītājs, pirms spēles): komandas, noteikumi, uzvaras dziesma, pults, jautājumi */
+import { h, mount, qrSvg } from '../../lib/dom.js';
+import { H, st, save, clone, syncScores, isOnline, gameInProgress } from '../state.js';
+import { DEFAULT_CATEGORIES } from '../../data/questions.js';
+import { MAX_NAME, MAX_SONG_BYTES } from '../../config.js';
+import { fmtTime, parseTime } from '../../lib/util.js';
+import { songInfo, setSongFile, removeSong, playSong, stopSong } from '../audio.js';
+import { broadcast } from '../network.js';
+import { removeTeams, resetGame } from '../teams.js';
+import { joinUrl, remoteUrl } from '../links.js';
+import { startGame, openPresenter } from '../render.js';
+import { statusEl } from './board.js';
+
+export function renderSetup(){
+  syncScores();
+  mount(
+    st.askNew ? newGameEl() : null,
+    h('div', {class:'setup'},
+      h('div', {class:'row'},
+        h('h1', {style:'flex:1;color:var(--gold)', text:'🎄 Ziemassvētku spēle – iestatījumi'}),
+        h('span', {id:'setupStatus'}, statusEl())),
+      h('div', {class:'row'},
+        h('button', {class:'gold', onclick: startGame}, '▶ Uz spēli'),
+        h('button', {onclick: openPresenter}, '🖥 Atvērt vadītāja logu'),
+        h('button', {onclick: () => { st.askNew = 'new'; renderSetup(); }}, '↺ Jauna spēle')),
+      h('div', {class:'panel', id:'teamsPanel'}, ...teamsPanelKids()),
+      rulesPanel(), songPanel(), remotePanel(), questionsPanel(),
+      h('div', {class:'row'}, h('button', {class:'gold', onclick: startGame}, '▶ Uz spēli'))));
+}
+
+/** Atjauno tikai statusu un komandu sarakstu (telefoni piesakās, kamēr vadītājs ir iestatījumos) */
+export function renderSetupStatus(){
+  const el = document.getElementById('setupStatus');
+  if (el) el.replaceChildren(statusEl());
+  // nepārzīmē, ja vadītājs pašlaik raksta komandu sarakstā
+  const tp = document.getElementById('teamsPanel');
+  if (tp && !tp.contains(document.activeElement)) tp.replaceChildren(...teamsPanelKids().flat());
+}
+
+/* ---------- komandas ---------- */
+function teamsPanelKids(){
+  const url = joinUrl();
+  return [
+    h('div', {class:'row'}, h('h2', {style:'flex:1', text:`Komandas (${H.teams.length})`}),
+      H.teams.length ? h('button', {class:'bad', onclick: () => {
+        if (confirm('Noņemt visas komandas? Telefoniem būs jāpiesakās no jauna.')) removeTeams(H.teams.map((_, i) => i));
+      }}, 'Noņemt visas') : null),
+    h('div', {class:'joinqr'}, qrSvg(url, 4),
+      h('div', {style:'flex:1;min-width:220px;display:flex;flex-direction:column;gap:6px'},
+        h('b', {style:'font-size:20px;color:var(--gold)', text:'📱 Komandām: noskenējiet šo QR kodu'}),
+        h('div', {text:'Telefonā ievadiet komandas nosaukumu un spiediet „Gatavi!”. Komanda parādīsies šeit.'}),
+        h('div', {class:'url', text:url}))),
+    H.teams.length
+      ? h('div', {class:'teamrow muted'}, h('span'), h('span', {text:'Nosaukums'}), h('span', {text:'Krāsa'}), h('span', {text:'Punkti'}), h('span'))
+      : h('div', {class:'muted', text:'Vēl neviena komanda nav pieteikusies.'}),
+    H.teams.map((t, i) => h('div', {class:'teamrow'},
+      h('span', {class:'dot ' + (isOnline(t) ? 'on' : 'off'), title: isOnline(t) ? 'Telefons pievienots' : 'Nav pievienots'}),
+      h('input', {value:t.name, maxlength:MAX_NAME, oninput: e => { t.name = e.target.value; save(); broadcast(); }}),
+      h('input', {type:'color', value:t.color, oninput: e => { t.color = e.target.value; save(); broadcast(); }}),
+      h('input', {type:'number', value:H.scores[i] || 0, step:100, oninput: e => { H.scores[i] = +e.target.value || 0; save(); broadcast(); }}),
+      h('button', {class:'bad', title:'Noņemt komandu', onclick: () => { if (confirm('Noņemt komandu "' + t.name + '"?')) removeTeams([i]); }}, '✕'))),
+  ];
+}
+
+/* ---------- noteikumi ---------- */
+function rulesPanel(){
+  return h('div', {class:'panel'},
+    h('h2', {text:'Noteikumi'}),
+    h('label', {class:'row'}, 'Sekundes, kamēr pogas bloķētas pēc jautājuma parādīšanās (laiks izlasīt):',
+      h('input', {type:'number', min:0, max:20, step:0.5, value:H.delay, style:'width:90px',
+        oninput: e => { H.delay = Math.max(0, +e.target.value || 0); save(); }})),
+    h('label', {class:'row'}, h('input', {type:'checkbox', checked:H.minus, onchange: e => { H.minus = e.target.checked; save(); }}),
+      'Par nepareizu atbildi atņemt punktus (kā "Savā spēlē")'),
+    h('div', {class:'muted', text:'Kas spiež pogu, kamēr tā vēl bloķēta, saņem 1 sekundes sodu. Pēc nepareizas atbildes pogas atveras pārējām komandām. Pareizi atbildējusī komanda izvēlas nākamo jautājumu.'}));
+}
+
+/* ---------- uzvaras dziesma (fails paliek tikai šajā pārlūkā) ---------- */
+function songPanel(){
+  const song = songInfo();
+  const useFile = f => {
+    if (!f) return;
+    if (!/^audio\//.test(f.type) && !/\.(mp3|m4a|aac|wav|ogg|flac)$/i.test(f.name)){ alert('Tas nav audio fails (der MP3, M4A, WAV…).'); return; }
+    if (f.size > MAX_SONG_BYTES){ alert('Fails ir pārāk liels (max 60 MB).'); return; }
+    setSongFile(f).catch(() => alert('Neizdevās saglabāt failu šajā pārlūkā.'));
+  };
+  const panel = h('div', {class:'panel', id:'songPanel',
+      ondragover: e => { e.preventDefault(); panel.classList.add('drop'); },
+      ondragleave: () => panel.classList.remove('drop'),
+      ondrop: e => { e.preventDefault(); panel.classList.remove('drop'); useFile(e.dataTransfer.files[0]); }},
+    h('h2', {text:'🏆 Uzvaras dziesma'}),
+    h('div', {class:'muted', text:'Skan, kad parādās čempions (tikai skaņa). Ievelc šeit MP3 failu no sava datora vai izvēlies to ar pogu. Fails netiek augšupielādēts internetā – tas paliek tikai šajā pārlūkā. Bez dziesmas skanēs fanfaras.'}),
+    h('div', {class:'row'},
+      h('b', {text: song.name ? '🎵 ' + song.name : '⬇ Ievelc failu šeit'}),
+      h('input', {type:'file', accept:'audio/*', onchange: e => useFile(e.target.files[0])}),
+      song.name ? h('button', {class:'bad', onclick: removeSong}, 'Noņemt') : null),
+    song.error ? h('div', {style:'color:var(--bad);font-weight:700', text:'⚠ Šo failu pārlūks nevar atskaņot – izvēlies MP3 vai M4A.'}) : null,
+    song.name ? h('div', {class:'row'},
+      h('label', {class:'row'}, 'Sākt no (min:sek):',
+        h('input', {id:'songStart', value:fmtTime(H.songStart || 0), style:'width:100px',
+          onchange: e => { H.songStart = parseTime(e.target.value); e.target.value = fmtTime(H.songStart); save(); }})),
+      h('button', {onclick: () => playSong(H.songStart)}, '▶ Klausīties no šī brīža'),
+      h('button', {onclick: () => stopSong()}, '⏹ Apturēt')) : null);
+  return panel;
+}
+
+/* ---------- vadītāja pults QR (paslēpts, jo ar to redz atbildes) ---------- */
+function remotePanel(){
+  const url = remoteUrl();
+  return h('div', {class:'panel'},
+    h('div', {class:'row'}, h('h2', {style:'flex:1', text:'Vadītāja pults (tavam telefonam)'}),
+      h('button', {onclick: () => { st.showRemoteQr = !st.showRemoteQr; renderSetup(); }}, st.showRemoteQr ? 'Paslēpt QR kodu' : '📱 Rādīt QR kodu')),
+    !st.showRemoteQr
+      ? h('div', {class:'muted', text:'QR kods ir paslēpts, lai to nenoskenētu spēlētāji (ar to redz atbildes). Rādi to tikai tad, kad ekrānu neredz citi.'})
+      : h('div', {class:'row', style:'align-items:flex-start'}, qrSvg(url, 4),
+          h('div', {style:'flex:1;min-width:240px;display:flex;flex-direction:column;gap:8px'},
+            h('p', {text:'Noskenē ar savu telefonu: tur redzēsi pareizo atbildi un varēsi spiest ✓ / ✗ un izvēlēties jautājumus, nestaigājot pie datora.'}),
+            h('p', {class:'muted', text:'Nerādi šo kodu citiem – ar to var vadīt spēli.'}),
+            h('div', {class:'url', text:url}))));
+}
+
+/* ---------- jautājumi ---------- */
+function questionsPanel(){
+  const edit = fn => () => { fn(); save(); renderSetup(); };
+  return h('div', {class:'panel'},
+    h('div', {class:'row'}, h('h2', {style:'flex:1', text:'Jautājumi'}),
+      h('button', {onclick: edit(() => H.cats.push({name:'Jauna tēma', qs:[100, 200, 300, 400, 500].map(v => [v, '', ''])}))}, '+ Tēma'),
+      h('button', {onclick: exportJson}, '⬇ Saglabāt failā'),
+      h('label', {class:'row', style:'cursor:pointer'}, h('span', {class:'muted', text:'⬆ Ielādēt no faila'}),
+        h('input', {type:'file', accept:'.json,application/json', style:'width:180px', onchange: importJson})),
+      h('button', {onclick: () => { if (confirm('Atjaunot piemēra jautājumus? Tavi jautājumi tiks aizstāti.')) edit(() => { H.cats = clone(DEFAULT_CATEGORIES); H.used = {}; })(); }}, '↺ Piemēra jautājumi')),
+    H.cats.map((c, ci) => h('div', {class:'catbox'},
+      h('div', {class:'row'},
+        h('input', {value:c.name, style:'flex:1;font-weight:700', oninput: e => { c.name = e.target.value; save(); }}),
+        h('button', {onclick: edit(() => c.qs.push([(c.qs.length + 1) * 100, '', '']))}, '+ Jautājums'),
+        h('button', {class:'bad', disabled: H.cats.length <= 1, onclick: () => { if (confirm('Dzēst tēmu "' + c.name + '"?')) edit(() => { H.cats.splice(ci, 1); H.used = {}; })(); }}, 'Dzēst tēmu')),
+      c.qs.map((q, ri) => h('div', {class:'qrow'},
+        h('input', {type:'number', value:q[0], step:100, oninput: e => { q[0] = +e.target.value || 0; save(); }}),
+        h('textarea', {rows:2, placeholder:'Jautājums', value:q[1], oninput: e => { q[1] = e.target.value; save(); }}),
+        h('div', {style:'display:flex;gap:6px'},
+          h('input', {class:'ans', placeholder:'Atbilde', value:q[2], style:'flex:1;min-width:0', oninput: e => { q[2] = e.target.value; save(); }}),
+          h('button', {title:'Dzēst jautājumu', disabled: c.qs.length <= 1, onclick: edit(() => { c.qs.splice(ri, 1); H.used = {}; })}, '✕')))))));
+}
+
+function exportJson(){
+  const blob = new Blob([JSON.stringify({cats:H.cats, delay:H.delay, minus:H.minus}, null, 2)], {type:'application/json'});
+  const a = h('a', {href:URL.createObjectURL(blob), download:'ziemassvetku-jautajumi.json'});
+  document.body.append(a); a.click(); a.remove();
+}
+function importJson(e){
+  const f = e.target.files[0]; if (!f) return;
+  f.text().then(txt => {
+    const d = JSON.parse(txt);
+    if (!Array.isArray(d.cats) || !d.cats.every(c => typeof c.name === 'string' && Array.isArray(c.qs))) throw new Error('format');
+    H.cats = d.cats.map(c => ({name:String(c.name), qs:c.qs.map(q => [+q[0] || 0, String(q[1] ?? ''), String(q[2] ?? '')])}));
+    if (typeof d.delay === 'number') H.delay = d.delay;
+    if (typeof d.minus === 'boolean') H.minus = d.minus;
+    H.used = {}; syncScores(); save(); broadcast(); renderSetup();
+  }).catch(() => alert('Neizdevās nolasīt failu – tam jābūt šīs spēles saglabātajam .json failam.'));
+}
+
+/* ---------- „Turpināt / jauna spēle” ---------- */
+function newGameEl(){
+  const resume = st.askNew === 'resume';
+  const total = H.cats.reduce((n, c) => n + c.qs.length, 0), used = Object.keys(H.used).length;
+  const close = () => { st.askNew = null; renderSetup(); };
+  return h('div', {class:'overlay'}, h('div', {class:'ask'},
+    h('h2', {style:'color:var(--gold)', text: resume ? 'Iepriekšējā spēle nav pabeigta' : 'Sākt jaunu spēli?'}),
+    gameInProgress() ? h('div', {class:'muted', text:`Izspēlēti ${used} no ${total} jautājumiem.` +
+      (H.teams.length ? ' Punkti: ' + H.teams.map((t, i) => t.name + ' ' + (H.scores[i] || 0)).join(', ') : '')}) : null,
+    resume ? h('button', {class:'gold', onclick: close}, '▶ Turpināt iepriekšējo spēli') : null,
+    H.teams.length ? h('button', {onclick: () => { resetGame(true); close(); }}, '↺ Jauna spēle – tās pašas komandas (punkti uz 0)') : null,
+    h('button', {class: resume ? '' : 'gold', onclick: () => { resetGame(false); close(); }},
+      H.teams.length ? '🗑 Jauna spēle – jaunas komandas (visām jāpiesakās no jauna)' : '↺ Jauna spēle (punkti uz 0)'),
+    resume ? null : h('button', {onclick: close}, 'Atcelt')));
+}

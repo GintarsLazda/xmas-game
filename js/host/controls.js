@@ -1,0 +1,49 @@
+/* Vadība: komandas no vadītāja pults / vadītāja loga un TV tastatūras saīsnes */
+import { H, st, qKey } from './state.js';
+import { openQ, openBuzzers, correct, wrong, reveal, toBoard } from './game.js';
+import { endDraw } from './draw.js';
+import { startFinale, endFinale } from './finale.js';
+import { toggleSong } from './audio.js';
+import { broadcast } from './network.js';
+import { isTyping } from '../lib/dom.js';
+
+const music = () => { toggleSong(H.songStart, !!(st.fin && st.fin.champ)); setTimeout(broadcast, 50); };
+
+/** {t:'ctl', a:'open'|'ok'|'bad'|'reveal'|'board'|'unlock'|'final'|'music', c?, r?} */
+export function handleCtl(d){
+  const G = st.G;
+  switch (d.a){
+    case 'open': {
+      const c = +d.c, r = +d.r;
+      if (G.phase === 'board' && !st.draw && !st.fin && H.cats[c] && H.cats[c].qs[r] && !H.used[qKey(c, r)]) openQ(c, r);
+      break;
+    }
+    case 'ok':     correct(); break;
+    case 'bad':    wrong(); break;
+    case 'reveal': reveal(); break;
+    case 'unlock': openBuzzers(); break;
+    case 'final':  startFinale(); break;
+    case 'music':  music(); break;
+    case 'board':
+      if (st.fin) endFinale();
+      else if (st.draw){ if (st.draw.winner != null) endDraw(); }
+      else toBoard();
+      break;
+  }
+}
+
+/* Enter/P = pareizi · N/Backspace = nepareizi · A = atbilde · Esc = uz tabulu · Atstarpe = atvērt pogas
+   Izlozē: Enter/Atstarpe/Esc – aizvērt · Rezultātos: Esc – uz tabulu, M – mūzika */
+export function installKeyboard(){
+  document.addEventListener('keydown', e => {
+    if (st.view !== 'game' || st.showJoin || isTyping(e)) return;
+    const k = e.key.toLowerCase();
+    if (st.fin){ if (k === 'escape') endFinale(); else if (k === 'm') music(); return; }
+    if (st.draw){ if (st.draw.winner != null && ['enter', ' ', 'escape'].includes(k)){ e.preventDefault(); endDraw(); } return; }
+    if (k === 'enter' || k === 'p') correct();
+    else if (k === 'n' || k === 'backspace') wrong();
+    else if (k === 'a') reveal();
+    else if (k === 'escape') toBoard();
+    else if (k === ' ' && st.G.phase === 'reading'){ e.preventDefault(); openBuzzers(); }
+  });
+}

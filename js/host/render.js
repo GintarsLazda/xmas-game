@@ -1,0 +1,30 @@
+/* Kurš TV ekrāns redzams un pāreja starp tiem */
+import { H, st, isOnline } from './state.js';
+import { resumeAudio } from './audio.js';
+import { broadcast, presenterAvailable } from './network.js';
+import { maybeDraw } from './draw.js';
+import { renderGame } from './views/board.js';
+import { renderSetup, renderSetupStatus } from './views/setup.js';
+import { presenterUrl } from './links.js';
+
+/** Pārzīmē pašreizējo ekrānu. Iestatījumos – tikai statusu un komandu sarakstu (lai nepazūd teksts, ko vadītājs raksta). */
+export function refresh(){ if (st.view === 'game') renderGame(); else renderSetupStatus(); }
+
+/** „▶ Uz spēli”: ja visas komandas savienotas – izloze, citādi vispirms QR logs */
+export function startGame(){
+  resumeAudio();
+  st.view = 'game';
+  if (!H.teams.length || !H.teams.every(isOnline)) st.showJoin = true;
+  broadcast(); renderGame();
+  if (!st.showJoin) maybeDraw();
+}
+export function showSetup(){ st.view = 'setup'; broadcast(); renderSetup(); }
+export function openJoin(){ st.showJoin = true; broadcast(); renderGame(); }
+/** „Aiziet!” QR logā – spēle sākas (telefoni kļūst par pogām) */
+export function closeJoin(){ st.showJoin = false; broadcast(); renderGame(); maybeDraw(); }
+
+export function openPresenter(){
+  if (!presenterAvailable()){ alert('Šis pārlūks neatbalsta vadītāja logu – izmanto vadītāja pulti telefonā.'); return; }
+  const w = window.open(presenterUrl(), 'xmasPresenter', 'width=760,height=860');
+  if (w) w.focus();
+}
