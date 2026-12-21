@@ -24,6 +24,13 @@ async def main():
         body = await host.inner_text('body')
         assert 'Nerādi šo kodu' not in body, 'remote QR should be hidden by default'
         assert 'Komandām: noskenējiet šo QR kodu' in body, 'team QR should be on the settings page'
+        # victory song: pick a local audio file and a start time
+        song = os.environ.get('TEST_SONG')
+        if song:
+            await host.set_input_files('input[accept="audio/*"]', song)
+            await host.wait_for_selector('text=Sākt no', timeout=5000)
+            await host.fill('#songStart', '0:02'); await host.keyboard.press('Tab')
+            print('song set, start =', await host.evaluate("JSON.parse(localStorage.getItem('xmasHost_v1')).songStart"))
         await host.screenshot(path='test/screens/s_setup.png', full_page=False)
         await host.click('text=▶ Uz spēli >> nth=0')
         await host.wait_for_selector('.joinbox')
@@ -113,6 +120,29 @@ async def main():
         await asyncio.sleep(0.5)
         scores = await host.eval_on_selector_all('.team .s','e=>e.map(x=>x.textContent)')
         print('scores2', scores, 'used cells', await host.eval_on_selector_all('.cell.used','e=>e.length'))
+        # final results: from the host phone; reveal last -> first, then champion + song
+        rm.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
+        await rm.click('text=🏆 Rādīt rezultātus')
+        await host.wait_for_selector('.fin .drum', timeout=5000)
+        await host.screenshot(path='test/screens/s_fin_drum.png')
+        await host.wait_for_selector('.finrow', timeout=6000)
+        await players[0].wait_for_selector('text=2. vieta', timeout=5000)
+        await host.screenshot(path='test/screens/s_fin_row.png')
+        await players[0].screenshot(path='test/screens/p0_fin_place.png')
+        await host.wait_for_selector('.fin .wname', timeout=12000)
+        champ = await host.inner_text('.fin .wname'); print('champion:', champ)
+        assert champ == 'Brieži', champ
+        await players[1].wait_for_selector('text=Jūs esat čempioni', timeout=5000)
+        if song:
+            await rm.wait_for_selector('text=⏸ Mūzika', timeout=8000); print('victory song playing')
+        await asyncio.sleep(1.5)
+        await host.screenshot(path='test/screens/s_fin_champ.png')
+        await players[1].screenshot(path='test/screens/p1_fin_champ.png')
+        await rm.screenshot(path='test/screens/r_fin.png')
+        await host.keyboard.press('Escape')
+        await asyncio.sleep(0.5)
+        assert await host.query_selector('.fin') is None
+        print('final results OK')
         # reconnect test: reload host page, players should come back
         await host.reload()
         await host.wait_for_selector('text=Komandas tiešsaistē: 2/2', timeout=40000)

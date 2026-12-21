@@ -37,6 +37,13 @@ Spēles sākumā (pirmais „▶ Uz spēli” / „Aiziet!”, kad visas komanda
 atskaite 5…1 un uzvarētājs ar 🎉 uz TV, telefoniem un vadītāja logā (`state.draw = {n, winner}`). Notiek vienreiz (`H.drawn`);
 „Jauna spēle” vai visu komandu noņemšana to atiestata. Enter / klikšķis / vadītāja loga „Uz tabulu →” aizver uzreiz, citādi pēc 6 s.
 
+## Rezultāti
+Kad aizvērts pēdējais jautājums (vai vadītājs spiež „🏆 Rezultāti”), `startFinale()`: bungu rīboņa, komandas atklātas no pēdējās vietas
+uz augšu, tad čempions(-i) ar 🏆 un konfeti (`state.final = {rows, shown, drum, champ}`, vienādi punkti = vienāda vieta).
+Uzvaras dziesma: vadītājs Iestatījumos izvēlas savu audio failu; tas glabājas tikai pārlūka IndexedDB (`xmasGame/files/song`),
+sākuma laiks `H.songStart`. Repo nedrīkst likt autortiesību aizsargātu mūziku. Bez faila skan sintezētas fanfaras.
+TV taustiņi rezultātos: Esc – uz tabulu, M – mūzika pauze/turpināt.
+
 ## Spēles fāzes (`G.phase`)
 `board` → (izvēlas jautājumu) → `reading` (pogas bloķētas `H.delay` sekundes; spiedējs par agru dabū 1 s sodu)
 → `open` → (pirmā nospiešana) → `answering` → ✓ `reveal` (+punkti, komanda izvēlas nākamo)
@@ -50,6 +57,7 @@ npm run peer          # 1. terminālis: PeerJS serveris uz 127.0.0.1:9000
 python -m http.server 8080   # 2. terminālis: projekta saknē
 pip install playwright && python -m playwright install chromium
 python test/e2e.py    # 3. terminālis; ekrānšāviņi tiek saglabāti test/screens/
+# TEST_SONG=/ceļš/uz/faila.wav – pārbauda arī uzvaras dziesmu; CHROME_PATH=… – izmanto instalēto Chrome
 ```
 Gaidāmā izvade beidzas ar `reconnect after host reload OK` un `ERRORS []`.
 
