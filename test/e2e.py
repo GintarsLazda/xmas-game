@@ -1,0 +1,93 @@
+import os; os.makedirs('test/screens', exist_ok=True)
+import asyncio, re
+from playwright.async_api import async_playwright
+BASE='http://127.0.0.1:8080/index.html'
+PS='ps=127.0.0.1:9000'
+async def main():
+    async with async_playwright() as p:
+        b = await p.chromium.launch(executable_path=os.environ.get('CHROME_PATH') or None, args=['--no-proxy-server','--use-fake-ui-for-media-stream'])
+        errs=[]
+        def ctx_page():
+            return b.new_context(viewport={'width':1280,'height':720})
+        hc=await ctx_page(); host=await hc.new_page()
+        host.on('pageerror', lambda e: errs.append('HOST '+str(e)))
+        await host.goto(BASE+'?'+PS)
+        await host.wait_for_selector('text=Pievienojušās', timeout=15000)
+        pid = await host.evaluate("JSON.parse(localStorage.getItem('xmasHost_v1')).peerId")
+        key = await host.evaluate("JSON.parse(localStorage.getItem('xmasHost_v1')).key")
+        # 2 teams for test
+        await host.select_option('select', '2')
+        await host.screenshot(path='test/screens/s_setup.png', full_page=False)
+        await host.click('text=▶ Uz spēli >> nth=0')
+        await host.wait_for_selector('.joinbox')
+        await host.screenshot(path='test/screens/s_join.png')
+        players=[]
+        for i in range(2):
+            c=await b.new_context(viewport={'width':390,'height':800}, is_mobile=True, has_touch=True)
+            pg=await c.new_page(); pg.on('pageerror', lambda e,i=i: errs.append(f'P{i} '+str(e)))
+            await pg.goto(f'{BASE}?join={pid}&{PS}')
+            await pg.wait_for_selector('.pick button', timeout=20000)
+            await pg.click(f'.pick button >> nth={i}')
+            await pg.wait_for_selector('.buzz', timeout=10000)
+            players.append(pg)
+        rc=await b.new_context(viewport={'width':390,'height':800}); rm=await rc.new_page()
+        rm.on('pageerror', lambda e: errs.append('RM '+str(e)))
+        await rm.goto(f'{BASE}?join={pid}&k={key}&{PS}')
+        await rm.wait_for_selector('.rgrid', timeout=20000)
+        await host.wait_for_function("document.body.innerText.includes('✅ Komanda 1') && document.body.innerText.includes('✅ Komanda 2')", timeout=10000)
+        await host.screenshot(path='test/screens/s_join2.png')
+        await host.click('text=Aiziet!')
+        await host.screenshot(path='test/screens/s_board.png')
+        await players[0].screenshot(path='test/screens/p_idle.png')
+        # Q1: open from host, team 2 presses early (penalty), team 1 wins after open
+        await host.click('.cell >> nth=0')
+        await asyncio.sleep(0.3)
+        await players[1].dispatch_event('.buzz','pointerdown')  # early
+        await players[1].screenshot(path='test/screens/p_early.png')
+        await players[0].wait_for_selector('.buzz.go', timeout=5000)
+        await players[0].screenshot(path='test/screens/p_go.png')
+        await host.screenshot(path='test/screens/s_open.png')
+        await players[1].dispatch_event('.buzz','pointerdown')  # within penalty -> ignored
+        await asyncio.sleep(0.1)
+        await players[0].dispatch_event('.buzz','pointerdown')
+        await players[0].wait_for_selector('.buzz.win', timeout=5000)
+        await players[0].screenshot(path='test/screens/p_win.png')
+        await host.screenshot(path='test/screens/s_answering.png')
+        await rm.screenshot(path='test/screens/r_answering.png')
+        txt=await host.inner_text('.qstatus'); print('Q1 status:',txt)
+        # wrong -> reopens for team 2
+        await rm.click('text=✗ Nepareizi')
+        await players[1].wait_for_selector('.buzz.go', timeout=5000)
+        b0 = await players[0].inner_text('.buzz'); print('P1 after wrong:', b0)
+        await players[1].dispatch_event('.buzz','pointerdown')
+        await players[1].wait_for_selector('.buzz.win', timeout=5000)
+        await rm.click('text=✓ Pareizi')
+        await host.wait_for_selector('text=Uz tabulu →')
+        await host.screenshot(path='test/screens/s_reveal.png')
+        await host.click('text=Uz tabulu →')
+        scores = await host.eval_on_selector_all('.team .s','e=>e.map(x=>x.textContent)')
+        print('scores', scores)
+        chooser = await host.inner_text('.team.chooser .n'); print('chooser', chooser)
+        p1msg = await players[1].inner_text('.msg'); print('P2 msg:', p1msg)
+        # Q2 from remote, nobody correct: both wrong -> auto reveal
+        await rm.click('.rgrid button >> nth=1')
+        await players[0].wait_for_selector('.buzz.go', timeout=6000)
+        await players[0].dispatch_event('.buzz','pointerdown'); await players[0].wait_for_selector('.buzz.win')
+        await rm.click('text=✗ Nepareizi')
+        await players[1].wait_for_selector('.buzz.go')
+        await players[1].dispatch_event('.buzz','pointerdown'); await players[1].wait_for_selector('.buzz.win')
+        await rm.click('text=✗ Nepareizi')
+        await host.wait_for_selector('.qanswer', timeout=5000)
+        print('auto reveal:', await host.inner_text('.qanswer'))
+        await rm.click('text=Uz tabulu →')
+        await asyncio.sleep(0.5)
+        scores = await host.eval_on_selector_all('.team .s','e=>e.map(x=>x.textContent)')
+        print('scores2', scores, 'used cells', await host.eval_on_selector_all('.cell.used','e=>e.length'))
+        # reconnect test: reload host page, players should come back
+        await host.reload()
+        await host.wait_for_selector('text=Pievienojušās: 2/2', timeout=40000)
+        print('reconnect after host reload OK')
+        await rm.screenshot(path='test/screens/r_board.png')
+        print('ERRORS', errs)
+        await b.close()
+asyncio.run(main())

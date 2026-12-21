@@ -1,0 +1,13 @@
+{
+  "name": "xmas-spele",
+  "private": true,
+  "description": "Ziemassvētku viktorīna ar telefonu pogām (Jeopardy / Savā spēle stilā)",
+  "scripts": {
+    "peer": "node test/peer-server.js",
+    "serve": "npx http-server -p 8080 -c-1 .",
+    "test": "python test/e2e.py"
+  },
+  "devDependencies": {
+    "peer": "1.0.2"
+  }
+}
