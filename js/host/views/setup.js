@@ -117,6 +117,10 @@ function rulesPanel(){
     h('label', {class:'row'}, t('Sekundes, kamēr pogas bloķētas pēc jautājuma parādīšanās (laiks izlasīt):'),
       h('input', {type:'number', min:0, max:20, step:0.5, value:H.delay, style:'width:90px',
         oninput: e => { H.delay = Math.max(0, +e.target.value || 0); save(); }})),
+    h('label', {class:'row'}, t('Laiks atbildei (sekundes, 0 = bez taimera):'),
+      h('input', {type:'number', min:0, max:120, step:1, value:H.answerTime, style:'width:90px',
+        oninput: e => { H.answerTime = Math.min(120, Math.max(0, Math.round(+e.target.value || 0))); save(); },
+        onchange: e => { e.target.value = H.answerTime; }})),
     h('label', {class:'row'}, h('input', {type:'checkbox', checked:H.minus, onchange: e => { H.minus = e.target.checked; save(); }}),
       t('Par nepareizu atbildi atņemt punktus (kā "Savā spēlē")')),
     h('div', {class:'muted', text:t('Kas spiež pogu, kamēr tā vēl bloķēta, saņem 1 sekundes sodu. Pēc nepareizas atbildes pogas atveras pārējām komandām. Pareizi atbildējusī komanda izvēlas nākamo jautājumu.')}));
@@ -223,7 +227,7 @@ function tiebreakPanel(){
 
 function exportJson(){
   H.qDirty = false; save(); renderSetup();
-  const blob = new Blob([JSON.stringify({cats:H.cats, tiebreak:H.tiebreak, delay:H.delay, minus:H.minus}, null, 2)], {type:'application/json'});
+  const blob = new Blob([JSON.stringify({cats:H.cats, tiebreak:H.tiebreak, delay:H.delay, minus:H.minus, answerTime:H.answerTime}, null, 2)], {type:'application/json'});
   const a = h('a', {href:URL.createObjectURL(blob), download:'kurs-zina-jautajumi.json'});
   document.body.append(a); a.click(); a.remove();
 }
@@ -239,6 +243,7 @@ function importJson(e){
     if (Array.isArray(d.tiebreak)) H.tiebreak = d.tiebreak.slice(0, TIEBREAK_MAX).map(q => [String((q && q[0]) ?? ''), String((q && q[1]) ?? '')]);
     if (typeof d.delay === 'number') H.delay = d.delay;
     if (typeof d.minus === 'boolean') H.minus = d.minus;
+    if (typeof d.answerTime === 'number') H.answerTime = Math.min(120, Math.max(0, Math.round(d.answerTime)));
     H.used = {}; H.qDirty = false; syncScores(); save(); broadcast(); renderSetup();
   }).catch(() => alert(t('Neizdevās nolasīt failu – tam jābūt šīs spēles saglabātajam .json failam.')));
 }

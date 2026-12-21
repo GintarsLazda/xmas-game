@@ -3,7 +3,7 @@
 import { H, st, teamConn, save, curQ, teamIdx, isOnline, isDone, allUsed, bonusTeam } from './state.js';
 import { audioReady, songInfo, songPlaying } from './audio.js';
 import { joinTeam, testPress } from './teams.js';
-import { buzz, canUndo } from './game.js';
+import { buzz, canUndo, answerClock } from './game.js';
 import { handleCtl } from './controls.js';
 import { refresh } from './render.js';
 import { peerOpts } from '../net/peer.js';
@@ -64,6 +64,7 @@ export function publicState(conn){
     teams: H.teams.map((t, i) => ({name: t.name, color: t.color, score: H.scores[i] || 0, online: isOnline(t)})),
     phase: G.phase, order: G.order, blocked: [...G.blocked], answering: G.answering, chooser: H.chooser,
     bonus: G.bonus,                                  // izlozes uzvarētājs atbild pirmais (bez pogas)
+    clock: answerClock(),                            // atbildes taimeris {left, total, up} vai null
     firstAnswer: bonusTeam() >= 0 ? bonusTeam() : null,   // kurai komandai vēl ir šīs tiesības
     val: G.tb != null ? '⚔️' : q ? q[0] : null,
     cat: G.tb == null && G.c != null && H.cats[G.c] ? H.cats[G.c].name : null,

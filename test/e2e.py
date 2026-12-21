@@ -37,6 +37,9 @@ async def main():
             await host.wait_for_selector('#songStart', timeout=5000)
             await host.fill('#songStart', '0:02'); await host.keyboard.press('Tab')
             print('song set, start =', await host.evaluate("JSON.parse(localStorage.getItem('xmasHost_v1')).songStart"))
+        # answer timer: short time for the test (default 10 s)
+        await host.fill('label:has-text("Laiks atbildei") input', '2'); await host.keyboard.press('Tab')
+        assert await host.evaluate("JSON.parse(localStorage.getItem('xmasHost_v1')).answerTime") == 2
         await host.screenshot(path='test/screens/s_setup.png', full_page=False)
         await host.click('text=▶ Uz spēli >> nth=0')
         await host.wait_for_selector('.joinbox')
@@ -106,6 +109,15 @@ async def main():
         await players[w].screenshot(path='test/screens/p_bonus.png')
         await host.screenshot(path='test/screens/s_bonus.png')
         txt=await host.inner_text('.qstatus'); print('Q1 status:',txt)
+        # answer timer counts down on the TV, the answering phone and the presenter; then "⏰ Laiks!" (no automatic ✗)
+        await host.wait_for_selector('.atimer', timeout=3000)
+        await players[w].wait_for_selector('.atimer', timeout=3000)
+        await rm.wait_for_selector('.atimer', timeout=3000)
+        await host.wait_for_selector('.atimer.up:has-text("Laiks!")', timeout=5000)
+        await players[w].wait_for_selector('.atimer.up', timeout=3000)
+        await host.screenshot(path='test/screens/s_timeup.png'); await players[w].screenshot(path='test/screens/p_timeup.png')
+        assert await host.locator('.ctrls .ok:not([disabled])').count() == 1, 'still answering after time is up'
+        print('answer timer OK')
         if w == 0:
             # wrong -> reopens for team 2
             await rm.click('text=✗ Nepareizi')

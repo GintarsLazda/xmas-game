@@ -147,7 +147,7 @@ export default {
   'Sākt jautājumu →': 'Начать вопрос →',
   'Sākt no (min:sek):': 'Начать с (мин:сек):',
   'Tas nav audio fails (der MP3, M4A, WAV…).': 'Это не аудиофайл (подойдут MP3, M4A, WAV…).',
-  'Taustiņi: Enter = pareizi · N = nepareizi · A = atbilde · Esc = uz tabulu · Atstarpe = atvērt pogas': 'Клавиши: Enter = верно · N = неверно · A = ответ · Esc = к табло · Пробел = открыть кнопки',
+  'Taustiņi: Enter = pareizi · N = nepareizi · A = atbilde · U = atsaukt · Esc = uz tabulu · Atstarpe = atvērt pogas': 'Клавиши: Enter = верно · N = неверно · A = ответ · U = отменить · Esc = к табло · Пробел = открыть кнопки',
   'Telefons pievienots': 'Телефон подключён',
   'Telefonā ievadiet komandas nosaukumu un spiediet „Gatavi!”. Komanda parādīsies šeit.': 'Введите на телефоне название команды и нажмите «Готовы!». Команда появится здесь.',
   'Tikai spēles vadītājam – šeit redzamas pareizās atbildes.': 'Только для ведущего – здесь видны правильные ответы.',
@@ -253,4 +253,6 @@ export default {
   '🔊 Pārbaudīt skaņu': '🔊 Проверить звук',
   '🔔 Pārbaudīt pogas': '🔔 Проверить кнопки',
   '⏳ līdz {date}': '⏳ до {date}',
+  'Laiks atbildei (sekundes, 0 = bez taimera):': 'Время на ответ (секунды, 0 = без таймера):',
+  '⏰ Laiks!': '⏰ Время!',
 };

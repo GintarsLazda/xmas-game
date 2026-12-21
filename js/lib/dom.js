@@ -47,3 +47,24 @@ export function confetti(container, {count = 40, loop = false, emoji = partyEmoj
 
 /** Vai fokuss ir teksta laukā (tad taustiņu saīsnes neizpilda) */
 export const isTyping = e => !!(e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName));
+
+/** Taimera beigu brīdis šajā ierīcē – aprēķina vienreiz, saņemot stāvokli (pārzīmējot laiks neatsākas no jauna) */
+export function stampClock(S){ if (S && S.clock) S.clock.end = Date.now() + S.clock.left; }
+
+/** Atbildes taimeris: skaitlis + josla, kas sarūk. left – atlikušās ms (pēc stāvokļa saņemšanas), total – viss laiks ms.
+    Atjaunojas pats, kamēr elements ir lapā; pēdējās 3 s – klase „low”, beigās – „up”. */
+export function countdownEl(left, total, upText){
+  const end = Date.now() + left, num = h('b'), bar = h('i');
+  const el = h('div', {class:'atimer'}, num, h('div', {class:'abar'}, bar));
+  let seen = false;
+  const tick = () => {
+    if (el.isConnected) seen = true; else if (seen) return;   // noņemts no lapas – apstājas
+    const ms = Math.max(0, end - Date.now());
+    num.textContent = ms > 0 ? String(Math.ceil(ms / 1000)) : upText;
+    bar.style.width = (total ? 100 * ms / total : 0) + '%';
+    el.classList.toggle('low', ms > 0 && ms <= 3000); el.classList.toggle('up', ms <= 0);
+    if (ms > 0) setTimeout(tick, 100);
+  };
+  tick();
+  return el;
+}

@@ -21,7 +21,7 @@ export default c => [
          'Atveras Iestatījumi. Sadaļā „Izskats” izvēlies izskatu: Neons, Studija, Papīrs vai 🎄 Ziemassvētku edition (pieejama līdz ' + c.xmasDate + ').',
          'Sadaļā „Jautājumi” ieraksti savas tēmas, jautājumus, vērtības un atbildes. Ir piemēra jautājumi, ko var izmantot vai aizstāt. „+ Tēma” un „+ Jautājums” pievieno jaunus (ne vairāk kā 6 tēmas, vienā tēmā ne vairāk kā 5 jautājumi). Ja jautājumam nav atbildes, atbildes lauks ir sarkans. Jautājumi bez teksta tabulā ir pelēki un netiek spēlēti.',
          'Sadaļā „⚔️ Izšķirošie jautājumi” ieraksti līdz 3 jautājumiem gadījumam, ja beigās 1. vietā ir neizšķirts.',
-         'Sadaļā „Noteikumi” izvēlies, cik sekundes pogas ir bloķētas pēc jautājuma parādīšanās (laiks to izlasīt), un vai par nepareizu atbildi atņem punktus.',
+         'Sadaļā „Noteikumi” izvēlies, cik sekundes pogas ir bloķētas pēc jautājuma parādīšanās (laiks to izlasīt), cik sekundes komandai ir atbildei (taimeris; 0 = bez taimera) un vai par nepareizu atbildi atņem punktus.',
          'Ja gribi, sadaļā „🏆 Uzvaras dziesma” ievelc MP3 failu un norādi, no kuras vietas sākt. Fails paliek tikai tavā pārlūkā, internetā tas netiek augšupielādēts. Bez dziesmas skan fanfaras.',
          'Ar „⬇ Saglabāt failā” saglabā jautājumus kā rezerves kopiju; ar „⬆ Ielādēt no faila” tos var ielādēt atpakaļ vai citā datorā.']},
     {tip:'Spiežot „▶ Uz spēli” pirmo reizi, spēle pārbauda, vai nekas nav aizmirsts: jautājumi bez atbildēm, tukšas tēmas, izšķirošie jautājumi, tikai 1 komanda. Ja kaut kas atrasts, redzams saraksts – „← Labot” ved atpakaļ, „Sākt tik un tā →” sāk spēli. Bez neviena jautājuma spēli sākt nevar.'},
@@ -45,6 +45,7 @@ export default c => [
          'Izlozes uzvarētāji izvēlas pirmo jautājumu UN uz to atbild pirmie – bez pogas spiešanas (izlozes balva). Ja viņi kļūdās, pogas atveras pārējām komandām.']},
   ]},
   {id:'gaita', title:'Kā notiek viens jautājums', blocks:[
+    {tip:'Atbildes taimeris: kad komanda nospiež pogu, uz TV, tās telefonā un vadītāja logā skaitās laiks (pēdējās 3 sekundes – sarkans un tikšķ). Kad laiks beidzies, atskan signāls un „⏰ Laiks!” – ✓ vai ✗ joprojām izlemj vadītājs.'},
     {tip:'Nejauši nospiedi ✓ vai ✗? „↶ Atsaukt” (vai U) atgriež punktus, un komanda atkal atbild. Strādā, kamēr nav atvērts nākamais jautājums.'},
     {ol:['Komanda, kurai ir uzraksts „Izvēlas”, skaļi pasaka tēmu un vērtību, piemēram „Latvija par 300”. Vadītājs to uzklikšķina tabulā.',
          'Jautājums parādās uz ekrāna. Dažas sekundes pogas ir bloķētas („Gatavojieties…”), lai visi paspēj izlasīt.',

@@ -31,11 +31,12 @@ function loadHost(){
     teams: [],            // {id, name, color} – komandas piesakās pašas no telefona
     scores: [],
     cats: clone(DEFAULT_CATEGORIES),
-    used: {}, chooser: 0, delay: 2, minus: true,
+    used: {}, chooser: 0, delay: 2, minus: true, answerTime: 10,
     peerId: null, key: null,
   };
   if (!Array.isArray(H.teams) || H.teams.some(t => !t || !t.id)){ H.teams = []; H.scores = []; H.chooser = 0; }  // vecais formāts
   if (!Array.isArray(H.tiebreak)) H.tiebreak = clone(DEFAULT_TIEBREAK);
+  if (typeof H.answerTime !== 'number') H.answerTime = 10;   // atbildes taimeris (s), 0 = izslēgts
   if (!H.peerId) H.peerId = 'lvxmas-' + rand(8);
   if (!H.key) H.key = rand(10);
   return H;
@@ -47,10 +48,11 @@ export function save(){ lsSet(STORAGE.host, H); }
 /* ---------- jautājums ---------- */
 export function freshQuestion(){
   return {phase:'board', c:null, r:null, tb:null, order:[], blocked:new Set(), early:new Set(), openAt:0, answering:null, timer:null, result:null, bonus:false,
+          ansAt:0, ansTimer:null, timeUp:false,   // atbildes taimeris: kad sāka, intervāls, laiks beidzies
           penalties:[], bonusOwner:null};   // atņemtie punkti {id, pts} un iztērētā izlozes balva – atdod, ja jautājumu atceļ
 }
 /** Atceļ iesākto jautājumu (taimeri ieskaitot) */
-export function resetQuestion(){ clearTimeout(st.G.timer); st.G = freshQuestion(); st.undo = []; }
+export function resetQuestion(){ clearTimeout(st.G.timer); clearInterval(st.G.ansTimer); st.G = freshQuestion(); st.undo = []; }
 export function qKey(c, r){ return c + '-' + r; }
 /** Pašreizējais jautājums [vērtība, jautājums, atbilde]; izšķirošajam jautājumam vērtība 0 */
 export function curQ(){

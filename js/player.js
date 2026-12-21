@@ -1,5 +1,5 @@
 /* Komandas telefons (?join=<peerId>): nosaukums → „Gatavi!” → gaida sākumu → liela poga */
-import { h, mount } from './lib/dom.js';
+import { h, mount, countdownEl, stampClock } from './lib/dom.js';
 import { lsGet, lsSet } from './lib/storage.js';
 import { rand, medal, cleanName, vibrate, helpUrl } from './lib/util.js';
 import { makeClient } from './net/peer.js';
@@ -29,7 +29,7 @@ export function playerMain(hostId){
     c => { online=true; if (ident.name){ rejoinUntil = Date.now() + 3000; setTimeout(render, 3100); c.send({t:'join', id:ident.id, name:ident.name, re:true}); } render(); },
     d => {
       if (!d) return;
-      if (d.t==='state'){ S=d; applyTheme(S.theme); onState(); render(); }
+      if (d.t==='state'){ S=d; stampClock(S); applyTheme(S.theme); onState(); render(); }
       else if (d.t==='err'){ joining=false; clearTimeout(joinTimer); joinErr=t(String(d.msg||'Kļūda'), d.vars); render(); }
     },
     s => { if (s){ online=false; status=s; } render(); });
@@ -214,9 +214,11 @@ export function playerMain(hostId){
     else if (S.phase==='reveal'){ cls=''; label='⏳'; msg=t('Atbilde ir uz ekrāna'); }
 
     const btn = h('div',{class:'buzz '+cls, style:'--c:'+tm.color, onpointerdown:press, oncontextmenu:e=>e.preventDefault()}, label);
+    const clock = S.phase==='answering' && S.answering===me && S.clock ? countdownEl(S.clock.end - Date.now(), S.clock.total, t('⏰ Laiks!')) : null;
     show('buzz', h('div',{class:'ph'},
       h('div',{class:'hdr'}, h('span',{style:'color:'+tm.color,text:tm.name}), h('span',{class:'sc',text:String(tm.score)})),
       h('div',{class:'msg',text:msg}),
+      clock,
       btn,
       rename));
   }

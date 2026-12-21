@@ -1,6 +1,6 @@
 /* Vadītāja pults: telefonā (?join=<peerId>&k=<key>, caur PeerJS) vai vadītāja logs šajā datorā (?presenter=1, caur BroadcastChannel).
    Redz jautājumu ar pareizo atbildi, punktus un var vadīt spēli. */
-import { h, mount, isTyping } from './lib/dom.js';
+import { h, mount, isTyping, countdownEl, stampClock } from './lib/dom.js';
 import { baseUrl, withTestServer, medal } from './lib/util.js';
 import { makeClient } from './net/peer.js';
 import { applyTheme, appName } from './lib/theme.js';
@@ -16,7 +16,7 @@ export function remoteMain(hostId, key, local){
     else {
       const bc = new BroadcastChannel(PRESENTER_CHANNEL);
       let seen = 0;   // pēdējā ziņa no spēles loga; ja tas aizvērts – atkal gaidām
-      bc.onmessage = e => { const d = e.data; if (!d) return; seen = performance.now(); if (d.t==='host'){ online=true; S=d; applyTheme(S.theme); render(); } };
+      bc.onmessage = e => { const d = e.data; if (!d) return; seen = performance.now(); if (d.t==='host'){ online=true; S=d; stampClock(S); applyTheme(S.theme); render(); } };
       const hello = () => bc.postMessage({t:'hello'});
       hello(); setInterval(()=>{
         if (S && performance.now() - seen > TIMING.presenterTimeoutMs){ S = null; online = false; render(); }
@@ -41,7 +41,7 @@ export function remoteMain(hostId, key, local){
     }
   } else client = makeClient(hostId,
     c => { online=true; c.send({t:'remote', k:key}); render(); },
-    d => { if (d && d.t==='host'){ S=d; applyTheme(S.theme); render(); } },
+    d => { if (d && d.t==='host'){ S=d; stampClock(S); applyTheme(S.theme); render(); } },
     s => { if (s){ online=false; status=s; } render(); });
   const title = () => h('div',{class:'row'}, h('h2',{style:'flex:1;margin:0',text: local ? t('🖥 Vadītāja logs') : t('🎛 Vadītāja pults')}), langSwitch());
   // telefona pultij: skaidri pasaka, ka tā ir tikai vadītājam, un piedāvā ceļu komandām, kas noskenējušas nepareizo kodu
@@ -103,6 +103,7 @@ export function remoteMain(hostId, key, local){
         h('div',{class:'q',text:S.q}),
         h('div',{class:'a',text:'✓ '+S.a}),
         h('div',{class:'q', style:S.phase==='answering'?'color:'+T[S.answering].color:'', text:st}),
+        S.phase==='answering' && S.clock ? countdownEl(S.clock.end - Date.now(), S.clock.total, t('⏰ Laiks!')) : null,
         S.order.length ? h('div',{class:'muted',text:S.order.map((o,n)=>`${n+1}. ${T[o.team].name}`).join('  ·  ')}) : null,
         h('div',{class:'big'},
           h('button',{class:'ok', disabled:S.phase!=='answering', onclick:()=>ctl('ok')},t('✓ Pareizi')),
@@ -116,7 +117,7 @@ export function remoteMain(hostId, key, local){
     }
     const soundWarn = S.audioOk === false ? h('div',{class:'warn',text:t('🔇 Spēles logā (uz TV) skaņa vēl nav ieslēgta. Noklikšķini vienreiz jebkur spēles logā – citādi nebūs bungu un dziesmas.')}) : null;
     mount(h('div',{class:cls}, title(), intro(), soundWarn, scores, ...body,
-      local ? h('div',{class:'muted',style:'font-size:13px',text:t('Taustiņi: Enter = pareizi · N = nepareizi · A = atbilde · Esc = uz tabulu · Atstarpe = atvērt pogas')}) : null));
+      local ? h('div',{class:'muted',style:'font-size:13px',text:t('Taustiņi: Enter = pareizi · N = nepareizi · A = atbilde · U = atsaukt · Esc = uz tabulu · Atstarpe = atvērt pogas')}) : null));
   }
   render();
   onLangChange(render);

@@ -123,6 +123,9 @@ TV taustiņi rezultātos: Esc – uz tabulu, M – mūzika pauze/turpināt.
 - **Pogu pārbaude** (`st.btnTest = {pressed:Set(id)}`, teams.js `toggleBtnTest`/`testPress`): iestatījumos un QR logā; telefoniem stāvoklī `test:[indeksi]`,
   tie rāda pogu, kamēr `!started`; spiediens → skaņa un 🔔 pie komandas. Beidzas, kad spēle sākas (`goGame`, `closeJoin`).
 - **🔊 Pārbaudīt skaņu** (dziesmas sadaļā): fanfaras.
+- **Atbildes taimeris** (`H.answerTime` s, noklusējums 10, 0 = izslēgts; iestatījumos „Noteikumi”, arī failā): `startAnswerTimer()` game.js, kad sākas `answering`
+  (spiediens vai izlozes balva; pēc „Atsaukt” – no jauna). Pēdējās 3 s tikšķ, beigās `G.timeUp` + signāls; ✗ automātiski NElieto.
+  Ierīcēm stāvoklī `clock: {left, total, up}`; `countdownEl()` / `stampClock()` lib/dom.js (beigu brīdi aprēķina, saņemot stāvokli).
 - **`H.qDirty`**: jautājumu / izšķirošo labojumi (`saveQ`) → brīdinājums iestatījumos un pārbaudēs pirms spēles; notīra „⬇ Saglabāt failā” un ielāde no faila.
 
 ## Jauna spēle
@@ -158,7 +161,7 @@ pip install playwright && python -m playwright install chromium
 python test/e2e.py    # 3. terminālis; ekrānšāviņi tiek saglabāti test/screens/
 # TEST_SONG=/ceļš/uz/faila.wav – pārbauda arī uzvaras dziesmu; CHROME_PATH=… – izmanto instalēto Chrome
 ```
-Gaidāmā izvade beidzas ar `tie-break OK` un `ERRORS []` (pa ceļam arī `cancel refund OK`, `languages OK`, `button test OK`, `undo OK`, `max questions OK`, `preflight OK`).
+Gaidāmā izvade beidzas ar `tie-break OK` un `ERRORS []` (pa ceļam arī `cancel refund OK`, `languages OK`, `button test OK`, `answer timer OK`, `undo OK`, `max questions OK`, `preflight OK`).
 Pēc teksta maiņas arī `python3 tools/i18n_keys.py` → `problems 0`.
 
 ## Publicēšana

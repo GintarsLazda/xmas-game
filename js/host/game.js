@@ -1,6 +1,6 @@
 /* Jautājuma gaita: board → reading (pogas bloķētas) → open → answering → reveal → board */
 import { H, st, save, curQ, qKey, allUsed, freshQuestion, resetQuestion, bonusTeam, teamIdx, isBlank } from './state.js';
-import { buzzerBeep } from './audio.js';
+import { buzzerBeep, countTick, timeUpBuzz } from './audio.js';
 import { broadcast } from './network.js';
 import { refresh } from './render.js';
 import { startFinale } from './finale.js';
@@ -18,7 +18,7 @@ export function openQ(c, r){
   if (b >= 0){
     // izlozes balva: pirmajā jautājumā uzreiz atbild izlozes uzvarētājs, pārējām pogas atveras tikai pēc kļūdas
     Object.assign(st.G, {c, r, phase: 'answering', answering: b, bonus: true, openAt: performance.now()});
-    buzzerBeep(b);
+    buzzerBeep(b); startAnswerTimer();
   } else {
     Object.assign(st.G, {c, r, phase: 'reading'});
     st.G.timer = setTimeout(openBuzzers, Math.max(0, H.delay) * 1000);
@@ -47,13 +47,38 @@ export function buzz(i){
   if (G.blocked.has(i) || G.order.some(o => o.team === i)) return;
   if (G.early.has(i) && now - G.openAt < TIMING.earlyPenaltyMs) return;
   G.order.push({team: i, ms: Math.round(now - G.openAt)});
-  if (G.phase === 'open'){ G.phase = 'answering'; G.answering = i; buzzerBeep(i); }
+  if (G.phase === 'open'){ G.phase = 'answering'; G.answering = i; buzzerBeep(i); startAnswerTimer(); }
   update();
+}
+
+/* ---------- atbildes taimeris (H.answerTime s; 0 = izslēgts) ---------- */
+/** Sāk skaitīt, kad komanda sāk atbildēt. Pēdējās 3 s tikšķ; beigās signāls un „⏰ Laiks!” – ✗ liek vadītājs, ne automātiski. */
+function startAnswerTimer(){
+  const G = st.G;
+  stopAnswerTimer();
+  G.timeUp = false;
+  if (!(H.answerTime > 0)) return;
+  G.ansAt = performance.now();
+  let left = Math.round(H.answerTime);
+  G.ansTimer = setInterval(() => {
+    left--;
+    if (left > 0){ if (left <= 3) countTick(false); return; }
+    stopAnswerTimer(); G.timeUp = true; timeUpBuzz(); update();
+  }, H.answerTime / Math.round(H.answerTime) * 1000);
+}
+function stopAnswerTimer(){ clearInterval(st.G.ansTimer); st.G.ansTimer = null; }
+/** Atlikušais laiks ierīcēm: {left, total} ms vai null */
+export function answerClock(){
+  const G = st.G;
+  if (G.phase !== 'answering' || !(H.answerTime > 0)) return null;
+  const total = H.answerTime * 1000;
+  return {left: G.timeUp ? 0 : Math.max(0, total - (performance.now() - G.ansAt)), total, up: G.timeUp};
 }
 
 export function correct(){
   const G = st.G;
   if (G.phase !== 'answering') return;
+  stopAnswerTimer();
   snapshot();
   const q = curQ(), i = G.answering;
   if (G.tb != null){ G.phase = 'reveal'; G.result = {team: i, ok: true}; update(); return; }   // izšķirošais: punkti nemainās
@@ -67,6 +92,7 @@ export function correct(){
 export function wrong(){
   const G = st.G;
   if (G.phase !== 'answering') return;
+  stopAnswerTimer();
   snapshot();
   const q = curQ(), i = G.answering;
   if (H.minus && G.tb == null){ H.scores[i] = (H.scores[i] || 0) - q[0]; G.penalties.push({id: H.teams[i].id, pts: q[0]}); }
@@ -82,7 +108,7 @@ export function wrong(){
 export function reveal(){
   const G = st.G;
   if (G.phase === 'board') return;
-  clearTimeout(G.timer);
+  clearTimeout(G.timer); stopAnswerTimer();
   if (G.tb == null){ H.used[qKey(G.c, G.r)] = true; useBonus(); }
   if (G.phase !== 'reveal') G.result = null;
   G.phase = 'reveal'; save(); update();
@@ -93,7 +119,7 @@ export function reveal(){
 function snapshot(){
   const G = st.G;
   st.undo.push({
-    G: {...G, timer: null, order: G.order.map(o => ({...o})), blocked: new Set(G.blocked), early: new Set(G.early),
+    G: {...G, timer: null, ansTimer: null, order: G.order.map(o => ({...o})), blocked: new Set(G.blocked), early: new Set(G.early),
         penalties: G.penalties.map(p => ({...p})), result: G.result && {...G.result}},
     scores: [...H.scores], used: {...H.used}, chooser: H.chooser, firstAnswer: H.firstAnswer});
 }
@@ -104,7 +130,9 @@ export function undo(){
   if (!canUndo()) return;
   const u = st.undo.pop();
   clearTimeout(st.G.timer);
+  stopAnswerTimer();
   st.G = u.G;
+  if (st.G.phase === 'answering') startAnswerTimer();   // komanda atbild vēlreiz – laiks no jauna
   H.scores = H.scores.map((s, i) => i < u.scores.length ? u.scores[i] : s);   // tikmēr pievienojušās komandas paliek
   H.used = u.used; H.chooser = u.chooser; H.firstAnswer = u.firstAnswer;
   st.qid++;
@@ -119,7 +147,7 @@ function cancelled(G){
 
 export function toBoard(){
   const G = st.G, closedQ = G.phase !== 'board';
-  clearTimeout(G.timer);
+  clearTimeout(G.timer); stopAnswerTimer();
   if (G.tb != null){ st.undo = []; tiebreakDone(G.result && G.result.ok ? G.result.team : null); return; }   // izšķirošais jautājums aizvērts
   if (G.phase === 'reveal') H.used[qKey(G.c, G.r)] = true;
   else if (closedQ) cancelled(G);

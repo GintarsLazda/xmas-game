@@ -20,7 +20,7 @@ export default c => [
          'Settings open. Under “Appearance” pick a style: Neon, Studio, Paper or 🎄 Christmas edition (available until ' + c.xmasDate + ').',
          'Under “Questions” type your categories, questions, values and answers. There are sample questions you can use or replace. “+ Category” and “+ Question” add new ones (at most 6 categories and 5 questions per category). If a question has no answer, its answer field is red. Questions without text are greyed out on the board and are not played.',
          'Under “⚔️ Tie-break questions” enter up to 3 questions in case 1st place ends in a tie.',
-         'Under “Rules” choose how many seconds the buzzers stay locked after a question appears (time to read it) and whether wrong answers lose points.',
+         'Under “Rules” choose how many seconds the buzzers stay locked after a question appears (time to read it), how many seconds a team has to answer (timer; 0 = no timer) and whether wrong answers lose points.',
          'Optionally, under “🏆 Victory song” drag in an MP3 file and set where it should start. The file stays in your browser only and is not uploaded anywhere. Without a song, a fanfare plays.',
          'Use “⬇ Save to file” to keep a backup of your questions; “⬆ Load from file” loads them back or onto another computer.']},
     {tip:'The first time you press “▶ To the game”, the game checks that nothing is missing: questions without answers, empty categories, tie-break questions, only 1 team. If something is found, you see a list – “← Fix” takes you back, “Start anyway →” starts the game. Without any questions the game cannot start.'},
@@ -44,6 +44,7 @@ export default c => [
          'The draw winners pick the first question AND answer it first – without buzzing (the draw prize). If they get it wrong, the buzzers open for the other teams.']},
   ]},
   {id:'gaita', title:'How a question works', blocks:[
+    {tip:'Answer timer: when a team buzzes, the time counts down on the TV, on their phone and in the host window (the last 3 seconds are red and tick). When time is up, a signal sounds and “⏰ Time!” appears – the host still decides ✓ or ✗.'},
     {tip:'Pressed ✓ or ✗ by mistake? “↶ Undo” (or U) restores the points and the team answers again. It works until the next question is opened.'},
     {ol:['The team marked “Choosing” says a category and value out loud, for example “Geography for 300”. The host clicks it on the board.',
          'The question appears on the screen. For a few seconds the buzzers are locked (“Get ready…”) so everyone can read it.',

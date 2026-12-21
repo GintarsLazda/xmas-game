@@ -1,10 +1,10 @@
 /* TV spēles ekrāns: augšējā josla, jautājumu tabula, punkti un virs tā – jautājums / QR / izloze / rezultāti */
-import { h, mount } from '../../lib/dom.js';
+import { h, mount, countdownEl } from '../../lib/dom.js';
 import { brandEl } from '../../lib/theme.js';
 import { H, st, qKey, curQ, isOnline, allUsed, isBlank } from '../state.js';
 import { audioReady } from '../audio.js';
 import { netStatus, presenterOn } from '../network.js';
-import { openQ, openBuzzers, correct, wrong, reveal, toBoard, undo, canUndo } from '../game.js';
+import { openQ, openBuzzers, correct, wrong, reveal, toBoard, undo, canUndo, answerClock } from '../game.js';
 import { startFinale } from '../finale.js';
 import { openPresenter, openJoin, showSetup } from '../render.js';
 import { joinEl } from './join.js';
@@ -76,8 +76,10 @@ function questionEl(){
     status = [h('div', {class:'qstatus go', text: G.blocked.size ? t('Pārējās komandas – SPIEDIET!') : t('SPIEDIET!')})];
   } else if (G.phase === 'answering'){
     const a = T[G.answering];
+    const clock = answerClock();
     status = [h('div', {class:'qstatus', style:'color:' + a.color, text:t('Atbild: {name}', {name: a.name})}),
-      G.bonus ? h('div', {class:'qstatus muted', style:'font-size:.55em', text:t('🎉 Izlozes balva: pirmais jautājums – pirmie atbild jūs')}) : null];
+      G.bonus ? h('div', {class:'qstatus muted', style:'font-size:.55em', text:t('🎉 Izlozes balva: pirmais jautājums – pirmie atbild jūs')}) : null,
+      clock ? countdownEl(clock.left, clock.total, t('⏰ Laiks!')) : null];
   } else {
     status = [
       G.result && G.result.ok ? h('div', {class:'qstatus', style:'color:var(--ok)',
@@ -104,5 +106,5 @@ function questionEl(){
       : `${H.cats[G.c].name} · ${q[0]}`}),
     h('div', {class:'qtext', text:q[1]}),
     ...status, order, ctrls,
-    hideCtrls ? null : h('div', {class:'keys', text:t('Taustiņi: Enter = pareizi · N = nepareizi · A = atbilde · Esc = uz tabulu · Atstarpe = atvērt pogas')}));
+    hideCtrls ? null : h('div', {class:'keys', text:t('Taustiņi: Enter = pareizi · N = nepareizi · A = atbilde · U = atsaukt · Esc = uz tabulu · Atstarpe = atvērt pogas')}));
 }

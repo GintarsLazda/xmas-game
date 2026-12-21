@@ -47,6 +47,7 @@ export function hit(t0, dur, gain, freq){
 }
 export const buzzerBeep   = teamIndex => tone(330 + 90 * teamIndex, 0, .45, 'square');
 export const countTick    = last => tone(last ? 880 : 660, 0, .15);
+export const timeUpBuzz   = () => { tone(220, 0, .7, 'sawtooth'); tone(165, 0, .7, 'square'); };
 export const drawFanfare  = () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .13, i === 3 ? .9 : .25, 'square'));
 export const fanfare      = () => [523, 659, 784, 1047, 0, 784, 1047].forEach((f, i) => f && tone(f, i * .16, i >= 5 ? 1 : .3, 'square'));
 export function drumroll(sec){
