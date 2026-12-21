@@ -3,14 +3,17 @@
 import { h, mount } from './lib/dom.js';
 import { params } from './lib/util.js';
 import { STORAGE } from './config.js';
-import { brandEl } from './lib/theme.js';
+import { brandEl, applyTheme } from './lib/theme.js';
+import { lsGet } from './lib/storage.js';
 import { t, onLangChange, langSwitch } from './lib/i18n.js';
 
 async function main(){
   if (params.has('help')){
     (await import('./help.js')).helpMain();
   } else if (params.has('inactive')){
-    // šī cilne apturēta, jo spēle atvērta citā cilnē / logā
+    // šī cilne apturēta, jo spēle atvērta citā cilnē / logā; izskats – tas pats, kas spēlē
+    const host = lsGet(STORAGE.host, null);
+    applyTheme(host && host.theme);
     const draw = () => mount(h('div', {class:'ph', style:'justify-content:center;gap:18px'},
       brandEl('56px'),
       h('div', {class:'msg', text:t('Spēle ir atvērta citā cilnē vai logā – šī cilne ir apturēta.')}),

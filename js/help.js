@@ -25,12 +25,21 @@ function block(b){
   return null;
 }
 
+/* Ja instrukcija atvērta jaunā cilnē no spēles, „Uz spēli” aizver šo cilni (atgriežas spēlē).
+   Atverot spēli vēl vienā cilnē, vecā spēles cilne apstātos. */
+function backToGame(e){
+  if (history.length > 1) return;          // atvērta tajā pašā cilnē – ejam uz saiti
+  e.preventDefault();
+  window.close();
+  setTimeout(() => { location.href = e.target.href; }, 300);   // ja pārlūks neļauj aizvērt
+}
+
 function render(){
   const sections = CONTENT[getLang()](ctx);
   document.title = t('Instrukcija') + ' – ' + appName();
   const back = baseUrl() + (params.get('ps') ? '?ps=' + params.get('ps') : '');
   mount(h('div', {class:'help'},
-    h('div', {class:'help-top'}, brandEl('44px'), h('div', {class:'grow'}), langSwitch(), h('a', {class:'btnlink', href: back}, t('← Uz spēli'))),
+    h('div', {class:'help-top'}, brandEl('44px'), h('div', {class:'grow'}), langSwitch(), h('a', {class:'btnlink', href: back, onclick: backToGame}, t('← Uz spēli'))),
     h('h1', {text:t('Instrukcija')}),
     h('nav', {class:'toc', 'aria-label':t('Saturs')}, h('b', {text:t('Saturs')}),
       h('ol', {}, sections.map(s => h('li', {}, h('a', {href:'#' + s.id, text:s.title}))))),
