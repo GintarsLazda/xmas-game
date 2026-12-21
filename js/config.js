@@ -29,5 +29,9 @@ export const THEMES = [
   {id: 'xmas',   name: '🎄 Ziemassvētku edition', note: 'Eglītes zaļš, sniegs un daudz svētku emocijzīmju'},
 ];
 export const DEFAULT_THEME = 'neon';
+/** Ziemassvētku edition tiek piedāvāta līdz 2027. gada 7. janvārim ieskaitot (ierīces vietējā laikā); pēc tam – Neons */
+export const XMAS_UNTIL = new Date(2027, 0, 8);   // mēneši no 0: 8. janvāris 00:00
+/** Izskati, kurus šobrīd var izvēlēties */
+export const availableThemes = (now = new Date()) => THEMES.filter(t => t.id !== 'xmas' || now < XMAS_UNTIL);
 
 export const MAX_SONG_BYTES = 60 * 1024 * 1024;

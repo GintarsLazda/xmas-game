@@ -10,8 +10,8 @@ import { removeTeams, resetGame } from '../teams.js';
 import { joinUrl, remoteUrl } from '../links.js';
 import { startGame, openPresenter } from '../render.js';
 import { TIEBREAK_MAX } from '../tiebreak.js';
-import { brandEl, applyTheme } from '../../lib/theme.js';
-import { THEMES, DEFAULT_THEME } from '../../config.js';
+import { brandEl, applyTheme, effectiveTheme } from '../../lib/theme.js';
+import { availableThemes } from '../../config.js';
 import { statusEl } from './board.js';
 
 export function renderSetup(){
@@ -68,10 +68,10 @@ function teamsPanelKids(){
 
 /* ---------- izskats (redz TV, telefoni un vadītāja logs) ---------- */
 function themePanel(){
-  const cur = H.theme || DEFAULT_THEME;
+  const cur = effectiveTheme(H.theme);
   return h('div', {class:'panel'},
     h('h2', {text:'Izskats'}),
-    h('div', {class:'themes'}, THEMES.map(t => h('button', {class:'theme-opt' + (t.id === cur ? ' sel' : ''), 'data-theme':t.id,
+    h('div', {class:'themes'}, availableThemes().map(t => h('button', {class:'theme-opt' + (t.id === cur ? ' sel' : ''), 'data-theme':t.id,
         'aria-pressed': t.id === cur ? 'true' : 'false',
         onclick: () => { H.theme = t.id; save(); applyTheme(t.id); broadcast(); renderSetup(); }},
       h('div', {class:'tiles'}, h('i', {class:'c', text:'TĒMA'}), h('i', {text:'100'}), h('i', {text:'200'})),

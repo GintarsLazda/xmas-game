@@ -1,13 +1,16 @@
 /* Izskats (tēma) un logo „Kurš zina?”. Tēmu krāsas – css/themes.css. */
 import { h } from './dom.js';
-import { THEMES, DEFAULT_THEME } from '../config.js';
+import { availableThemes, DEFAULT_THEME } from '../config.js';
 
 export const APP_NAME = 'Kurš zina?';
 export const isXmas = () => document.documentElement.dataset.theme === 'xmas';
 
+/** Tēma, kas tiešām tiek rādīta: nezināma vai vairs nepiedāvāta (Ziemassvētku edition pēc termiņa) → noklusējuma */
+export const effectiveTheme = theme => availableThemes().some(x => x.id === theme) ? theme : DEFAULT_THEME;
+
 /** Uzliek tēmu visai lapai; Ziemassvētku edition pievieno krītošu sniegu */
 export function applyTheme(theme){
-  const t = THEMES.some(x => x.id === theme) ? theme : DEFAULT_THEME;
+  const t = effectiveTheme(theme);
   if (document.documentElement.dataset.theme === t) return;
   document.documentElement.dataset.theme = t;
   let snow = document.getElementById('snow');

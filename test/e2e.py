@@ -173,12 +173,16 @@ async def main():
         print('settings team list OK')
         # look: 4 themes in Settings; the pick goes to the TV, phones and the host phone
         assert await host.eval_on_selector('html', 'e=>e.dataset.theme') == 'neon'
-        assert await host.locator('.theme-opt').count() == 4
-        await host.click('.theme-opt[data-theme=xmas]')
-        assert await host.eval_on_selector('html', 'e=>e.dataset.theme') == 'xmas'
-        assert await host.query_selector('#snow') is not None
-        await players[1].wait_for_function("document.documentElement.dataset.theme==='xmas'", timeout=5000)
-        await rm.wait_for_function("document.documentElement.dataset.theme==='xmas'", timeout=5000)
+        # Christmas edition is offered only until 7 Jan 2027 (inclusive)
+        import datetime
+        xmas_on = datetime.date.today() <= datetime.date(2027, 1, 7)
+        assert await host.locator('.theme-opt').count() == (4 if xmas_on else 3)
+        pick = 'xmas' if xmas_on else 'studio'
+        await host.click(f'.theme-opt[data-theme={pick}]')
+        assert await host.eval_on_selector('html', 'e=>e.dataset.theme') == pick
+        assert (await host.query_selector('#snow') is not None) == xmas_on
+        await players[1].wait_for_function(f"document.documentElement.dataset.theme==='{pick}'", timeout=5000)
+        await rm.wait_for_function(f"document.documentElement.dataset.theme==='{pick}'", timeout=5000)
         await host.screenshot(path='test/screens/s_theme_xmas_setup.png')
         print('themes OK')
         # phone reload: comes back as the same team without typing the name again

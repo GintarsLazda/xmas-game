@@ -75,7 +75,8 @@ atskaite 5…1 un uzvarētājs ar 🎉 uz TV, telefoniem un vadītāja logā (`s
 ## Izskats
 Iestatījumos „Izskats” – 4 tēmas (`THEMES` config.js, krāsas css/themes.css), glabājas `H.theme`. TV uzliek to ar `applyTheme()`,
 telefoni un vadītāja logs to saņem stāvoklī (`theme`). Jaunas krāsas CSS liek tikai kā mainīgos (`--accent`, `--cell`…), nevis tieši.
-„🎄 Ziemassvētku edition” papildus: krītošs sniegs (`#snow` ārpus `#app`), emocijzīmju vītnes, rotājumi uz kartītēm, 🎅 un svētku konfeti.
+„🎄 Ziemassvētku edition” tiek piedāvāta līdz 07.01.2027 ieskaitot (`XMAS_UNTIL`, `availableThemes()`); pēc tam izvēlē tās nav,
+un saglabātā `xmas` tiek rādīta kā Neons (`effectiveTheme`). Papildus: krītošs sniegs (`#snow` ārpus `#app`), emocijzīmju vītnes, rotājumi uz kartītēm, 🎅 un svētku konfeti.
 
 ## Rezultāti
 Uzreiz pēc tam, kad aizvērts pēdējais jautājums (vai vadītājs spiež „🏆 Rezultāti”), `startFinale()` (ja rezultāti jau rāda, otrreiz nesākas): uzreiz viena bungu rīboņa (2,6 s),
