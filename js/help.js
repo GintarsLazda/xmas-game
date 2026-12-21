@@ -33,6 +33,12 @@ function backToGame(e){
   e.preventDefault();
   try{ op.focus(); }catch(err){}
   window.close();
+  // daži pārlūki (piem., iPhone Safari) neļauj aizvērt cilni: telefons tad atver savu spēles lapu šeit.
+  // Vadītāja datorā to nedara – otra spēles cilne apturētu īsto.
+  setTimeout(() => {
+    if (window.closed || lsGet(STORAGE.host, null)) return;
+    try{ location.href = op.location.href; }catch(err){ location.href = e.target.href; }
+  }, 400);
 }
 /** Satura saites ritina, nepievienojot vēsturi */
 function jump(e, id){ e.preventDefault(); document.getElementById(id)?.scrollIntoView({behavior:'smooth'}); }
