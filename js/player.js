@@ -102,6 +102,8 @@ export function playerMain(hostId){
     else if (S.phase==='open' && !inPenalty()){ pressedKey = S.qid; render(); }
   }
 
+  function testPress(e){ e.preventDefault(); keepAwake(); client.send({t:'buzz'}); vibrate(40); }
+
   function render(){
     if (!online || !S){
       show('spin', h('div',{class:'ph', style:'justify-content:center'},
@@ -123,6 +125,15 @@ export function playerMain(hostId){
     }
     const me=myTeam, tm=S.teams[me];
     const rename = h('button',{class:'link', onclick:()=>{ editing=true; joinErr=''; draft=tm.name; render(); }},t('Mainīt nosaukumu'));
+    if (!S.started && S.test){
+      // pogu pārbaude pirms spēles: nospiediet – TV parādās 🔔
+      const ok = S.test.includes(me);
+      show('test', h('div',{class:'ph'},
+        h('div',{class:'hdr'}, h('span',{style:'color:'+tm.color,text:tm.name})),
+        h('div',{class:'msg',text: ok ? t('Poga strādā! 👍 Gaidiet spēles sākumu…') : t('Pogu pārbaude – nospiediet pogu!')}),
+        h('div',{class:'buzz '+(ok ? 'wait' : 'go'), style:'--c:'+tm.color, onpointerdown:testPress, oncontextmenu:e=>e.preventDefault()}, ok ? '✓' : t('SPIED!'))));
+      return;
+    }
     if (!S.started){
       show('wait', h('div',{class:'ph', style:'justify-content:center;gap:20px'},
         h('div',{style:'font-size:64px',text:'✅'}),

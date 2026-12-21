@@ -17,7 +17,7 @@ Pilna instrukcija spēlētājiem un vadītājam: `…/?help` (saite **📖 Instr
 6. Ja Mac ir pieslēgts TV ar HDMI (paplašināts ekrāns): spied **🖥 Vadītāja logs**, spēles logu pārvelc uz TV un ieslēdz pilnekrānu, bet vadītāja logu (ar atbildēm) atstāj Mac ekrānā.
 
 ## Taustiņi (spēles logā un vadītāja logā)
-Enter / P: pareizi · N / Backspace: nepareizi · A: rādīt atbildi · Esc: uz tabulu / atcelt jautājumu · Atstarpe: atvērt pogas uzreiz
+Enter / P: pareizi · N / Backspace: nepareizi · A: rādīt atbildi · U: atsaukt pēdējo ✓/✗ · Esc: uz tabulu / atcelt jautājumu · Atstarpe: atvērt pogas uzreiz
 Izlozē un neizšķirtā ekrānos: Enter / Atstarpe – tālāk · Rezultātos: Esc – uz tabulu, M – mūzika pauze/turpināt
 
 Tehniskās detaļas un testi ir aprakstīti `CLAUDE.md`.

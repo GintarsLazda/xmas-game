@@ -34,6 +34,7 @@ export function remoteMain(hostId, key, local){
         if (k==='enter' || k==='p') ctl('ok');
         else if (k==='n' || k==='backspace') ctl('bad');
         else if (k==='a') ctl('reveal');
+        else if (k==='u') ctl('undo');
         else if (k==='escape') ctl('board');
         else if (k===' '){ e.preventDefault(); ctl('unlock'); }
       });
@@ -89,6 +90,7 @@ export function remoteMain(hostId, key, local){
         grid.append(v ? h('button',{disabled:v.used, onclick:()=>ctl('open',{c:ci,r})}, v.used?'·':String(v.v)) : h('div'));
       });
       body=[h('div',{class:'q',text: S.over ? '🏁 ' + t('Visi jautājumi izspēlēti') : T[S.chooser] ? t('Izvēlas: {name}', {name: T[S.chooser].name}) : t('Komandas vēl nav pieteikušās')}), grid,
+        S.canUndo ? h('button',{onclick:()=>ctl('undo'), title:t('Atsaukt pēdējo ✓ / ✗ (U)')},t('↶ Atsaukt')) : null,
         T.length ? h('button',{class: S.over ? 'gold' : '', onclick:()=>{ if (confirm(t('Beigt spēli un rādīt rezultātus?'))) ctl('final'); }},t('🏆 Rādīt rezultātus')) : null];
     } else {
       let st='';
@@ -108,6 +110,7 @@ export function remoteMain(hostId, key, local){
         h('div',{class:'row'},
           S.phase==='reading' ? h('button',{onclick:()=>ctl('unlock')},t('Atvērt pogas')) : null,
           S.phase!=='reveal' ? h('button',{onclick:()=>ctl('reveal')},t('Rādīt atbildi')) : null,
+          S.canUndo ? h('button',{onclick:()=>ctl('undo'), title:t('Atsaukt pēdējo ✓ / ✗ (U)')},t('↶ Atsaukt')) : null,
           h('button',{class:S.phase==='reveal'?'gold':'', onclick:()=>ctl('board')}, t(S.tb ? (S.phase==='reveal'?'Tālāk →':'Izlaist jautājumu') : S.phase==='reveal'?'Uz tabulu →':'Atcelt jautājumu')))
       ];
     }

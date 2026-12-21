@@ -8,6 +8,7 @@ import { renderSetup, renderSetupStatus } from './views/setup.js';
 import { presenterUrl } from './links.js';
 import { t } from '../lib/i18n.js';
 import { preflight } from './checks.js';
+import { stopBtnTest } from './teams.js';
 
 /** Pārzīmē pašreizējo ekrānu. Iestatījumos – tikai statusu un komandu sarakstu (lai nepazūd teksts, ko vadītājs raksta). */
 export function refresh(){ if (st.view === 'game') renderGame(); else renderSetupStatus(); }
@@ -20,7 +21,7 @@ export function startGame(){
 }
 /** Uz spēli bez pārbaudēm: ja visas komandas savienotas – izloze, citādi vispirms QR logs */
 export function goGame(){
-  st.preflight = null;
+  st.preflight = null; stopBtnTest();
   st.view = 'game';
   if (!H.teams.length || !H.teams.every(isOnline)) st.showJoin = true;
   broadcast(); renderGame();
@@ -31,7 +32,7 @@ export function openJoin(){ st.showJoin = true; broadcast(); renderGame(); }
 /** „Aiziet!” QR logā – spēle sākas (telefoni kļūst par pogām) */
 export function closeJoin(){
   if (H.teams.length === 1 && !H.drawn && !confirm(t('Pieteikusies tikai 1 komanda – sacensībām vajag vismaz 2. Sākt tik un tā?'))) return;
-  st.showJoin = false; broadcast(); renderGame(); maybeDraw();
+  stopBtnTest(); st.showJoin = false; broadcast(); renderGame(); maybeDraw();
 }
 /** „← Atpakaļ” / Esc QR logā: pirms spēles sākuma – uz iestatījumiem (valoda, izskats…), spēles laikā – uz tabulu */
 export function backFromJoin(){

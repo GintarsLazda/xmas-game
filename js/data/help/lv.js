@@ -39,11 +39,13 @@ export default c => [
     {tip:'Neskenējiet QR kodu sadaļā „Vadītāja pults” – tas ir tikai vadītājam un rāda pareizās atbildes. Komandu kods ir pie uzraksta „📱 Komandām: noskenējiet šo QR kodu”.'},
   ]},
   {id:'sakums', title:'Spēles sākums un izloze', blocks:[
+    {tip:'Pirms sākuma: iestatījumos vai QR logā spied „🔔 Pārbaudīt pogas” – telefonos parādās poga, un katrai komandai, kas to nospiež, uz TV iedegas 🔔. Ar „🔊 Pārbaudīt skaņu” (sadaļā „🏆 Uzvaras dziesma”) pārbaudi, ka skaņa nāk no TV. Spēles laikā Mac ekrāns neaizmieg pats.'},
     {ol:['Vadītājs nospiež „▶ Uz spēli”. Ja vēl ne visas komandas ir pievienojušās, parādās QR logs; kad visi klāt, spiež „Aiziet! →”.',
          'Sākas izloze: uz ekrāna un visos telefonos „Un komanda, kura uzsāks spēli šovakar, būūūūsss…” un atskaite 5, 4, 3, 2, 1.',
          'Izlozes uzvarētāji izvēlas pirmo jautājumu UN uz to atbild pirmie – bez pogas spiešanas (izlozes balva). Ja viņi kļūdās, pogas atveras pārējām komandām.']},
   ]},
   {id:'gaita', title:'Kā notiek viens jautājums', blocks:[
+    {tip:'Nejauši nospiedi ✓ vai ✗? „↶ Atsaukt” (vai U) atgriež punktus, un komanda atkal atbild. Strādā, kamēr nav atvērts nākamais jautājums.'},
     {ol:['Komanda, kurai ir uzraksts „Izvēlas”, skaļi pasaka tēmu un vērtību, piemēram „Latvija par 300”. Vadītājs to uzklikšķina tabulā.',
          'Jautājums parādās uz ekrāna. Dažas sekundes pogas ir bloķētas („Gatavojieties…”), lai visi paspēj izlasīt.',
          'Kad parādās „SPIEDIET!”, telefonos pogas kļūst krāsainas. Kura komanda pirmā nospiež, tā atbild – uz ekrāna „Atbild: …”, un tās telefonā „JŪS!”.',
@@ -76,7 +78,7 @@ export default c => [
          'Vadītāja pults (telefonam): Iestatījumos sadaļā „Vadītāja pults” spied „📱 Rādīt QR kodu” un noskenē ar savu telefonu, kamēr citi neredz ekrānu. Telefonā redzama atbilde un pogas ✓ / ✗, var izvēlēties jautājumus.']},
   ]},
   {id:'taustini', title:'Taustiņi (spēles logā un vadītāja logā)', blocks:[
-    {keys:[['Enter vai P', 'Pareizi'], ['N vai Backspace', 'Nepareizi'], ['A', 'Rādīt atbildi'], ['Esc', 'Uz tabulu / atcelt jautājumu'],
+    {keys:[['Enter vai P', 'Pareizi'], ['N vai Backspace', 'Nepareizi'], ['A', 'Rādīt atbildi'], ['U', 'Atsaukt pēdējo ✓ / ✗ (nejauši nospiests)'], ['Esc', 'Uz tabulu / atcelt jautājumu'],
            ['Atstarpe', 'Atvērt pogas uzreiz (nav jāgaida bloķēšanas laiks)'],
            ['Enter / Atstarpe / klikšķis', 'Izlozē – uz tabulu; neizšķirtā – sākt izšķirošo jautājumu; apķeršanās ekrānā – uz rezultātiem'],
            ['Esc (rezultātos)', 'Atpakaļ uz tabulu'], ['M (rezultātos)', 'Mūzika pauze / turpināt']]},

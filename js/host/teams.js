@@ -56,3 +56,14 @@ export function resetGame(keepTeams){
   Object.assign(H, {scores: H.teams.map(() => 0), used: {}, chooser: 0, drawn: false, firstAnswer: null});
   syncScores(); save(); broadcast();
 }
+
+/* ---------- pogu pārbaude pirms spēles ---------- */
+/** Ieslēdz / izslēdz: telefoni rāda pogu, un katras komandas spiediens tiek atzīmēts ar 🔔 */
+export function toggleBtnTest(){ st.btnTest = st.btnTest ? null : {pressed: new Set()}; broadcast(); refresh(); }
+export function stopBtnTest(){ st.btnTest = null; }
+/** Komandas spiediens pārbaudes laikā: skaņa un atzīme (TV un telefonā) */
+export function testPress(i){
+  const tm = H.teams[i]; if (!tm || !st.btnTest) return;
+  buzzerBeep(i);
+  st.btnTest.pressed.add(tm.id); broadcast(); refresh();
+}

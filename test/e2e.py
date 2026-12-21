@@ -63,6 +63,15 @@ async def main():
         await rm.wait_for_selector('.rgrid', timeout=20000)
         await host.wait_for_function("document.body.innerText.includes('✅ Rūķi') && document.body.innerText.includes('✅ Brieži') && document.body.innerText.includes('gatavi, gaida')", timeout=10000)
         await host.screenshot(path='test/screens/s_join2.png')
+        # button test before the game: phones show a button, each press lights 🔔 on the TV
+        await host.click('text=🔔 Pārbaudīt pogas')
+        for pg in players:
+            await pg.wait_for_selector('text=nospiediet pogu', timeout=5000)
+            await pg.dispatch_event('.buzz','pointerdown')
+            await pg.wait_for_selector('text=Poga strādā', timeout=5000)
+        await host.wait_for_selector('text=Nospiedušas: 2/2', timeout=5000)
+        await host.screenshot(path='test/screens/s_btntest.png'); await players[0].screenshot(path='test/screens/p_btntest.png')
+        print('button test OK')
         await host.click('text=Aiziet!')
         # random draw: countdown on TV and phones, then the winner picks first
         await host.wait_for_selector('.draw .count', timeout=5000)
@@ -104,6 +113,16 @@ async def main():
             b0 = await players[0].inner_text('.buzz'); print('P1 after wrong:', b0)
             await players[1].dispatch_event('.buzz','pointerdown')
             await players[1].wait_for_selector('.buzz.win', timeout=5000)
+        await rm.click('text=✓ Pareizi')
+        # undo: a mistaken ✓ is taken back (points and draw prize restored, the team answers again), then ✓ again
+        await host.wait_for_selector('text=Uz tabulu →')
+        before = await host.evaluate("JSON.parse(localStorage.getItem('xmasHost_v1'))")
+        await rm.click('text=↶ Atsaukt')
+        await host.wait_for_selector('.ctrls .ok:not([disabled])', timeout=5000)
+        after = await host.evaluate("JSON.parse(localStorage.getItem('xmasHost_v1'))")
+        assert sum(after['scores']) < sum(before['scores']) and not after['used'], (before, after)
+        assert after.get('firstAnswer') == (before.get('firstAnswer') or after.get('firstAnswer'))
+        print('undo OK', before['scores'], '->', after['scores'])
         await rm.click('text=✓ Pareizi')
         hs = await host.evaluate("JSON.parse(localStorage.getItem('xmasHost_v1'))")
         assert not hs.get('firstAnswer'), hs
@@ -251,8 +270,12 @@ async def main():
         await host.click('text=← Labot')
         await host.locator('.catbox .ans').first.fill(old)
         assert await host.locator('.ask .checks').count() == 0
-        print('preflight OK')
+        # questions were edited -> reminder to save them to a file (on the page and in the checks); start anyway
+        assert await host.locator('#qDirty .warn').count() == 1
         await host.click('text=▶ Uz spēli >> nth=0')
+        await host.wait_for_selector('.ask .checks li:has-text("nav saglabāti failā")', timeout=3000)
+        await host.click('text=Sākt tik un tā →')
+        print('preflight OK')
         await host.wait_for_selector('.drawwin', timeout=12000)
         await host.keyboard.press('Enter')
         await rm.wait_for_selector('text=🏆 Rādīt rezultātus', timeout=10000)

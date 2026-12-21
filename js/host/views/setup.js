@@ -4,9 +4,9 @@ import { H, st, save, clone, syncScores, isOnline, gameInProgress, remapUsed } f
 import { DEFAULT_CATEGORIES } from '../../data/questions.js';
 import { MAX_NAME, MAX_SONG_BYTES, MAX_QUESTIONS, MAX_CATS } from '../../config.js';
 import { fmtTime, parseTime, helpUrl, cleanName } from '../../lib/util.js';
-import { songInfo, setSongFile, removeSong, playSong, stopSong } from '../audio.js';
+import { songInfo, setSongFile, removeSong, playSong, stopSong, resumeAudio, fanfare } from '../audio.js';
 import { broadcast } from '../network.js';
-import { removeTeams, resetGame } from '../teams.js';
+import { removeTeams, resetGame, toggleBtnTest } from '../teams.js';
 import { joinUrl, remoteUrl } from '../links.js';
 import { startGame, goGame, openPresenter } from '../render.js';
 import { TIEBREAK_MAX } from '../tiebreak.js';
@@ -52,6 +52,7 @@ function teamsPanelKids(){
       H.teams.length ? h('button', {class:'bad', onclick: () => {
         if (confirm(t('Noņemt visas komandas? Telefoniem būs jāpiesakās no jauna.'))) removeTeams(H.teams.map((_, i) => i));
       }}, t('Noņemt visas')) : null),
+    H.teams.length ? testRow() : null,
     h('div', {class:'joinqr'}, qrSvg(url, 4),
       h('div', {style:'flex:1;min-width:220px;display:flex;flex-direction:column;gap:6px'},
         h('b', {style:'font-size:20px;color:var(--accent)', text:t('📱 Komandām: noskenējiet šo QR kodu')}),
@@ -62,6 +63,7 @@ function teamsPanelKids(){
       : h('div', {class:'muted', text:t('Vēl neviena komanda nav pieteikusies.')}),
     H.teams.map((tm, i) => h('div', {class:'teamrow'},
       h('span', {class:'dot ' + (isOnline(tm) ? 'on' : 'off'), title: isOnline(tm) ? t('Telefons pievienots') : t('Nav pievienots')}),
+      st.btnTest ? h('span', {class:'tested', title:t('Pogu pārbaude'), text: st.btnTest.pressed.has(tm.id) ? '🔔' : '…'}) : null,
       h('input', {value:tm.name, maxlength:MAX_NAME, title:t('Nosaukums'),
         // tukšu vai citas komandas nosaukumu nesaglabā (kā pieteikšanās telefonā); pēc lauka atstāšanas atjauno derīgo
         oninput: e => {
@@ -75,6 +77,15 @@ function teamsPanelKids(){
       h('input', {type:'number', value:H.scores[i] || 0, step:100, oninput: e => { H.scores[i] = +e.target.value || 0; st.tbWinner = null; save(); broadcast(); }}),
       h('button', {class:'bad', title:t('Noņemt komandu'), onclick: () => { if (confirm(t('Noņemt komandu "{name}"?', {name: tm.name}))) removeTeams([i]); }}, '✕'))),
   ];
+}
+
+/** Pogu pārbaude: telefoni rāda pogu; kura komanda nospiež – tai 🔔 */
+export function testRow(){
+  const n = st.btnTest ? H.teams.filter(tm => st.btnTest.pressed.has(tm.id)).length : 0;
+  return h('div', {class:'row'},
+    h('button', {class: st.btnTest ? 'gold' : '', onclick: toggleBtnTest}, st.btnTest ? t('✓ Beigt pogu pārbaudi') : t('🔔 Pārbaudīt pogas')),
+    h('span', {class:'muted', text: st.btnTest ? t('Lai katra komanda nospiež pogu telefonā. Nospiedušas: {n}/{of}', {n, of: H.teams.length})
+      : t('Pirms spēles pārliecinies, ka katra telefona poga strādā.')}));
 }
 
 /* ---------- izskats (redz TV, telefoni un vadītāja logs) ---------- */
@@ -128,7 +139,10 @@ function songPanel(){
         h('input', {id:'songStart', value:fmtTime(H.songStart || 0), style:'width:100px',
           onchange: e => { H.songStart = parseTime(e.target.value); e.target.value = fmtTime(H.songStart); save(); }})),
       h('button', {onclick: () => playSong(H.songStart)}, t('▶ Klausīties no šī brīža')),
-      h('button', {onclick: () => stopSong()}, t('⏹ Apturēt'))) : null);
+      h('button', {onclick: () => stopSong()}, t('⏹ Apturēt'))) : null,
+    h('div', {class:'row'},
+      h('button', {onclick: () => { resumeAudio(); setTimeout(fanfare, 150); }}, t('🔊 Pārbaudīt skaņu')),
+      h('span', {class:'muted', text:t('Jāskan no TV. Ja skan no datora – Mac izvēlnē Skaņa (Sound) izvēlies TV / HDMI kā izvadi.')})));
   return panel;
 }
 
@@ -148,9 +162,17 @@ function remotePanel(){
 }
 
 /* ---------- jautājumi ---------- */
+/** Jautājumi mainīti – atgādina saglabāt failā (tie glabājas tikai šajā pārlūkā) */
+function saveQ(){
+  save();
+  if (!H.qDirty){ H.qDirty = true; save(); const w = document.getElementById('qDirty'); if (w) w.replaceChildren(dirtyWarn()); }
+}
+const dirtyWarn = () => H.qDirty ? h('div', {class:'warn', text:t('⚠ Jautājumi mainīti, bet nav saglabāti failā. Spied „⬇ Saglabāt failā” – ja pārlūka dati pazūd, pazudīs arī jautājumi.')}) : null;
+
 function questionsPanel(){
-  const edit = fn => () => { fn(); save(); renderSetup(); };
+  const edit = fn => () => { fn(); saveQ(); renderSetup(); };
   return h('div', {class:'panel'},
+    h('div', {id:'qDirty'}, dirtyWarn()),
     h('div', {class:'row'}, h('h2', {style:'flex:1', text:t('Jautājumi')}),
       h('button', {onclick: () => {
         if (H.cats.length >= MAX_CATS){ alert(t('Var būt ne vairāk kā {max} tēmas.', {max: MAX_CATS})); return; }
@@ -164,17 +186,17 @@ function questionsPanel(){
         ? t('Šajā tēmā ir {n} jautājumi – atļauti ne vairāk kā {max}. Izdzēs liekos.', {n: c.qs.length, max: MAX_QUESTIONS}) : ''});
       return h('div', {class:'catbox'},
       h('div', {class:'row'},
-        h('input', {value:c.name, style:'flex:1;font-weight:700', oninput: e => { c.name = e.target.value; save(); }}),
+        h('input', {value:c.name, style:'flex:1;font-weight:700', oninput: e => { c.name = e.target.value; saveQ(); }}),
         h('button', {onclick: () => {
           if (c.qs.length >= MAX_QUESTIONS){ err.textContent = t('Vienā tēmā var būt ne vairāk kā {max} jautājumi.', {max: MAX_QUESTIONS}); return; }
           edit(() => c.qs.push([(c.qs.length + 1) * 100, '', '']))();
         }}, t('+ Jautājums')),
         h('button', {class:'bad', disabled: H.cats.length <= 1, onclick: () => { if (confirm(t('Dzēst tēmu "{name}"?', {name: c.name}))) edit(() => { H.cats.splice(ci, 1); remapUsed((c, r) => c === ci ? null : [c > ci ? c - 1 : c, r]); })(); }}, t('Dzēst tēmu'))),
       c.qs.map((q, ri) => h('div', {class:'qrow'},
-        h('input', {type:'number', value:q[0], min:0, step:100, oninput: e => { q[0] = Math.max(0, +e.target.value || 0); save(); }, onchange: e => { e.target.value = q[0]; }}),
-        h('textarea', {rows:2, placeholder:t('Jautājums'), value:q[1], oninput: e => { q[1] = e.target.value; save(); e.target.parentNode.querySelector('.ans').classList.toggle('invalid', noAns(q)); }}),
+        h('input', {type:'number', value:q[0], min:0, step:100, oninput: e => { q[0] = Math.max(0, +e.target.value || 0); saveQ(); }, onchange: e => { e.target.value = q[0]; }}),
+        h('textarea', {rows:2, placeholder:t('Jautājums'), value:q[1], oninput: e => { q[1] = e.target.value; saveQ(); e.target.parentNode.querySelector('.ans').classList.toggle('invalid', noAns(q)); }}),
         h('div', {style:'display:flex;gap:6px'},
-          h('input', {class:'ans' + (noAns(q) ? ' invalid' : ''), placeholder:t('Atbilde'), value:q[2], style:'flex:1;min-width:0', oninput: e => { q[2] = e.target.value; save(); e.target.classList.toggle('invalid', noAns(q)); }}),
+          h('input', {class:'ans' + (noAns(q) ? ' invalid' : ''), placeholder:t('Atbilde'), value:q[2], style:'flex:1;min-width:0', oninput: e => { q[2] = e.target.value; saveQ(); e.target.classList.toggle('invalid', noAns(q)); }}),
           h('button', {title:t('Dzēst jautājumu'), disabled: c.qs.length <= 1, onclick: edit(() => { c.qs.splice(ri, 1); remapUsed((cc, r) => cc !== ci ? [cc, r] : r === ri ? null : [cc, r > ri ? r - 1 : r]); })}, '✕')))),
       err); }));
 }
@@ -187,11 +209,12 @@ function tiebreakPanel(){
     h('div', {class:'muted', text:t('Ja beigās 1. vietā ir vairākas komandas ar vienādiem punktiem, tām tiek uzdots 1. jautājums (pārējām pogas bloķētas). Kura pirmā atbild pareizi – čempione. Ja neviena neatbild pareizi – nākamais jautājums. Ja arī tie beidzas – „apķeriet viens otru” un kopīga 1. vieta. Punkti nemainās.')}),
     H.tiebreak.slice(0, TIEBREAK_MAX).map((q, i) => h('div', {class:'qrow'},
       h('b', {style:'align-self:center', text: (i + 1) + '.'}),
-      h('textarea', {rows:2, placeholder:t('Izšķirošais jautājums'), value:q[0], oninput: e => { q[0] = e.target.value; save(); }}),
-      h('input', {class:'ans', placeholder:t('Atbilde'), value:q[1], oninput: e => { q[1] = e.target.value; save(); }}))));
+      h('textarea', {rows:2, placeholder:t('Izšķirošais jautājums'), value:q[0], oninput: e => { q[0] = e.target.value; saveQ(); }}),
+      h('input', {class:'ans', placeholder:t('Atbilde'), value:q[1], oninput: e => { q[1] = e.target.value; saveQ(); }}))));
 }
 
 function exportJson(){
+  H.qDirty = false; save(); renderSetup();
   const blob = new Blob([JSON.stringify({cats:H.cats, tiebreak:H.tiebreak, delay:H.delay, minus:H.minus}, null, 2)], {type:'application/json'});
   const a = h('a', {href:URL.createObjectURL(blob), download:'kurs-zina-jautajumi.json'});
   document.body.append(a); a.click(); a.remove();
@@ -208,7 +231,7 @@ function importJson(e){
     if (Array.isArray(d.tiebreak)) H.tiebreak = d.tiebreak.slice(0, TIEBREAK_MAX).map(q => [String((q && q[0]) ?? ''), String((q && q[1]) ?? '')]);
     if (typeof d.delay === 'number') H.delay = d.delay;
     if (typeof d.minus === 'boolean') H.minus = d.minus;
-    H.used = {}; syncScores(); save(); broadcast(); renderSetup();
+    H.used = {}; H.qDirty = false; syncScores(); save(); broadcast(); renderSetup();
   }).catch(() => alert(t('Neizdevās nolasīt failu – tam jābūt šīs spēles saglabātajam .json failam.')));
 }
 

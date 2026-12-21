@@ -4,7 +4,7 @@ import { brandEl } from '../../lib/theme.js';
 import { H, st, qKey, curQ, isOnline, allUsed, isBlank } from '../state.js';
 import { audioReady } from '../audio.js';
 import { netStatus, presenterOn } from '../network.js';
-import { openQ, openBuzzers, correct, wrong, reveal, toBoard } from '../game.js';
+import { openQ, openBuzzers, correct, wrong, reveal, toBoard, undo, canUndo } from '../game.js';
 import { startFinale } from '../finale.js';
 import { openPresenter, openJoin, showSetup } from '../render.js';
 import { joinEl } from './join.js';
@@ -33,11 +33,15 @@ function topBar(){
   return h('div', {class:'topbar'},
     brandEl(), h('div', {class:'grow'}), statusEl(),
     audioReady() ? null : h('span', {class:'warn', style:'padding:6px 12px;cursor:pointer', text:t('🔇 Noklikšķini, lai ieslēgtu skaņu')}),
+    st.G.phase === 'board' && canUndo() && !presenterOn() ? undoBtn() : null,
     h('button', {onclick: openPresenter, title:t('Atver logu ar atbildēm šī datora ekrānam')}, t('🖥 Vadītāja logs')),
     h('button', {onclick: () => { if (confirm(t('Beigt spēli un rādīt rezultātus?'))) startFinale(); }}, t('🏆 Rezultāti')),
     h('button', {onclick: openJoin}, t('📱 Pievienoties')),
     h('button', {onclick: showSetup}, t('⚙ Iestatījumi')));
 }
+
+/** Atsauc pēdējo ✓ / ✗ (nejauši nospiests) */
+const undoBtn = () => h('button', {onclick: undo, title:t('Atsaukt pēdējo ✓ / ✗ (U)')}, t('↶ Atsaukt'));
 
 function boardEl(){
   const cols = H.cats.length, rows = Math.max(...H.cats.map(c => c.qs.length));
@@ -91,6 +95,7 @@ function questionEl(){
     h('button', {class:'ok', disabled: G.phase !== 'answering', onclick: correct}, t('✓ Pareizi')),
     h('button', {class:'bad', disabled: G.phase !== 'answering', onclick: wrong}, t('✗ Nepareizi')),
     G.phase !== 'reveal' ? h('button', {onclick: reveal}, t('Rādīt atbildi')) : null,
+    canUndo() ? undoBtn() : null,
     h('button', {class: G.phase === 'reveal' ? 'gold' : '', onclick: toBoard},
       t(G.tb != null ? (G.phase === 'reveal' ? 'Tālāk →' : 'Izlaist') : G.phase === 'reveal' ? 'Uz tabulu →' : 'Atcelt')));
   return h('div', {class:'qwrap'},

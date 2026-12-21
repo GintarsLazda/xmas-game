@@ -67,3 +67,4 @@
 .ask button{font-size:18px;padding:14px;text-align:left}
 .ask .checks{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow:auto;font-size:17px}
 .ask .checks li.bad{color:var(--bad);font-weight:700}
+.teamrow .tested{font-size:22px;width:28px;text-align:center}

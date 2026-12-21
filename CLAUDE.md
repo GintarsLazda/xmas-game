@@ -115,6 +115,16 @@ izmantots: tā noteikumi neļauj atskaņot tikai skaņu. Repo nedrīkst likt aut
 Pārlūks atļauj skaņu tikai pēc klikšķa spēles logā – ja tā nav, TV un vadītāja logā redzams 🔇 brīdinājums.
 TV taustiņi rezultātos: Esc – uz tabulu, M – mūzika pauze/turpināt.
 
+## Drošība spēles laikā
+- **„↶ Atsaukt”** (U, pults `ctl 'undo'`): pirms katra ✓/✗ `snapshot()` (game.js) saglabā `st.G`, punktus, `used`, `chooser`, `firstAnswer` → `st.undo`.
+  `undo()` atjauno pēdējo (komanda atkal atbild), arī pēc „Uz tabulu”. `st.undo` notīra `resetQuestion()` (nākamais jautājums, rezultāti, komandu noņemšana)
+  un izšķirošā jautājuma aizvēršana. Pultij stāvoklī `canUndo`.
+- **Mac neaizmieg**: `keepScreenOn()` host/index.js (Wake Lock, atkārto pēc cilnes paslēpšanas / klikšķa).
+- **Pogu pārbaude** (`st.btnTest = {pressed:Set(id)}`, teams.js `toggleBtnTest`/`testPress`): iestatījumos un QR logā; telefoniem stāvoklī `test:[indeksi]`,
+  tie rāda pogu, kamēr `!started`; spiediens → skaņa un 🔔 pie komandas. Beidzas, kad spēle sākas (`goGame`, `closeJoin`).
+- **🔊 Pārbaudīt skaņu** (dziesmas sadaļā): fanfaras.
+- **`H.qDirty`**: jautājumu / izšķirošo labojumi (`saveQ`) → brīdinājums iestatījumos un pārbaudēs pirms spēles; notīra „⬇ Saglabāt failā” un ielāde no faila.
+
 ## Jauna spēle
 Punkti, izspēlētie jautājumi un komandas glabājas `localStorage`, lai pārlāde nepazaudētu spēli. Atverot lapu ar nepabeigtu
 spēli, vadītājam jautā: turpināt / jauna spēle ar tām pašām komandām / jauna spēle ar jaunām komandām (`resetGame`).
@@ -148,7 +158,7 @@ pip install playwright && python -m playwright install chromium
 python test/e2e.py    # 3. terminālis; ekrānšāviņi tiek saglabāti test/screens/
 # TEST_SONG=/ceļš/uz/faila.wav – pārbauda arī uzvaras dziesmu; CHROME_PATH=… – izmanto instalēto Chrome
 ```
-Gaidāmā izvade beidzas ar `tie-break OK` un `ERRORS []` (pa ceļam arī `cancel refund OK`, `languages OK`, `max questions OK`, `preflight OK`).
+Gaidāmā izvade beidzas ar `tie-break OK` un `ERRORS []` (pa ceļam arī `cancel refund OK`, `languages OK`, `button test OK`, `undo OK`, `max questions OK`, `preflight OK`).
 Pēc teksta maiņas arī `python3 tools/i18n_keys.py` → `problems 0`.
 
 ## Publicēšana

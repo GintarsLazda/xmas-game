@@ -15,7 +15,9 @@ export const st = {
   showJoin: false,        // QR / pievienošanās logs virs tabulas
   showRemoteQr: false,    // vadītāja pults QR iestatījumos
   preflight: null,       // pārbaužu saraksts pirms spēles (checks.js), kamēr logs atvērts
-  askNew: null,           // null | 'resume' (lapa atvērta ar nepabeigtu spēli) | 'new'
+  askNew: null,
+  undo: [],               // šī jautājuma ✓/✗ iepriekšējie stāvokļi („↶ Atsaukt”); notīra, atverot nākamo jautājumu
+  btnTest: null,          // pogu pārbaude pirms spēles: {pressed: Set(team.id)} vai null           // null | 'resume' (lapa atvērta ar nepabeigtu spēli) | 'new'
   G: freshQuestion(),     // pašreizējais jautājums
   qid: 0,                 // palielinās katru reizi, kad pogas atveras no jauna
   draw: null,             // izloze: {n: 5…1, winner: null | komandas indekss}
@@ -48,7 +50,7 @@ export function freshQuestion(){
           penalties:[], bonusOwner:null};   // atņemtie punkti {id, pts} un iztērētā izlozes balva – atdod, ja jautājumu atceļ
 }
 /** Atceļ iesākto jautājumu (taimeri ieskaitot) */
-export function resetQuestion(){ clearTimeout(st.G.timer); st.G = freshQuestion(); }
+export function resetQuestion(){ clearTimeout(st.G.timer); st.G = freshQuestion(); st.undo = []; }
 export function qKey(c, r){ return c + '-' + r; }
 /** Pašreizējais jautājums [vērtība, jautājums, atbilde]; izšķirošajam jautājumam vērtība 0 */
 export function curQ(){

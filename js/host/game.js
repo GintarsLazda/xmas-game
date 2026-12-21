@@ -54,6 +54,7 @@ export function buzz(i){
 export function correct(){
   const G = st.G;
   if (G.phase !== 'answering') return;
+  snapshot();
   const q = curQ(), i = G.answering;
   if (G.tb != null){ G.phase = 'reveal'; G.result = {team: i, ok: true}; update(); return; }   // izšķirošais: punkti nemainās
   H.scores[i] = (H.scores[i] || 0) + q[0];
@@ -66,6 +67,7 @@ export function correct(){
 export function wrong(){
   const G = st.G;
   if (G.phase !== 'answering') return;
+  snapshot();
   const q = curQ(), i = G.answering;
   if (H.minus && G.tb == null){ H.scores[i] = (H.scores[i] || 0) - q[0]; G.penalties.push({id: H.teams[i].id, pts: q[0]}); }
   G.blocked.add(i); useBonus(); save();
@@ -86,6 +88,29 @@ export function reveal(){
   G.phase = 'reveal'; save(); update();
 }
 
+/* ---------- „↶ Atsaukt”: nejauši nospiests ✓ / ✗ ---------- */
+/** Stāvoklis pirms ✓ / ✗ (jautājums, punkti, izspēlētie, kurš izvēlas, izlozes balva) */
+function snapshot(){
+  const G = st.G;
+  st.undo.push({
+    G: {...G, timer: null, order: G.order.map(o => ({...o})), blocked: new Set(G.blocked), early: new Set(G.early),
+        penalties: G.penalties.map(p => ({...p})), result: G.result && {...G.result}},
+    scores: [...H.scores], used: {...H.used}, chooser: H.chooser, firstAnswer: H.firstAnswer});
+}
+/** Var atsaukt: šajā jautājumā bija ✓ / ✗ un nerāda izlozi / rezultātus / izšķirošā ievadu */
+export const canUndo = () => st.undo.length > 0 && st.view === 'game' && !st.fin && !st.draw && !(st.tb && (st.tb.intro || st.tb.hug));
+/** Atgriež stāvokli pirms pēdējā ✓ / ✗: komanda atkal atbild, punkti kā iepriekš (arī ja jautājums jau aizvērts) */
+export function undo(){
+  if (!canUndo()) return;
+  const u = st.undo.pop();
+  clearTimeout(st.G.timer);
+  st.G = u.G;
+  H.scores = H.scores.map((s, i) => i < u.scores.length ? u.scores[i] : s);   // tikmēr pievienojušās komandas paliek
+  H.used = u.used; H.chooser = u.chooser; H.firstAnswer = u.firstAnswer;
+  st.qid++;
+  save(); update();
+}
+
 /** „Atcelt” (jautājums aizvērts bez atbildes parādīšanas): kā nebūtu bijis – atdod atņemtos punktus un izlozes balvu */
 function cancelled(G){
   for (const p of G.penalties){ const j = teamIdx(p.id); if (j >= 0) H.scores[j] = (H.scores[j] || 0) + p.pts; }
@@ -95,7 +120,7 @@ function cancelled(G){
 export function toBoard(){
   const G = st.G, closedQ = G.phase !== 'board';
   clearTimeout(G.timer);
-  if (G.tb != null){ tiebreakDone(G.result && G.result.ok ? G.result.team : null); return; }   // izšķirošais jautājums aizvērts
+  if (G.tb != null){ st.undo = []; tiebreakDone(G.result && G.result.ok ? G.result.team : null); return; }   // izšķirošais jautājums aizvērts
   if (G.phase === 'reveal') H.used[qKey(G.c, G.r)] = true;
   else if (closedQ) cancelled(G);
   st.G = freshQuestion(); save();

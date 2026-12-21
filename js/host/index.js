@@ -9,6 +9,17 @@ import { renderSetup } from './views/setup.js';
 import { renderGame } from './views/board.js';
 import { onLangChange } from '../lib/i18n.js';
 
+/** Mac (TV) ekrāns neaizmieg spēles laikā – citādi telefoni atvienojas. Pēc cilnes paslēpšanas pārlūks to atlaiž, tāpēc pieprasa atkal. */
+function keepScreenOn(){
+  let lock = null;
+  const ask = async () => {
+    try{ if ('wakeLock' in navigator && document.visibilityState === 'visible' && (!lock || lock.released)) lock = await navigator.wakeLock.request('screen'); }catch(e){}
+  };
+  document.addEventListener('visibilitychange', ask);
+  ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, ask, true));
+  ask();
+}
+
 export function hostMain(){
   applyTheme(H.theme);
   save();                       // jauns peerId / pults atslēga paliek pēc pārlādes
@@ -20,6 +31,7 @@ export function hostMain(){
   });
   loadSong();
   installKeyboard();
+  keepScreenOn();
   // valoda – tikai šim datoram (telefoniem katram sava); pārzīmē pašreizējo ekrānu
   onLangChange(() => st.view === 'game' ? renderGame() : renderSetup());
   if (gameInProgress()) st.askNew = 'resume';

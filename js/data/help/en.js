@@ -38,11 +38,13 @@ export default c => [
     {tip:'Don’t scan the QR code in the “Host remote” section – it is only for the host and shows the correct answers. The teams’ code is next to “📱 Teams: scan this QR code”.'},
   ]},
   {id:'sakums', title:'Start of the game and the draw', blocks:[
+    {tip:'Before the start: in Settings or the QR window press “🔔 Test buttons” – the phones show a button, and every team that presses it gets a 🔔 on the TV. Use “🔊 Test sound” (under “🏆 Victory song”) to check the sound comes from the TV. During the game the Mac screen does not go to sleep.'},
     {ol:['The host presses “▶ To the game”. If not all teams have joined yet, the QR window appears; when everyone is in, press “Let\'s go! →”.',
          'The draw begins: on the screen and all phones “And the team that starts the game tonight iiiiiiis…” with a countdown 5, 4, 3, 2, 1.',
          'The draw winners pick the first question AND answer it first – without buzzing (the draw prize). If they get it wrong, the buzzers open for the other teams.']},
   ]},
   {id:'gaita', title:'How a question works', blocks:[
+    {tip:'Pressed ✓ or ✗ by mistake? “↶ Undo” (or U) restores the points and the team answers again. It works until the next question is opened.'},
     {ol:['The team marked “Choosing” says a category and value out loud, for example “Geography for 300”. The host clicks it on the board.',
          'The question appears on the screen. For a few seconds the buzzers are locked (“Get ready…”) so everyone can read it.',
          'When “BUZZ!” appears, the phone buttons light up. The first team to press answers – the screen shows “Answering: …” and that team’s phone shows “YOU!”.',
@@ -75,7 +77,7 @@ export default c => [
          'Host remote (for a phone): in Settings under “Host remote” press “📱 Show QR code” and scan it with your phone while nobody else is looking. The phone shows the answer and ✓ / ✗ buttons, and you can pick questions.']},
   ]},
   {id:'taustini', title:'Keys (in the game window and host window)', blocks:[
-    {keys:[['Enter or P', 'Correct'], ['N or Backspace', 'Wrong'], ['A', 'Show answer'], ['Esc', 'To the board / cancel question'],
+    {keys:[['Enter or P', 'Correct'], ['N or Backspace', 'Wrong'], ['A', 'Show answer'], ['U', 'Undo the last ✓ / ✗ (pressed by mistake)'], ['Esc', 'To the board / cancel question'],
            ['Space', 'Unlock the buzzers right away (no need to wait for the lock time)'],
            ['Enter / Space / click', 'In the draw – to the board; in a tie – start the tie-break question; on the hug screen – to the results'],
            ['Esc (in results)', 'Back to the board'], ['M (in results)', 'Pause / resume music']]},

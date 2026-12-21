@@ -2,8 +2,8 @@
    Vienmēr tiek sūtīts pilns stāvoklis (nevis izmaiņas): telefoniem publicState, pultij/vadītāja logam remoteState. */
 import { H, st, teamConn, save, curQ, teamIdx, isOnline, isDone, allUsed, bonusTeam } from './state.js';
 import { audioReady, songInfo, songPlaying } from './audio.js';
-import { joinTeam } from './teams.js';
-import { buzz } from './game.js';
+import { joinTeam, testPress } from './teams.js';
+import { buzz, canUndo } from './game.js';
 import { handleCtl } from './controls.js';
 import { refresh } from './render.js';
 import { peerOpts } from '../net/peer.js';
@@ -56,6 +56,7 @@ export function publicState(conn){
     t: 'state', qid: st.qid,
     me: me >= 0 ? me : null,                         // šī telefona komandas indekss
     started: st.view === 'game' && !st.showJoin,     // telefoni rāda pogu tikai, kad spēle sākta
+    test: st.btnTest ? H.teams.map((tm, i) => st.btnTest.pressed.has(tm.id) ? i : -1).filter(i => i >= 0) : null,   // pogu pārbaude: kuras nospiedušas
     draw: st.draw ? {n: st.draw.n, winner: st.draw.winner} : null,
     final: st.fin ? {rows: st.fin.rows, shown: st.fin.shown, drum: !!st.fin.drum, champ: st.fin.champ} : null,
     over: allUsed(),
@@ -75,6 +76,7 @@ export function remoteState(){
   const s = publicState(), q = curQ();
   return Object.assign(s, {
     t: 'host', q: q ? q[1] : null, a: q ? q[2] : null,
+    canUndo: canUndo(),
     hasSong: !!songInfo().name, songOn: songPlaying(), audioOk: audioReady(),
     cats: H.cats.map((c, ci) => ({name: c.name, vals: c.qs.map((x, ri) => ({v: x[0], used: isDone(ci, ri)}))})),
   });
@@ -101,7 +103,7 @@ function onMessage(conn, d){
     teamConn.set(res.id, conn); conn.teamId = res.id;
     broadcast(); refresh();
   } else if (d.t === 'buzz'){
-    if (conn.teamId != null && teamConn.get(conn.teamId) === conn){ const i = teamIdx(conn.teamId); if (i >= 0) buzz(i); }
+    if (conn.teamId != null && teamConn.get(conn.teamId) === conn){ const i = teamIdx(conn.teamId); if (i >= 0) (st.btnTest ? testPress(i) : buzz(i)); }
   } else if (d.t === 'remote'){
     if (d.k === H.key){ conn.isRemote = true; sendTo(conn); }
   } else if (d.t === 'ctl' && conn.isRemote){
