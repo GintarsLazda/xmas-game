@@ -252,4 +252,5 @@ export default {
   '✓ Beigt pogu pārbaudi': '✓ Закончить проверку кнопок',
   '🔊 Pārbaudīt skaņu': '🔊 Проверить звук',
   '🔔 Pārbaudīt pogas': '🔔 Проверить кнопки',
+  '⏳ līdz {date}': '⏳ до {date}',
 };

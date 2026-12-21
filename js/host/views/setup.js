@@ -11,7 +11,7 @@ import { joinUrl, remoteUrl } from '../links.js';
 import { startGame, goGame, openPresenter } from '../render.js';
 import { TIEBREAK_MAX } from '../tiebreak.js';
 import { brandEl, applyTheme, effectiveTheme, appName } from '../../lib/theme.js';
-import { availableThemes } from '../../config.js';
+import { availableThemes, XMAS_UNTIL } from '../../config.js';
 import { statusEl } from './board.js';
 import { t, langSwitch } from '../../lib/i18n.js';
 
@@ -99,7 +99,15 @@ function themePanel(){
       h('div', {class:'tiles'}, h('i', {class:'c', text:t('TĒMA')}), h('i', {text:'100'}), h('i', {text:'200'})),
       h('span', {class:'nm', text:t(th.name)}),
       h('span', {class:'muted', style:'font-size:13px', text:t(th.note)}),
-      th.id === cur ? h('span', {class:'sw', text:t('✓ Izvēlēts')}) : null))));
+      // apakšējā rinda: „✓ Izvēlēts” pa kreisi, Ziemassvētku termiņš pa labi
+      th.id === cur || th.id === 'xmas' ? h('div', {class:'foot'},
+        th.id === cur ? h('span', {class:'sw', text:t('✓ Izvēlēts')}) : h('span'),
+        th.id === 'xmas' ? h('span', {class:'until', text:t('⏳ līdz {date}', {date: xmasLastDay()})}) : null) : null))));
+}
+/** Pēdējā diena, kad Ziemassvētku edition vēl piedāvā (dd.mm) */
+function xmasLastDay(){
+  const d = new Date(XMAS_UNTIL - 1), pad = n => String(n).padStart(2, '0');
+  return pad(d.getDate()) + '.' + pad(d.getMonth() + 1);
 }
 
 /* ---------- noteikumi ---------- */

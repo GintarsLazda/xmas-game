@@ -75,6 +75,8 @@
 .theme-opt{background:var(--bg);background-image:var(--bgimg);color:var(--text);border:3px solid var(--line);border-radius:14px;padding:14px;text-align:left;
   display:flex;flex-direction:column;gap:10px;font-family:var(--font)}
 .theme-opt.sel{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
+.theme-opt .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.theme-opt .until{background:var(--accent);color:var(--bg);font-weight:800;font-size:12px;padding:3px 9px;border-radius:999px;white-space:nowrap}
 .theme-opt .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .theme-opt .tiles i{height:30px;border-radius:min(var(--radius),8px);background:var(--cell);border:2px solid var(--cell-line);color:var(--cell-ink);
   font:800 13px var(--font-d);font-style:normal;display:flex;align-items:center;justify-content:center}

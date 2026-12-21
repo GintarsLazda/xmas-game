@@ -252,4 +252,5 @@ export default {
   '✓ Beigt pogu pārbaudi': '✓ End button test',
   '🔊 Pārbaudīt skaņu': '🔊 Test sound',
   '🔔 Pārbaudīt pogas': '🔔 Test buttons',
+  '⏳ līdz {date}': '⏳ until {date}',
 };
