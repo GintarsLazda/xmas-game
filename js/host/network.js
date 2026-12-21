@@ -55,7 +55,7 @@ export function publicState(conn){
     t: 'state', qid: st.qid,
     me: me >= 0 ? me : null,                         // šī telefona komandas indekss
     started: st.view === 'game' && !st.showJoin,     // telefoni rāda pogu tikai, kad spēle sākta
-    draw: st.draw ? {n: st.draw.n, winner: st.draw.winner, tie: !!st.draw.tie} : null,
+    draw: st.draw ? {n: st.draw.n, winner: st.draw.winner} : null,
     final: st.fin ? {rows: st.fin.rows, shown: st.fin.shown, drum: !!st.fin.drum, champ: st.fin.champ} : null,
     over: allUsed(),
     teams: H.teams.map((t, i) => ({name: t.name, color: t.color, score: H.scores[i] || 0, online: isOnline(t)})),
@@ -64,7 +64,7 @@ export function publicState(conn){
     firstAnswer: bonusTeam() >= 0 ? bonusTeam() : null,   // kurai komandai vēl ir šīs tiesības
     val: G.tb != null ? '⚔️' : q ? q[0] : null,
     cat: G.tb != null ? 'Izšķirošais jautājums ' + (G.tb + 1) + '/' + tiebreakQuestions().length : G.c != null ? H.cats[G.c].name : null,
-    tb: st.tb ? {teams: st.tb.teams, n: st.tb.n + 1, of: tiebreakQuestions().length, intro: st.tb.intro} : null,
+    tb: st.tb ? {teams: st.tb.teams, n: st.tb.n + 1, of: tiebreakQuestions().length, intro: st.tb.intro, hug: !!st.tb.hug} : null,
   };
 }
 /** Vadītājam: + jautājums, atbilde, tabula, skaņas stāvoklis */

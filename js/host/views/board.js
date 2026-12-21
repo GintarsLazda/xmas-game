@@ -12,7 +12,7 @@ import { tiebreakQuestions } from '../tiebreak.js';
 
 export function renderGame(){
   const G = st.G;
-  const overlay = st.showJoin ? joinEl() : st.draw ? drawEl() : st.fin ? finaleEl() : st.tb && st.tb.intro ? tiebreakEl() : null;
+  const overlay = st.showJoin ? joinEl() : st.draw ? drawEl() : st.fin ? finaleEl() : st.tb && (st.tb.intro || st.tb.hug) ? tiebreakEl() : null;
   mount(
     h('div', {class:'tv'}, topBar(), boardEl(), scoresEl()),
     G.phase !== 'board' ? questionEl() : null,

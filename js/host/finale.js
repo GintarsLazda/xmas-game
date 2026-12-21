@@ -11,7 +11,7 @@ let timer = null;
 const update = () => { broadcast(); refresh(); };
 
 export function startFinale(){
-  if (!H.teams.length || st.fin || st.tb || (st.draw && st.draw.tie)) return;   // jau notiek – nesākt no jauna
+  if (!H.teams.length || st.fin || st.tb) return;   // jau notiek – nesākt no jauna
   clearTimeout(timer); stopSong();
   if (st.draw) endDraw();
   resetQuestion();

@@ -1,6 +1,4 @@
-/* Izloze ar atskaiti 5…1 visos ekrānos:
-   - spēles sākumā: kura komanda izvēlas pirmo jautājumu un uz to atbild pirmā;
-   - beigās, ja izšķirošie jautājumi neizšķīra: kura no neizšķirtajām komandām ir čempione (tie). */
+/* Izloze spēles sākumā (atskaite 5…1 visos ekrānos): kura komanda izvēlas pirmo jautājumu un uz to atbild pirmā */
 import { H, st, save } from './state.js';
 import { countTick, drawFanfare } from './audio.js';
 import { broadcast } from './network.js';
@@ -8,21 +6,14 @@ import { refresh } from './render.js';
 import { randomInt } from '../lib/util.js';
 import { TIMING } from '../config.js';
 
-let timer = null, onDone = null;
+let timer = null;
 const update = () => { broadcast(); refresh(); };
 
 export function startDraw(){
   if (!H.teams.length) return;
-  run(H.teams.map((_, i) => i), false, null);
-}
-/** Izloze starp neizšķirtajām komandām; onDoneCb(uzvarētājs) – kad izloze aizvērta */
-export function startTieDraw(pool, onDoneCb){ run(pool, true, onDoneCb); }
-
-function run(pool, tie, cb){
   clearInterval(timer); clearTimeout(timer);
-  const winner = pool[randomInt(pool.length)];
-  onDone = cb;
-  st.draw = {n: TIMING.drawCountdown, winner: null, tie};
+  const winner = randomInt(H.teams.length);
+  st.draw = {n: TIMING.drawCountdown, winner: null};
   countTick(false);
   update();
   timer = setInterval(() => {
@@ -31,12 +22,10 @@ function run(pool, tie, cb){
     else {
       clearInterval(timer);
       st.draw.winner = winner;
-      if (!tie){
-        // uzvarētājs izvēlas pirmo jautājumu un uz to atbild pirmais (bez pogu spiešanas)
-        H.chooser = winner; H.firstAnswer = H.teams[winner].id; H.drawn = true; save();
-      }
+      // uzvarētājs izvēlas pirmo jautājumu un uz to atbild pirmais (bez pogu spiešanas)
+      H.chooser = winner; H.firstAnswer = H.teams[winner].id; H.drawn = true; save();
       drawFanfare();
-      timer = setTimeout(endDraw, tie ? 3000 : TIMING.drawAutoCloseMs);
+      timer = setTimeout(endDraw, TIMING.drawAutoCloseMs);
     }
     update();
   }, 1000);
@@ -44,9 +33,7 @@ function run(pool, tie, cb){
 
 export function endDraw(){
   clearInterval(timer); clearTimeout(timer);
-  const cb = onDone, w = st.draw ? st.draw.winner : null;
-  onDone = null; st.draw = null; update();
-  if (cb && w != null) cb(w);
+  st.draw = null; update();
 }
 
 /** Izloze notiek vienreiz spēlē (H.drawn); „Jauna spēle” to atiestata */

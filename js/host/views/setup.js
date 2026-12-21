@@ -147,7 +147,7 @@ function tiebreakPanel(){
   while (H.tiebreak.length < TIEBREAK_MAX) H.tiebreak.push(['', '']);
   return h('div', {class:'panel'},
     h('h2', {text:'⚔️ Izšķirošie jautājumi'}),
-    h('div', {class:'muted', text:'Ja beigās 1. vietā ir vairākas komandas ar vienādiem punktiem, tām tiek uzdots 1. jautājums (pārējām pogas bloķētas). Kura pirmā atbild pareizi – čempione. Ja neviena neatbild pareizi – nākamais jautājums. Ja arī tie beidzas (vai ir tukši) – izloze. Punkti nemainās.'}),
+    h('div', {class:'muted', text:'Ja beigās 1. vietā ir vairākas komandas ar vienādiem punktiem, tām tiek uzdots 1. jautājums (pārējām pogas bloķētas). Kura pirmā atbild pareizi – čempione. Ja neviena neatbild pareizi – nākamais jautājums. Ja arī tie beidzas – „apķeriet viens otru” un kopīga 1. vieta. Punkti nemainās.'}),
     H.tiebreak.slice(0, TIEBREAK_MAX).map((q, i) => h('div', {class:'qrow'},
       h('b', {style:'align-self:center', text: (i + 1) + '.'}),
       h('textarea', {rows:2, placeholder:'Izšķirošais jautājums', value:q[0], oninput: e => { q[0] = e.target.value; save(); }}),

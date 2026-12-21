@@ -1,16 +1,16 @@
 /* Izšķirošais jautājums: ja beigās 1. vietā ir vairākas komandas ar vienādiem punktiem.
    Spēlē tikai šīs komandas (pārējām pogas bloķētas). Kura pirmā atbild pareizi – čempione.
-   Ja neviena neatbild pareizi – nākamais jautājums (kopā max 3); ja arī tie beidzas – izloze starp neizšķirtajām. */
+   Ja neviena neatbild pareizi – nākamais jautājums (kopā max 3); ja arī tie beidzas – „apķeriet viens otru” un kopīga 1. vieta. */
 import { H, st, ranking, resetQuestion } from './state.js';
 import { tone } from './audio.js';
 import { broadcast } from './network.js';
 import { refresh } from './render.js';
 import { openBuzzers } from './game.js';
 import { startFinale } from './finale.js';
-import { startTieDraw } from './draw.js';
 
 export const TIEBREAK_MAX = 3;
-const INTRO_MS = 6000;
+const INTRO_MS = 6000, HUG_MS = 8000;
+export const HUG_TEXT = 'Jūs apnikāt neatbildēt uz jautājumiem, tāpēc apķeriet viens otru – paliek neizšķirts!';
 let timer = null;
 const update = () => { broadcast(); refresh(); };
 
@@ -25,7 +25,7 @@ export function maybeTiebreak(){
   resetQuestion();
   st.view = 'game'; st.showJoin = false;
   st.tb = {teams: tied, n: 0, intro: true};
-  if (!tiebreakQuestions().length){ finish(null); return true; }   // nav jautājumu → uzreiz izloze
+  if (!tiebreakQuestions().length){ st.tb = null; st.tbWinner = -1; return false; }   // nav jautājumu → kopīga 1. vieta
   [523, 523, 392].forEach((f, i) => tone(f, i * .22, .3, 'square'));
   update();
   timer = setTimeout(startTiebreakQuestion, INTRO_MS);
@@ -59,10 +59,19 @@ export function tiebreakDone(winner){
 
 function finish(winner){
   clearTimeout(timer);
-  const teams = st.tb.teams;
-  st.tb = null;
-  if (winner != null){ st.tbWinner = winner; startFinale(); }
-  else startTieDraw(teams, w => { st.tbWinner = w; startFinale(); });
+  if (winner != null){ st.tb = null; st.tbWinner = winner; startFinale(); return; }
+  // neviens neatbildēja uz nevienu → „apķeriet viens otru” ekrāns, tad rezultāti ar kopīgu 1. vietu
+  Object.assign(st.tb, {intro: false, hug: true});
+  [392, 494, 587, 784].forEach((f, i) => tone(f, i * .18, .5));
+  update();
+  timer = setTimeout(endHug, HUG_MS);
+}
+/** No „apķeriet viens otru” ekrāna uz rezultātiem (pēc HUG_MS vai Enter / klikšķis / pults) */
+export function endHug(){
+  clearTimeout(timer);
+  if (!st.tb || !st.tb.hug) return;
+  st.tb = null; st.tbWinner = -1;   // -1: izšķirts, ka paliek neizšķirts
+  startFinale();
 }
 
 export function cancelTiebreak(){ clearTimeout(timer); st.tb = null; st.tbWinner = null; }

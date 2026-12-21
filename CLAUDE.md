@@ -74,7 +74,7 @@ tad čempions(-i) ar 🏆 un konfeti, un zem tiem visas pārējās vietas reizē
 **Neizšķirts 1. vietā** (`host/tiebreak.js`): pirms rezultātiem `maybeTiebreak()` → ievada ekrāns (`st.tb = {teams, n, intro}`, 6 s vai Enter / pults „Sākt jautājumu →”)
 → izšķirošais jautājums (`G.tb` = indekss `H.tiebreak` sarakstā, pārējām komandām pogas bloķētas, punkti nemainās).
 Pareizi → `st.tbWinner` un rezultāti (`ranking(winner)` liek uzvarētāju augstāk). Neviens pareizi / „Izlaist” → nākamais (max 3, Iestatījumos „⚔️ Izšķirošie jautājumi”).
-Ja beidzas – izloze starp neizšķirtajām (`startTieDraw`, `draw.tie`). Par zemākām vietām izšķirošā jautājuma nav.
+Ja beidzas – ekrāns „apķeriet viens otru – paliek neizšķirts” (`st.tb.hug`, 8 s vai Enter) un rezultāti ar kopīgu 1. vietu (`st.tbWinner = -1`); ja jautājumu nav – uzreiz kopīga vieta. Par zemākām vietām izšķirošā jautājuma nav.
 Uzvaras dziesma: vadītājs Iestatījumos ievelk/izvēlas savu audio failu; tas glabājas tikai pārlūka IndexedDB
 (`xmasGame/files/song`), sākuma laiks `H.songStart`. Atskaņo caur Web Audio (tikai skaņa, bez video). YouTube netiek
 izmantots: tā noteikumi neļauj atskaņot tikai skaņu. Repo nedrīkst likt autortiesību aizsargātu mūziku. Bez faila skan fanfaras.
