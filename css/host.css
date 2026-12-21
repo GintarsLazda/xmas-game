@@ -12,13 +12,17 @@
   font-family:var(--font-d);font-weight:800;font-size:clamp(14px,1.6vw,24px);padding:8px;text-transform:uppercase;box-shadow:0 4px 0 var(--cat-line)}
 .cell{background:var(--cell);border:2px solid var(--cell-line);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;
   font-family:var(--font-d);font-size:clamp(22px,3.4vw,54px);font-weight:800;color:var(--cell-ink);box-shadow:var(--cell-shadow);cursor:pointer;user-select:none}
+.cat span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.cell{min-height:0;overflow:hidden}
+.cell.blank{opacity:.35;cursor:not-allowed;border-style:dashed;box-shadow:none}
 .cell:hover{filter:brightness(1.2);box-shadow:var(--cell-shadow),0 0 22px var(--glow)}
+.cell.blank:hover{filter:none;box-shadow:none}
 .cell.used{background:var(--cell-used);border-color:var(--cell-used);color:transparent;box-shadow:none;cursor:default}
 
 /* ---------- punktu tabula ---------- */
-.scores{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.team{min-width:150px;padding:10px 16px;border-radius:var(--radius);background:var(--bg2);border-top:6px solid var(--c);text-align:center;position:relative}
-.team .n{font-weight:700;font-size:clamp(14px,1.5vw,22px)}
+.scores{display:flex;gap:10px;justify-content:center;flex-wrap:nowrap;flex:none}   /* vienā rindā – citādi 8 komandas aizsedz tabulu */
+.team{flex:0 1 220px;min-width:0;padding:10px 12px;border-radius:var(--radius);background:var(--bg2);border-top:6px solid var(--c);text-align:center;position:relative}
+.team .n{font-weight:700;font-size:clamp(13px,1.5vw,22px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 10px}
 .team .s{font-family:var(--font-d);font-size:clamp(24px,3vw,44px);font-weight:800}
 .team.chooser{outline:3px solid var(--accent);box-shadow:0 0 24px var(--glow)}
 .team .badge{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--accent);color:var(--accent-ink);font-size:12px;font-weight:800;padding:2px 8px;border-radius:8px;white-space:nowrap}

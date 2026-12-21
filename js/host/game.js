@@ -1,5 +1,5 @@
 /* Jautājuma gaita: board → reading (pogas bloķētas) → open → answering → reveal → board */
-import { H, st, save, curQ, qKey, allUsed, freshQuestion, resetQuestion, bonusTeam, teamIdx } from './state.js';
+import { H, st, save, curQ, qKey, allUsed, freshQuestion, resetQuestion, bonusTeam, teamIdx, isBlank } from './state.js';
 import { buzzerBeep } from './audio.js';
 import { broadcast } from './network.js';
 import { refresh } from './render.js';
@@ -10,7 +10,7 @@ import { tiebreakDone } from './tiebreak.js';
 const update = () => { broadcast(); refresh(); };
 
 export function openQ(c, r){
-  if (st.tb) return;
+  if (st.tb || !H.cats[c] || isBlank(H.cats[c].qs[r])) return;
   resetQuestion();
   st.tbWinner = null;   // spēle turpinās – iepriekšējais izšķirošā jautājuma rezultāts vairs neder
   st.qid++;

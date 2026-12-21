@@ -1,5 +1,5 @@
 /* Vadība: komandas no vadītāja pults / vadītāja loga un TV tastatūras saīsnes */
-import { H, st, qKey } from './state.js';
+import { H, st, isDone } from './state.js';
 import { openQ, openBuzzers, correct, wrong, reveal, toBoard } from './game.js';
 import { endDraw } from './draw.js';
 import { startFinale, endFinale } from './finale.js';
@@ -16,7 +16,7 @@ export function handleCtl(d){
   switch (d.a){
     case 'open': {
       const c = +d.c, r = +d.r;
-      if (st.view === 'game' && !st.showJoin && G.phase === 'board' && !st.draw && !st.fin && !st.tb && H.cats[c] && H.cats[c].qs[r] && !H.used[qKey(c, r)]) openQ(c, r);
+      if (st.view === 'game' && !st.showJoin && G.phase === 'board' && !st.draw && !st.fin && !st.tb && H.cats[c] && H.cats[c].qs[r] && !isDone(c, r)) openQ(c, r);
       break;
     }
     case 'ok':     correct(); break;

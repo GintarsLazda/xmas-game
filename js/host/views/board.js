@@ -1,7 +1,7 @@
 /* TV spēles ekrāns: augšējā josla, jautājumu tabula, punkti un virs tā – jautājums / QR / izloze / rezultāti */
 import { h, mount } from '../../lib/dom.js';
 import { brandEl } from '../../lib/theme.js';
-import { H, st, qKey, curQ, isOnline, allUsed } from '../state.js';
+import { H, st, qKey, curQ, isOnline, allUsed, isBlank } from '../state.js';
 import { audioReady } from '../audio.js';
 import { netStatus, presenterOn } from '../network.js';
 import { openQ, openBuzzers, correct, wrong, reveal, toBoard } from '../game.js';
@@ -41,13 +41,14 @@ function topBar(){
 
 function boardEl(){
   const cols = H.cats.length, rows = Math.max(...H.cats.map(c => c.qs.length));
-  const board = h('div', {class:'board', style:`grid-template-columns:repeat(${cols},1fr);grid-template-rows:auto repeat(${rows},1fr)`});
-  H.cats.forEach(c => board.append(h('div', {class:'cat', text:c.name})));
+  const board = h('div', {class:'board', style:`grid-template-columns:repeat(${cols},1fr);grid-template-rows:auto repeat(${rows},minmax(0,1fr))`});
+  H.cats.forEach(c => board.append(h('div', {class:'cat', title:c.name}, h('span', {text:c.name}))));
   for (let r = 0; r < rows; r++) H.cats.forEach((c, ci) => {
     const q = c.qs[r];
     if (!q){ board.append(h('div')); return; }
-    const used = !!H.used[qKey(ci, r)];
-    board.append(h('div', {class:'cell' + (used ? ' used' : ''), text:String(q[0]), onclick: used ? null : () => openQ(ci, r)}));
+    const used = !!H.used[qKey(ci, r)], blank = isBlank(q);
+    board.append(h('div', {class:'cell' + (used ? ' used' : blank ? ' blank' : ''), text:String(q[0]),
+      title: blank ? t('Jautājums vēl nav ierakstīts') : null, onclick: used || blank ? null : () => openQ(ci, r)}));
   });
   return board;
 }

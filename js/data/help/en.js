@@ -18,7 +18,7 @@ export default c => [
   {id:'sagatavot', title:'Preparation (before the guests arrive)', blocks:[
     {ol:['On the computer, open the game address with “?host” at the end, for example gintarslazda.github.io/xmas-game/?host. Next time, in the same browser, the address without “?host” is enough.',
          'Settings open. Under “Appearance” pick a style: Neon, Studio, Paper or 🎄 Christmas edition (available until ' + c.xmasDate + ').',
-         'Under “Questions” type your categories, questions, values and answers. There are sample questions you can use or replace. “+ Category” and “+ Question” add new ones (at most 5 questions per category).',
+         'Under “Questions” type your categories, questions, values and answers. There are sample questions you can use or replace. “+ Category” and “+ Question” add new ones (at most 5 questions per category). Questions without text are greyed out on the board and are not played.',
          'Under “⚔️ Tie-break questions” enter up to 3 questions in case 1st place ends in a tie.',
          'Under “Rules” choose how many seconds the buzzers stay locked after a question appears (time to read it) and whether wrong answers lose points.',
          'Optionally, under “🏆 Victory song” drag in an MP3 file and set where it should start. The file stays in your browser only and is not uploaded anywhere. Without a song, a fanfare plays.',

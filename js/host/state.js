@@ -61,7 +61,11 @@ export function remapUsed(f){
   for (const k of Object.keys(H.used)){ const [c, r] = k.split('-').map(Number); const n = f(c, r); if (n) u[qKey(n[0], n[1])] = true; }
   H.used = u;
 }
-export function allUsed(){ return H.cats.every((c, ci) => c.qs.every((_, ri) => H.used[qKey(ci, ri)])); }
+/** Jautājums bez teksta (vēl nav ierakstīts) – tabulā nav atverams un spēles beigām netiek gaidīts */
+export const isBlank = q => !q || !String(q[1] ?? '').trim();
+/** Izspēlēts vai tukšs – vairs nav ko spēlēt */
+export const isDone = (ci, ri) => !!H.used[qKey(ci, ri)] || isBlank(H.cats[ci] && H.cats[ci].qs[ri]);
+export function allUsed(){ return H.cats.every((c, ci) => c.qs.every((_, ri) => isDone(ci, ri))); }
 export function gameInProgress(){ return H.scores.some(x => x) || Object.keys(H.used).length > 0; }
 
 /* ---------- komandas ---------- */

@@ -121,6 +121,9 @@ spēli, vadītājam jautā: turpināt / jauna spēle ar tām pašām komandām /
 ## Jautājumi
 Vienā tēmā max `MAX_QUESTIONS` (5) jautājumi: „+ Jautājums” 6. reizē rāda kļūdu tēmā; ielādējot no faila, liekos nogriež (ar paziņojumu).
 Vecos datos ar vairāk jautājumiem tēmā redzams brīdinājums (dati netiek dzēsti paši).
+Jautājums bez teksta (`isBlank`) tabulā ir pelēks, nav atverams un neskaitās spēles beigām (`isDone`, `allUsed`). Vērtības ≥ 0.
+Komandas nosaukumu iestatījumos nevar padarīt tukšu vai tādu pašu kā citai (lauks iekrāsojas sarkans, saglabājas iepriekšējais).
+TV punktu josla vienmēr vienā rindā (8 komandas uz 720p neaizsedz tabulu); tēmas nosaukums max 3 rindas.
 Jautājuma / tēmas dzēšana spēles laikā izspēlētos nezaudē: `H.used` atslēgas pārbīda `remapUsed()`. Punktu labošana iestatījumos atceļ veco izšķirošā jautājuma uzvarētāju (`st.tbWinner`).
 
 ## Spēles fāzes (`G.phase`)

@@ -1,6 +1,6 @@
 /* TV tīkls: PeerJS "serveris" telefoniem un BroadcastChannel vadītāja logam tajā pašā datorā.
    Vienmēr tiek sūtīts pilns stāvoklis (nevis izmaiņas): telefoniem publicState, pultij/vadītāja logam remoteState. */
-import { H, st, teamConn, save, curQ, teamIdx, isOnline, qKey, allUsed, bonusTeam } from './state.js';
+import { H, st, teamConn, save, curQ, teamIdx, isOnline, isDone, allUsed, bonusTeam } from './state.js';
 import { audioReady, songInfo, songPlaying } from './audio.js';
 import { joinTeam } from './teams.js';
 import { buzz } from './game.js';
@@ -76,7 +76,7 @@ export function remoteState(){
   return Object.assign(s, {
     t: 'host', q: q ? q[1] : null, a: q ? q[2] : null,
     hasSong: !!songInfo().name, songOn: songPlaying(), audioOk: audioReady(),
-    cats: H.cats.map((c, ci) => ({name: c.name, vals: c.qs.map((x, ri) => ({v: x[0], used: !!H.used[qKey(ci, ri)]}))})),
+    cats: H.cats.map((c, ci) => ({name: c.name, vals: c.qs.map((x, ri) => ({v: x[0], used: isDone(ci, ri)}))})),
   });
 }
 export function sendTo(conn){

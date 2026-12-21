@@ -3,7 +3,7 @@ import { h, mount, qrSvg } from '../../lib/dom.js';
 import { H, st, save, clone, syncScores, isOnline, gameInProgress, remapUsed } from '../state.js';
 import { DEFAULT_CATEGORIES } from '../../data/questions.js';
 import { MAX_NAME, MAX_SONG_BYTES, MAX_QUESTIONS } from '../../config.js';
-import { fmtTime, parseTime, helpUrl } from '../../lib/util.js';
+import { fmtTime, parseTime, helpUrl, cleanName } from '../../lib/util.js';
 import { songInfo, setSongFile, removeSong, playSong, stopSong } from '../audio.js';
 import { broadcast } from '../network.js';
 import { removeTeams, resetGame } from '../teams.js';
@@ -62,7 +62,15 @@ function teamsPanelKids(){
       : h('div', {class:'muted', text:t('Vēl neviena komanda nav pieteikusies.')}),
     H.teams.map((tm, i) => h('div', {class:'teamrow'},
       h('span', {class:'dot ' + (isOnline(tm) ? 'on' : 'off'), title: isOnline(tm) ? t('Telefons pievienots') : t('Nav pievienots')}),
-      h('input', {value:tm.name, maxlength:MAX_NAME, oninput: e => { tm.name = e.target.value; save(); broadcast(); }}),
+      h('input', {value:tm.name, maxlength:MAX_NAME, title:t('Nosaukums'),
+        // tukšu vai citas komandas nosaukumu nesaglabā (kā pieteikšanās telefonā); pēc lauka atstāšanas atjauno derīgo
+        oninput: e => {
+          const v = cleanName(e.target.value, MAX_NAME), dup = H.teams.some((o, j) => j !== i && o.name.toLowerCase() === v.toLowerCase());
+          e.target.classList.toggle('invalid', !v || dup);
+          e.target.title = !v ? t('Ievadiet komandas nosaukumu') : dup ? t('Šāds nosaukums jau ir – izvēlieties citu') : t('Nosaukums');
+          if (v && !dup){ tm.name = v; save(); broadcast(); }
+        },
+        onchange: e => { e.target.value = tm.name; e.target.classList.remove('invalid'); e.target.title = t('Nosaukums'); }}),
       h('input', {type:'color', value:tm.color, oninput: e => { tm.color = e.target.value; save(); broadcast(); }}),
       h('input', {type:'number', value:H.scores[i] || 0, step:100, oninput: e => { H.scores[i] = +e.target.value || 0; st.tbWinner = null; save(); broadcast(); }}),
       h('button', {class:'bad', title:t('Noņemt komandu'), onclick: () => { if (confirm(t('Noņemt komandu "{name}"?', {name: tm.name}))) removeTeams([i]); }}, '✕'))),
@@ -160,7 +168,7 @@ function questionsPanel(){
         }}, t('+ Jautājums')),
         h('button', {class:'bad', disabled: H.cats.length <= 1, onclick: () => { if (confirm(t('Dzēst tēmu "{name}"?', {name: c.name}))) edit(() => { H.cats.splice(ci, 1); remapUsed((c, r) => c === ci ? null : [c > ci ? c - 1 : c, r]); })(); }}, t('Dzēst tēmu'))),
       c.qs.map((q, ri) => h('div', {class:'qrow'},
-        h('input', {type:'number', value:q[0], step:100, oninput: e => { q[0] = +e.target.value || 0; save(); }}),
+        h('input', {type:'number', value:q[0], min:0, step:100, oninput: e => { q[0] = Math.max(0, +e.target.value || 0); save(); }, onchange: e => { e.target.value = q[0]; }}),
         h('textarea', {rows:2, placeholder:t('Jautājums'), value:q[1], oninput: e => { q[1] = e.target.value; save(); }}),
         h('div', {style:'display:flex;gap:6px'},
           h('input', {class:'ans', placeholder:t('Atbilde'), value:q[2], style:'flex:1;min-width:0', oninput: e => { q[2] = e.target.value; save(); }}),
@@ -191,7 +199,7 @@ function importJson(e){
     const d = JSON.parse(txt);
     if (!Array.isArray(d.cats) || !d.cats.every(c => typeof c.name === 'string' && Array.isArray(c.qs))) throw new Error('format');
     const cut = d.cats.filter(c => c.qs.length > MAX_QUESTIONS).map(c => c.name);
-    H.cats = d.cats.map(c => ({name:String(c.name), qs:c.qs.slice(0, MAX_QUESTIONS).map(q => [+q[0] || 0, String(q[1] ?? ''), String(q[2] ?? '')])}));
+    H.cats = d.cats.map(c => ({name:String(c.name), qs:c.qs.slice(0, MAX_QUESTIONS).map(q => [Math.max(0, +q[0] || 0), String(q[1] ?? ''), String(q[2] ?? '')])}));
     if (cut.length) setTimeout(() => alert(t('Vienā tēmā var būt ne vairāk kā {max} jautājumi. Lieko neielādēja tēmās: {list}', {max: MAX_QUESTIONS, list: cut.join(', ')})), 0);
     if (Array.isArray(d.tiebreak)) H.tiebreak = d.tiebreak.slice(0, TIEBREAK_MAX).map(q => [String((q && q[0]) ?? ''), String((q && q[1]) ?? '')]);
     if (typeof d.delay === 'number') H.delay = d.delay;

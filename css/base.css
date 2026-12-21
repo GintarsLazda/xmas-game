@@ -39,3 +39,4 @@ textarea{resize:vertical;width:100%}
 .langsw{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:var(--bg2);border:1px solid var(--line)}
 .langsw button{padding:5px 11px;border-radius:999px;background:none;color:var(--muted);font-size:14px;font-weight:700;letter-spacing:.04em}
 .langsw button.sel{background:var(--accent);color:var(--accent-ink)}
+input.invalid{border-color:var(--bad);box-shadow:0 0 0 2px var(--bad)}
