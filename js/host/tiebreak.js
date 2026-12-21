@@ -7,10 +7,11 @@ import { broadcast } from './network.js';
 import { refresh } from './render.js';
 import { openBuzzers } from './game.js';
 import { startFinale } from './finale.js';
+import { tk } from '../lib/i18n.js';
 
 export const TIEBREAK_MAX = 3;
 const INTRO_MS = 6000, HUG_MS = 8000;
-export const HUG_TEXT = 'Jūs apnikāt neatbildēt uz jautājumiem, tāpēc apķeriet viens otru – paliek neizšķirts!';
+export const HUG_TEXT = tk('Jūs apnikāt neatbildēt uz jautājumiem, tāpēc apķeriet viens otru – paliek neizšķirts!');
 let timer = null;
 const update = () => { broadcast(); refresh(); };
 

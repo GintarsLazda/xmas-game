@@ -4,21 +4,24 @@ import { h, mount } from './lib/dom.js';
 import { params } from './lib/util.js';
 import { STORAGE } from './config.js';
 import { brandEl } from './lib/theme.js';
+import { t, onLangChange, langSwitch } from './lib/i18n.js';
 
 async function main(){
   if (params.has('help')){
     (await import('./help.js')).helpMain();
   } else if (params.has('inactive')){
     // šī cilne apturēta, jo spēle atvērta citā cilnē / logā
-    mount(h('div', {class:'ph', style:'justify-content:center;gap:18px'},
+    const draw = () => mount(h('div', {class:'ph', style:'justify-content:center;gap:18px'},
       brandEl('56px'),
-      h('div', {class:'msg', text:'Spēle ir atvērta citā cilnē vai logā – šī cilne ir apturēta.'}),
-      h('button', {class:'gold', onclick: () => location.replace(location.pathname + '?host')}, 'Spēlēt šajā cilnē')));
+      h('div', {class:'msg', text:t('Spēle ir atvērta citā cilnē vai logā – šī cilne ir apturēta.')}),
+      h('button', {class:'gold', onclick: () => location.replace(location.pathname + '?host')}, t('Spēlēt šajā cilnē')),
+      langSwitch()));
+    draw(); onLangChange(draw);
   } else if (params.get('presenter')){
     (await import('./remote.js')).remoteMain(null, null, true);
   } else if (typeof window.Peer !== 'function'){
-    mount(h('div', {class:'setup'}, h('h2', {text:'Neizdevās ielādēt savienojuma bibliotēku'}),
-      h('p', {text:'Pārbaudi interneta savienojumu un pārlādē lapu.'})));
+    mount(h('div', {class:'setup'}, h('h2', {text:t('Neizdevās ielādēt savienojuma bibliotēku')}),
+      h('p', {text:t('Pārbaudi interneta savienojumu un pārlādē lapu.')})));
   } else if (params.get('join')){
     if (params.get('k')) (await import('./remote.js')).remoteMain(params.get('join'), params.get('k'));
     else (await import('./player.js')).playerMain(params.get('join'));

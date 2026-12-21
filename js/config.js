@@ -4,6 +4,7 @@ export const STORAGE = {
   host: 'xmasHost_v1',                       // vadītāja stāvoklis (localStorage)
   team: hostId => 'xmasTeam2_' + hostId,     // telefona komanda {id, name}
   songDb: 'xmasGame',                        // IndexedDB uzvaras dziesmai
+  lang: 'kzLang_v1',                         // šīs ierīces valoda (lv / en / ru)
 };
 
 export const PRESENTER_CHANNEL = 'xmasPresenter_v1';   // BroadcastChannel: spēles logs <-> vadītāja logs
@@ -21,7 +22,7 @@ export const TIMING = {
   presenterTimeoutMs: 5000,
 };
 
-/** Izskati: id → nosaukums Iestatījumos (krāsas – css/themes.css) */
+/** Izskati: id → nosaukums Iestatījumos (krāsas – css/themes.css). Nosaukumi tiek tulkoti ar t(). */
 export const THEMES = [
   {id: 'neon',   name: 'Neons',   note: 'Tumšs, spilgti zaļš un rozā – spēļu vakars'},
   {id: 'studio', name: 'Studija', note: 'Tumši zils ar zeltu – TV viktorīnas studija'},

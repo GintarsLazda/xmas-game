@@ -8,6 +8,7 @@ import { endFinale } from './finale.js';
 import { cancelTiebreak } from './tiebreak.js';
 import { cleanName } from '../lib/util.js';
 import { MAX_TEAMS, MAX_NAME } from '../config.js';
+import { tk } from '../lib/i18n.js';
 
 /**
  * Telefona ziņa {id, name, re}. re=true – telefons atjauno savienojumu (jaunu komandu neveido).
@@ -21,13 +22,13 @@ export function joinTeam(d){
   const i = teamIdx(id);
   if (i < 0){
     if (d.re) return {status: 'unknown'};
-    if (!name) return {status: 'error', msg: 'Ievadiet komandas nosaukumu'};
-    if (H.teams.length >= MAX_TEAMS) return {status: 'error', msg: `Komandu skaits ir pilns (${MAX_TEAMS})`};
-    if (taken(-1)) return {status: 'error', msg: 'Šāds nosaukums jau ir – izvēlieties citu'};
+    if (!name) return {status: 'error', msg: tk('Ievadiet komandas nosaukumu')};
+    if (H.teams.length >= MAX_TEAMS) return {status: 'error', msg: tk('Komandu skaits ir pilns ({n})'), vars: {n: MAX_TEAMS}};
+    if (taken(-1)) return {status: 'error', msg: tk('Šāds nosaukums jau ir – izvēlieties citu')};
     H.teams.push({id, name, color: freeColor()}); syncScores(); save();
     buzzerBeep(H.teams.length - 1);   // vadītājs dzird, ka pievienojās jauna komanda
   } else if (!d.re && name && name !== H.teams[i].name){
-    if (taken(i)) return {status: 'error', msg: 'Šāds nosaukums jau ir – izvēlieties citu'};
+    if (taken(i)) return {status: 'error', msg: tk('Šāds nosaukums jau ir – izvēlieties citu')};
     H.teams[i].name = name; save();
   }
   return {status: 'ok', id};

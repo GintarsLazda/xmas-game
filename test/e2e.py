@@ -8,11 +8,11 @@ async def main():
         b = await p.chromium.launch(executable_path=os.environ.get('CHROME_PATH') or None, args=['--no-proxy-server','--use-fake-ui-for-media-stream'])
         errs=[]
         def ctx_page():
-            return b.new_context(viewport={'width':1280,'height':720})
+            return b.new_context(locale='lv-LV', viewport={'width':1280,'height':720})
         hc=await ctx_page(); host=await hc.new_page()
         host.on('pageerror', lambda e: errs.append('HOST '+str(e)))
         # a phone opening the plain address sees only the "scan QR" page, no questions
-        lc=await b.new_context(viewport={'width':390,'height':800}); lp=await lc.new_page()
+        lc=await b.new_context(locale='lv-LV', viewport={'width':390,'height':800}); lp=await lc.new_page()
         await lp.goto(BASE+'?'+PS); await lp.wait_for_selector('text=noskenē QR kodu')
         txt=await lp.inner_text('body'); assert 'Bluķi' not in txt and 'Iestatījumi' not in txt, txt
         await lp.screenshot(path='test/screens/p_landing.png')
@@ -43,7 +43,7 @@ async def main():
         await host.screenshot(path='test/screens/s_join.png')
         players=[]
         for i in range(2):
-            c=await b.new_context(viewport={'width':390,'height':800}, is_mobile=True, has_touch=True)
+            c=await b.new_context(locale='lv-LV', viewport={'width':390,'height':800}, is_mobile=True, has_touch=True)
             pg=await c.new_page(); pg.on('pageerror', lambda e,i=i: errs.append(f'P{i} '+str(e)))
             await pg.goto(f'{BASE}?join={pid}&{PS}')
             await pg.wait_for_selector('.joinform input', timeout=20000)
@@ -57,7 +57,7 @@ async def main():
             await pg.wait_for_selector('text=Jūs esat pieteikušies', timeout=10000)
             await pg.screenshot(path=f'test/screens/p{i}_waiting.png')
             players.append(pg)
-        rc=await b.new_context(viewport={'width':390,'height':800}); rm=await rc.new_page()
+        rc=await b.new_context(locale='lv-LV', viewport={'width':390,'height':800}); rm=await rc.new_page()
         rm.on('pageerror', lambda e: errs.append('RM '+str(e)))
         await rm.goto(f'{BASE}?join={pid}&k={key}&{PS}')
         await rm.wait_for_selector('.rgrid', timeout=20000)
@@ -191,6 +191,17 @@ async def main():
         await rm.wait_for_function(f"document.documentElement.dataset.theme==='{pick}'", timeout=5000)
         await host.screenshot(path='test/screens/s_theme_xmas_setup.png')
         print('themes OK')
+        # languages: each device has its own (LV / EN / RU); questions are not translated
+        await players[1].click('.langsw >> text=EN')
+        await players[1].wait_for_selector('text=Change name', timeout=5000)
+        assert await host.locator('text=Iestatījumi').count() + await host.locator('text=Noteikumi').count() > 0, 'host must stay Latvian'
+        await host.click('.langsw >> text=RU')
+        await host.wait_for_selector('text=Правила', timeout=5000)
+        assert await players[1].locator('text=Change name').count() == 1, 'phone keeps its own language'
+        await host.screenshot(path='test/screens/s_lang_ru.png'); await players[1].screenshot(path='test/screens/p1_lang_en.png')
+        await host.click('.langsw >> text=LV'); await host.wait_for_selector('text=Noteikumi', timeout=5000)
+        await players[1].click('.langsw >> text=LV'); await players[1].wait_for_selector('text=Mainīt nosaukumu', timeout=5000)
+        print('languages OK')
         # phone reload: comes back as the same team without typing the name again
         await players[0].reload()
         await host.wait_for_selector('text=Komandas tiešsaistē: 2/2', timeout=40000)

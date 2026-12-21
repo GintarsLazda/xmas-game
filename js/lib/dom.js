@@ -27,7 +27,7 @@ export function mount(...nodes){ document.getElementById('app').replaceChildren(
 
 /** QR kods kā SVG (vienīgais HTML, ko liekam ar innerHTML – to ģenerē bibliotēka) */
 export function qrSvg(text, cell){
-  if (typeof window.qrcode !== 'function') return h('div', {style:'color:#000;padding:20px', text:'QR nav pieejams'});
+  if (typeof window.qrcode !== 'function') return h('div', {style:'color:#000;padding:20px', text:'QR —'});
   const q = window.qrcode(0, 'M'); q.addData(text); q.make();
   const d = h('div', {class:'qr' + (cell && cell < 5 ? ' small' : '')});
   d.innerHTML = q.createSvgTag({cellSize: cell || 6, margin: 2});

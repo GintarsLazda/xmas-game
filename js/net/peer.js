@@ -1,6 +1,7 @@
 /* PeerJS savienojums (WebRTC). TV ir "serveris" ar fiksētu ID; telefoni un pults ir klienti. */
 import { params } from '../lib/util.js';
 import { TIMING } from '../config.js';
+import { tk } from '../lib/i18n.js';
 
 /** ?ps=host:port – lokāls PeerJS serveris testiem; citādi PeerJS bezmaksas mākonis */
 export function peerOpts(){
@@ -24,8 +25,8 @@ export function makeClient(hostId, onOpen, onData, onStatus){
     peer.on('disconnected', ()=> setTimeout(()=>{ if (peer && !peer.destroyed && peer.disconnected) peer.reconnect(); }, 800));
     peer.on('error', e=>{
       console.warn('peer error', e.type);
-      if (e.type === 'peer-unavailable'){ connecting = false; onStatus('Gaida spēles datoru…'); }
-      else if (['network','server-error','socket-error','socket-closed','unavailable-id'].includes(e.type)){ connecting = false; onStatus('Nav interneta savienojuma…'); }
+      if (e.type === 'peer-unavailable'){ connecting = false; onStatus(tk('Gaida spēles datoru…')); }
+      else if (['network','server-error','socket-error','socket-closed','unavailable-id'].includes(e.type)){ connecting = false; onStatus(tk('Nav interneta savienojuma…')); }
     });
   }
 
@@ -40,7 +41,7 @@ export function makeClient(hostId, onOpen, onData, onStatus){
     connTimer = setTimeout(()=>{ if (conn === c && !c.open){ connecting = false; try{ c.close(); }catch(e){} } }, 6000);
     c.on('open', ()=>{ connecting = false; clearTimeout(connTimer); onStatus(null); onOpen(c); });
     c.on('data', d=>{ if (conn === c) onData(d); });
-    const lost = ()=>{ if (conn === c){ connecting = false; conn = null; onStatus('Savienojums pazuda – atjauno…'); } };
+    const lost = ()=>{ if (conn === c){ connecting = false; conn = null; onStatus(tk('Savienojums pazuda – atjauno…')); } };
     c.on('close', lost); c.on('error', lost);
   }
 

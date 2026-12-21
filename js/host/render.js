@@ -6,6 +6,7 @@ import { maybeDraw } from './draw.js';
 import { renderGame } from './views/board.js';
 import { renderSetup, renderSetupStatus } from './views/setup.js';
 import { presenterUrl } from './links.js';
+import { t } from '../lib/i18n.js';
 
 /** Pārzīmē pašreizējo ekrānu. Iestatījumos – tikai statusu un komandu sarakstu (lai nepazūd teksts, ko vadītājs raksta). */
 export function refresh(){ if (st.view === 'game') renderGame(); else renderSetupStatus(); }
@@ -24,7 +25,7 @@ export function openJoin(){ st.showJoin = true; broadcast(); renderGame(); }
 export function closeJoin(){ st.showJoin = false; broadcast(); renderGame(); maybeDraw(); }
 
 export function openPresenter(){
-  if (!presenterAvailable()){ alert('Šis pārlūks neatbalsta vadītāja logu – izmanto vadītāja pulti telefonā.'); return; }
+  if (!presenterAvailable()){ alert(t('Šis pārlūks neatbalsta vadītāja logu – izmanto vadītāja pulti telefonā.')); return; }
   const w = window.open(presenterUrl(), 'xmasPresenter', 'width=760,height=860');
   if (w) w.focus();
 }

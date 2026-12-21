@@ -1,7 +1,7 @@
 # „Kurš zina?” – projekta konteksts
 
 Jeopardy / "Savā spēle" stila viktorīna ģimenes saietam (agrāk „Ziemassvētku spēle”; repo un adrese joprojām `xmas-game`). Telefoni kalpo kā komandu pogas.
-Lietotāja valoda ir latviešu, un visam UI tekstam jābūt latviski.
+Lietotāja valoda ir latviešu. UI ir 3 valodās (LV / EN / RU, sk. „Valodas”): kodā teksti raksta latviski un ietin `t()`.
 
 ## Struktūra
 Bez build soļa: pārlūks ielādē ES moduļus tieši. Tāpēc lapai vajag http(s) (GitHub Pages vai lokāls serveris), `file://` nestrādā.
@@ -19,8 +19,11 @@ js/
   main.js               ieejas punkts: izvēlas režīmu pēc URL un ielādē tikai tā kodu (dynamic import)
   config.js             visas konstantes: glabātuves atslēgas, krāsas, limiti, laiki (TIMING)
   data/questions.js     piemēra jautājumi (DEFAULT_CATEGORIES)
+  data/lang/en.js, ru.js  UI tulkojumi: atslēga = latviskais teksts
+  data/help/lv|en|ru.js instrukcijas saturs katrā valodā (tāda pati uzbūve)
   lib/                  dom.js (h, mount, qrSvg, confetti), storage.js (localStorage, IndexedDB), util.js,
-                        theme.js (applyTheme, logo brandEl, tēmas emocijzīmes)
+                        theme.js (applyTheme, logo brandEl, tēmas emocijzīmes),
+                        i18n.js (t, tk, valodas pārslēgs langSwitch, onLangChange)
   net/peer.js           PeerJS iestatījumi un makeClient (telefona / pults savienojums, kas pats atjaunojas)
   vendor/               PeerJS 1.5.5 un qrcode-generator 1.4.4 (MIT) – iebūvēti, nevis no CDN; nelabo
   landing.js            sākumlapa
@@ -44,6 +47,7 @@ test/
   peer-server.js        lokāls PeerJS signalizācijas serveris testiem (127.0.0.1:9000)
   serve.py              statisks HTTP serveris testiem (127.0.0.1:8080)
 tools/stamp.py          kešatmiņas versijas index.html (palaist pirms publicēšanas)
+tools/i18n_keys.py      pārbauda, vai katram t()/tk() tekstam ir EN un RU tulkojums (palaist pēc teksta maiņas)
 ```
 Cikliskie importi starp `host/*` moduļiem ir apzināti: funkcijas tiek sauktas tikai izpildes laikā, nevis ielādējot.
 
@@ -75,6 +79,16 @@ TV dators ir PeerJS "serveris" ar fiksētu ID `lvxmas-xxxxxxxx`. Telefoni ar to 
 Spēles sākumā (pirmais „▶ Uz spēli” / „Aiziet!”, kad visas komandas savienotas) `startDraw()` nejauši izvēlas komandu, kas izvēlas pirmo jautājumu:
 atskaite 5…1 un uzvarētājs ar 🎉 uz TV, telefoniem un vadītāja logā (`state.draw = {n, winner}`). Uzvarētājs arī **pirmais atbild uz pirmo jautājumu** bez pogas spiešanas (`H.firstAnswer` = komandas id, jautājumā `G.bonus`, fāze uzreiz `answering`); pēc ✓/✗/atbildes parādīšanas tiesības beidzas, pēc ✗ pogas atveras pārējām. Notiek vienreiz (`H.drawn`);
 „Jauna spēle” vai visu komandu noņemšana to atiestata. Enter / klikšķis / vadītāja loga „Uz tabulu →” aizver uzreiz, citādi pēc 6 s.
+
+## Valodas
+LV / EN / RU. **Katra ierīce izvēlas savu** (TV, katrs telefons, pults) ar pārslēgu `langSwitch()`; glabājas šīs ierīces
+`localStorage` (`kzLang_v1`), pirmajā reizē – pēc pārlūka valodas (citādi EN; datorā ar esošu `xmasHost_v1` – LV). Valoda netiek sūtīta tīklā.
+- Kodā teksts paliek latviski un ir atslēga: `t('Gatavi!')`, ar mainīgajiem `t('Atbild: {name}', {name})`. Tulkojumi – `js/data/lang/en.js`, `ru.js`.
+- Teksts, ko tulko vēlāk (TV kļūdas telefonam, savienojuma statusi, konstantes), tiek atzīmēts ar `tk('…')`. TV telefonam sūta latvisko
+  atslēgu (`{t:'err', msg, vars}`), telefons to tulko savā valodā. Stāvoklī nesūta gatavus tekstus (izšķirošajam – `tbq: [n, no]`).
+- Pēc jebkura UI teksta maiņas: `python3 tools/i18n_keys.py` (jābūt `problems 0`), un pievieno tulkojumu abām vārdnīcām.
+- Jautājumi un komandu nosaukumi netiek tulkoti. Logo „Kurš zina?” paliek visās valodās.
+- Mainīgo nosaukumu `t` nelieto citam nolūkam (komandai – `tm`), citādi tas aizsedz `t()`.
 
 ## Izskats
 Iestatījumos „Izskats” – 4 tēmas (`THEMES` config.js, krāsas css/themes.css), glabājas `H.theme`. TV uzliek to ar `applyTheme()`,

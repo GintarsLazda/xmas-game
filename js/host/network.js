@@ -10,8 +10,9 @@ import { peerOpts } from '../net/peer.js';
 import { rand, baseUrl } from '../lib/util.js';
 import { tiebreakQuestions } from './tiebreak.js';
 import { PRESENTER_CHANNEL, TIMING } from '../config.js';
+import { tk } from '../lib/i18n.js';
 
-let peer = null, peerOk = false, peerMsg = 'Savienojas ar serveri…', idRetries = 0;
+let peer = null, peerOk = false, peerMsg = tk('Savienojas ar serveri…'), idRetries = 0;
 const allConns = new Set();
 const channel = ('BroadcastChannel' in window) ? new BroadcastChannel(PRESENTER_CHANNEL) : null;   // vadītāja logs
 
@@ -36,11 +37,11 @@ export function startPeer(){
     if (e.type === 'unavailable-id'){
       // pēc lapas pārlādes vecais ID brīdi vēl ir aizņemts
       idRetries++;
-      peerMsg = 'Atjauno savienojumu…';
-      if (idRetries > 12){ H.peerId = 'lvxmas-' + rand(8); save(); peerMsg = 'Jauns spēles kods – telefoniem jānoskenē QR vēlreiz'; }
+      peerMsg = tk('Atjauno savienojumu…');
+      if (idRetries > 12){ H.peerId = 'lvxmas-' + rand(8); save(); peerMsg = tk('Jauns spēles kods – telefoniem jānoskenē QR vēlreiz'); }
       setTimeout(startPeer, 2500);
     } else if (['network','server-error','socket-error','socket-closed'].includes(e.type)){
-      peerOk = false; peerMsg = 'Nav savienojuma ar serveri – mēģina vēlreiz…';
+      peerOk = false; peerMsg = tk('Nav savienojuma ar serveri – mēģina vēlreiz…');
       setTimeout(() => { if (!peerOk) startPeer(); }, 3000);
     }
     refresh();
@@ -64,7 +65,8 @@ export function publicState(conn){
     bonus: G.bonus,                                  // izlozes uzvarētājs atbild pirmais (bez pogas)
     firstAnswer: bonusTeam() >= 0 ? bonusTeam() : null,   // kurai komandai vēl ir šīs tiesības
     val: G.tb != null ? '⚔️' : q ? q[0] : null,
-    cat: G.tb != null ? 'Izšķirošais jautājums ' + (G.tb + 1) + '/' + tiebreakQuestions().length : G.c != null ? H.cats[G.c].name : null,
+    cat: G.tb == null && G.c != null ? H.cats[G.c].name : null,
+    tbq: G.tb != null ? [G.tb + 1, tiebreakQuestions().length] : null,   // izšķirošais jautājums n/no (teksts – katras ierīces valodā)
     tb: st.tb ? {teams: st.tb.teams, n: st.tb.n + 1, of: tiebreakQuestions().length, intro: st.tb.intro, hug: !!st.tb.hug} : null,
   };
 }
@@ -93,7 +95,7 @@ function onMessage(conn, d){
     const res = joinTeam(d);
     if (res.status === 'invalid') return;
     if (res.status === 'unknown'){ sendTo(conn); return; }          // komanda noņemta – telefons rādīs nosaukuma ievadi
-    if (res.status === 'error'){ try{ conn.send({t: 'err', msg: res.msg}); }catch(e){} return; }
+    if (res.status === 'error'){ try{ conn.send({t: 'err', msg: res.msg, vars: res.vars}); }catch(e){} return; }
     const old = teamConn.get(res.id); if (old && old !== conn) old.teamId = null;   // tā pati komanda no cita telefona
     for (const [k, v] of teamConn) if (v === conn) teamConn.delete(k);
     teamConn.set(res.id, conn); conn.teamId = res.id;

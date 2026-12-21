@@ -6,6 +6,8 @@ import { startPeer, broadcast, initPresenterChannel } from './network.js';
 import { installKeyboard } from './controls.js';
 import { refresh } from './render.js';
 import { renderSetup } from './views/setup.js';
+import { renderGame } from './views/board.js';
+import { onLangChange } from '../lib/i18n.js';
 
 export function hostMain(){
   applyTheme(H.theme);
@@ -18,6 +20,8 @@ export function hostMain(){
   });
   loadSong();
   installKeyboard();
+  // valoda – tikai šim datoram (telefoniem katram sava); pārzīmē pašreizējo ekrānu
+  onLangChange(() => st.view === 'game' ? renderGame() : renderSetup());
   if (gameInProgress()) st.askNew = 'resume';
   renderSetup();
   startPeer();

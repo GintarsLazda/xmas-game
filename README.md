@@ -3,6 +3,8 @@
 Viktorīna "Savas spēles" stilā: jautājumu tabula uz TV, komandu telefoni kā pogas, vadītāja pults telefonā.
 Iestatījumos var izvēlēties izskatu: Neons, Studija, Papīrs vai 🎄 Ziemassvētku edition.
 
+Valodas: latviešu, angļu, krievu – katra ierīce izvēlas savu (pārslēgs LV / EN / RU).
+
 Pilna instrukcija spēlētājiem un vadītājam: `…/?help` (saite **📖 Instrukcija** sākumlapā, telefonā un Iestatījumos).
 
 ## Palaišana
