@@ -13,16 +13,18 @@ Lietotāja valoda ir latviešu, un visam UI tekstam jābūt latviski.
 
 ## Režīmi (pēc URL)
 - `index.html` → **TV / vadītājs** (`hostMain`). Glabā stāvokli `localStorage` atslēgā `xmasHost_v1`
-  (komandas, punkti, jautājumi, izspēlētie jautājumi, `peerId`, pults `key`).
-- `index.html?join=<peerId>` → **komandas telefons** (`playerMain`).
+  (komandas `{id, name, color}`, punkti, jautājumi, izspēlētie jautājumi, `peerId`, pults `key`).
+  Komandas netiek iestatītas iepriekš: tās izveidojas, kad telefons piesakās ar nosaukumu (max 8, nosaukumi unikāli).
+- `index.html?join=<peerId>` → **komandas telefons** (`playerMain`). Ievada nosaukumu → „Gatavi!” → gaida spēles sākumu (`started`) → poga.
+  Telefons glabā `{id, name}` atslēgā `xmasTeam2_<peerId>` un pēc pārlādes pievienojas atpakaļ ar `re:true`.
 - `index.html?join=<peerId>&k=<key>` → **vadītāja pults** (`remoteMain`). Redz atbildes un var vadīt spēli.
 - `index.html?presenter=1` → **vadītāja logs** tajā pašā datorā (`remoteMain(..., local=true)`): tas pats pults UI, bet sazinās ar TV logu caur `BroadcastChannel('xmasPresenter_v1')`, nevis PeerJS. Taustiņi strādā arī tajā.
 - `&ps=host:port` → izmanto lokālu PeerJS serveri (tikai testiem). Bez tā izmanto PeerJS bezmaksas mākoni (0.peerjs.com).
 
 ## Tīkls
 TV dators ir PeerJS "serveris" ar fiksētu ID `lvxmas-xxxxxxxx`. Telefoni ar to savienojas caur WebRTC DataChannel.
-- Telefons → TV: `{t:'join', team}`, `{t:'buzz'}`, `{t:'remote', k}`, `{t:'ctl', a:'open'|'ok'|'bad'|'reveal'|'board'|'unlock', c?, r?}`
-- TV → telefons: `{t:'state', ...}` (pilns publiskais stāvoklis), pultij `{t:'host', ...}` (ar jautājumu, atbildi un tabulu)
+- Telefons → TV: `{t:'join', id, name, re?}` (atbilde kļūdas gadījumā `{t:'err', msg}`), `{t:'buzz'}`, `{t:'remote', k}`, `{t:'ctl', a:'open'|'ok'|'bad'|'reveal'|'board'|'unlock', c?, r?}`
+- TV → telefons: `{t:'state', me, started, ...}` (pilns publiskais stāvoklis; `me` = šī telefona komandas indekss), pultij `{t:'host', ...}` (ar jautājumu, atbildi un tabulu)
 - Vienmēr tiek sūtīts **pilns stāvoklis**, nevis izmaiņas. Kurš nospieda pirmais, nosaka pēc tā, kad TV saņēma ziņu.
 - Klienti katras 2,5 s pārbauda savienojumu un paši pievienojas atkārtoti (`makeClient`).
 - Pēc TV lapas pārlādes PeerJS ID var būt vēl aizņemts, tāpēc `unavailable-id` tiek atkārtots ik 2,5 s
