@@ -23,7 +23,7 @@ export default c => [
          'Sadaļā „⚔️ Izšķirošie jautājumi” ieraksti līdz 3 jautājumiem gadījumam, ja beigās 1. vietā ir neizšķirts.',
          'Sadaļā „Noteikumi” izvēlies, cik sekundes pogas ir bloķētas pēc jautājuma parādīšanās (laiks to izlasīt), cik sekundes komandai ir atbildei (taimeris; 0 = bez taimera) un vai par nepareizu atbildi atņem punktus.',
          'Ja gribi, sadaļā „🏆 Uzvaras dziesma” ievelc MP3 failu un norādi, no kuras vietas sākt. Fails paliek tikai tavā pārlūkā, internetā tas netiek augšupielādēts. Bez dziesmas skan fanfaras.',
-         'Ar „⬇ Saglabāt failā” saglabā jautājumus kā rezerves kopiju; ar „⬆ Ielādēt no faila” tos var ielādēt atpakaļ vai citā datorā.']},
+         'Ar „⬇ Saglabāt failā” saglabā jautājumus kā rezerves kopiju (kamēr izmaiņas nav saglabātas, Iestatījumos redzams ⚠ atgādinājums); ar „⬆ Ielādēt no faila” tos var ielādēt atpakaļ vai citā datorā.']},
     {tip:'Spiežot „▶ Uz spēli” pirmo reizi, spēle pārbauda, vai nekas nav aizmirsts: jautājumi bez atbildēm, tukšas tēmas, izšķirošie jautājumi, tikai 1 komanda. Ja kaut kas atrasts, redzams saraksts – „← Labot” ved atpakaļ, „Sākt tik un tā →” sāk spēli. Bez neviena jautājuma spēli sākt nevar.'},
     {tip:'Viss, ko ieraksti, glabājas tikai šajā pārlūkā tavā datorā. Citi cilvēki, kas atver spēles adresi, tavus jautājumus neredz.'},
     {tip:'Valoda: katra ierīce izvēlas savu valodu ar pārslēgu LV / EN / RU – datorā Iestatījumu augšā, telefonā pieteikšanās ekrānā. Tā krievvalodīga komanda var spēlēt krieviski, kamēr TV rāda latviski. Jautājumi netiek tulkoti – tie paliek tādi, kādus tos ierakstīja vadītājs.'},

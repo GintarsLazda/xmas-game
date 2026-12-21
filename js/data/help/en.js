@@ -22,7 +22,7 @@ export default c => [
          'Under “⚔️ Tie-break questions” enter up to 3 questions in case 1st place ends in a tie.',
          'Under “Rules” choose how many seconds the buzzers stay locked after a question appears (time to read it), how many seconds a team has to answer (timer; 0 = no timer) and whether wrong answers lose points.',
          'Optionally, under “🏆 Victory song” drag in an MP3 file and set where it should start. The file stays in your browser only and is not uploaded anywhere. Without a song, a fanfare plays.',
-         'Use “⬇ Save to file” to keep a backup of your questions; “⬆ Load from file” loads them back or onto another computer.']},
+         'Use “⬇ Save to file” to keep a backup of your questions (until changes are saved, Settings show a ⚠ reminder); “⬆ Load from file” loads them back or onto another computer.']},
     {tip:'The first time you press “▶ To the game”, the game checks that nothing is missing: questions without answers, empty categories, tie-break questions, only 1 team. If something is found, you see a list – “← Fix” takes you back, “Start anyway →” starts the game. Without any questions the game cannot start.'},
     {tip:'Everything you type is stored only in this browser on your computer. Other people opening the game address cannot see your questions.'},
     {tip:'Language: every device picks its own language with the LV / EN / RU switch – on the computer at the top of Settings, on a phone on the join screen. So an English-speaking team can play in English while the TV shows Latvian. Questions are not translated – they stay exactly as the host typed them.'},

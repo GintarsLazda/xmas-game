@@ -21,7 +21,7 @@ js/
   data/questions.js     piemēra jautājumi (DEFAULT_CATEGORIES)
   data/lang/en.js, ru.js  UI tulkojumi: atslēga = latviskais teksts
   data/help/lv|en|ru.js instrukcijas saturs katrā valodā (tāda pati uzbūve)
-  lib/                  dom.js (h, mount, qrSvg, confetti), storage.js (localStorage, IndexedDB), util.js,
+  lib/                  dom.js (h, mount, qrSvg, confetti, countdownEl), storage.js (localStorage, IndexedDB), util.js,
                         theme.js (applyTheme, logo brandEl, tēmas emocijzīmes),
                         i18n.js (t, tk, valodas pārslēgs langSwitch, onLangChange)
   net/peer.js           PeerJS iestatījumi un makeClient (telefona / pults savienojums, kas pats atjaunojas)
@@ -31,12 +31,14 @@ js/
   player.js             komandas telefons
   remote.js             vadītāja pults (telefons) un vadītāja logs (šis dators)
   host/                 TV / vadītājs
-    index.js            hostMain: palaišana
+    index.js            hostMain: palaišana, ekrāns neaizmieg (keepScreenOn)
     state.js            H (saglabājamie dati), st (īslaicīgais stāvoklis), teamConn un tīri aprēķini
     network.js          PeerJS serveris, stāvokļa sūtīšana, ienākošās ziņas, vadītāja loga kanāls
-    game.js             jautājuma gaita (open → answering → reveal → board)
-    teams.js            pieteikšanās, komandu noņemšana, jauna spēle
+    game.js             jautājuma gaita (open → answering → reveal → board), atbildes taimeris, „↶ Atsaukt”
+    teams.js            pieteikšanās, komandu noņemšana, jauna spēle, pogu pārbaude
     draw.js, finale.js  izloze un rezultāti
+    tiebreak.js         izšķirošie jautājumi (neizšķirts 1. vietā)
+    checks.js           pārbaudes pirms spēles (preflight)
     audio.js            Web Audio: skaņas efekti un uzvaras dziesma
     controls.js         pults komandas (ctl) un taustiņi
     links.js            QR / saišu adreses
@@ -72,8 +74,8 @@ Cikliskie importi starp `host/*` moduļiem ir apzināti: funkcijas tiek sauktas 
 ## Tīkls
 TV dators ir PeerJS "serveris" ar fiksētu ID `lvxmas-xxxxxxxx`. Telefoni ar to savienojas caur WebRTC DataChannel.
 - Telefons → TV: `{t:'join', id, name, re?}` (atbilde kļūdas gadījumā `{t:'err', msg, vars?}` – `msg` ir latviskā atslēga, telefons to tulko), `{t:'buzz'}`, `{t:'remote', k}`,
-  `{t:'ctl', a:'open'|'ok'|'bad'|'reveal'|'board'|'unlock'|'final'|'music', c?, r?}` ('open' tikai, kad TV rāda spēli, nevis iestatījumus / QR logu)
-- TV → telefons: `{t:'state', me, started, ...}` (pilns publiskais stāvoklis; `me` = šī telefona komandas indekss), pultij `{t:'host', ...}` (ar jautājumu, atbildi un tabulu).
+  `{t:'ctl', a:'open'|'ok'|'bad'|'reveal'|'undo'|'board'|'unlock'|'final'|'music', c?, r?}` ('open' tikai, kad TV rāda spēli, nevis iestatījumus / QR logu)
+- TV → telefons: `{t:'state', me, started, ...}` (pilns publiskais stāvoklis; `me` = šī telefona komandas indekss; `clock` – atbildes taimeris; `test` – pogu pārbaude), pultij `{t:'host', ...}` (ar jautājumu, atbildi, tabulu un `canUndo`).
   Vadītāja logam caur BroadcastChannel: tas pats `host` stāvoklis; `hello`/`ping`/`bye` → TV, `alive`/`hostHere` → logam.
 - Izšķirošā jautājuma laikā pogu spiedienus pieņem tikai no neizšķirtajām komandām (arī ja kāda pievienojas tagad).
 - Vienmēr tiek sūtīts **pilns stāvoklis**, nevis izmaiņas. Kurš nospieda pirmais, nosaka pēc tā, kad TV saņēma ziņu.
