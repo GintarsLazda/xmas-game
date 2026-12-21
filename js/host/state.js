@@ -14,6 +14,7 @@ export const st = {
   view: 'setup',          // 'setup' | 'game'
   showJoin: false,        // QR / pievienošanās logs virs tabulas
   showRemoteQr: false,    // vadītāja pults QR iestatījumos
+  preflight: null,       // pārbaužu saraksts pirms spēles (checks.js), kamēr logs atvērts
   askNew: null,           // null | 'resume' (lapa atvērta ar nepabeigtu spēli) | 'new'
   G: freshQuestion(),     // pašreizējais jautājums
   qid: 0,                 // palielinās katru reizi, kad pogas atveras no jauna

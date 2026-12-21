@@ -121,6 +121,10 @@ spēli, vadītājam jautā: turpināt / jauna spēle ar tām pašām komandām /
 
 ## Jautājumi
 Vienā tēmā max `MAX_QUESTIONS` (5) jautājumi: „+ Jautājums” 6. reizē rāda kļūdu tēmā; ielādējot no faila, liekos nogriež (ar paziņojumu).
+Tēmas max `MAX_CATS` (6): „+ Tēma” 7. reizē – kļūda; no faila ielādē pirmās 6.
+**Pārbaudes pirms spēles** (`host/checks.js`, `preflight()`): „▶ Uz spēli”, kamēr `!H.drawn`, vispirms pārbauda – jautājums bez atbildes, tēma bez nosaukuma / jautājumiem,
+tukšs jautājums, > MAX_CATS tēmas, 1 komanda, nav izšķirošo / bez atbildes. Ja kas atrasts – logs (`st.preflight`) ar „← Labot” / „Sākt tik un tā →” (`goGame`);
+nav neviena jautājuma → tikai „← Labot” (`block`). Atbildes lauks bez atbildes iestatījumos sarkans. QR logā „Aiziet!” ar 1 komandu prasa apstiprinājumu.
 Vecos datos ar vairāk jautājumiem tēmā redzams brīdinājums (dati netiek dzēsti paši).
 Jautājums bez teksta (`isBlank`) tabulā ir pelēks, nav atverams un neskaitās spēles beigām (`isDone`, `allUsed`). Vērtības ≥ 0.
 Komandas nosaukumu iestatījumos nevar padarīt tukšu vai tādu pašu kā citai (lauks iekrāsojas sarkans, saglabājas iepriekšējais).
@@ -144,7 +148,7 @@ pip install playwright && python -m playwright install chromium
 python test/e2e.py    # 3. terminālis; ekrānšāviņi tiek saglabāti test/screens/
 # TEST_SONG=/ceļš/uz/faila.wav – pārbauda arī uzvaras dziesmu; CHROME_PATH=… – izmanto instalēto Chrome
 ```
-Gaidāmā izvade beidzas ar `tie-break OK` un `ERRORS []` (pa ceļam arī `cancel refund OK`, `languages OK`, `max questions OK`).
+Gaidāmā izvade beidzas ar `tie-break OK` un `ERRORS []` (pa ceļam arī `cancel refund OK`, `languages OK`, `max questions OK`, `preflight OK`).
 Pēc teksta maiņas arī `python3 tools/i18n_keys.py` → `problems 0`.
 
 ## Publicēšana

@@ -239,6 +239,19 @@ async def main():
         await host.wait_for_selector('text=Komandas tiešsaistē: 2/2', timeout=40000)
         for i in range(2):
             await host.fill(f'#teamsPanel .teamrow input[type=number] >> nth={i}', '500')
+        # pre-start checks: a question without an answer -> dialog lists it; "← Labot" goes back to Settings
+        ans = host.locator('.catbox .ans').first
+        old = await ans.input_value()
+        await ans.fill('')
+        assert 'invalid' in (await ans.get_attribute('class')), 'missing answer must be red'
+        await host.click('text=▶ Uz spēli >> nth=0')
+        await host.wait_for_selector('.ask .checks li:has-text("nav atbildes")', timeout=3000)
+        assert await host.locator('text=Sākt tik un tā →').count() == 1
+        await host.screenshot(path='test/screens/s_preflight.png')
+        await host.click('text=← Labot')
+        await host.locator('.catbox .ans').first.fill(old)
+        assert await host.locator('.ask .checks').count() == 0
+        print('preflight OK')
         await host.click('text=▶ Uz spēli >> nth=0')
         await host.wait_for_selector('.drawwin', timeout=12000)
         await host.keyboard.press('Enter')

@@ -65,3 +65,5 @@
 /* ---------- dialogs „Turpināt / jauna spēle” ---------- */
 .ask{max-width:620px;width:100%;background:var(--bg2);border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:14px}
 .ask button{font-size:18px;padding:14px;text-align:left}
+.ask .checks{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow:auto;font-size:17px}
+.ask .checks li.bad{color:var(--bad);font-weight:700}

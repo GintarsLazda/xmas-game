@@ -2,13 +2,13 @@
 import { h, mount, qrSvg } from '../../lib/dom.js';
 import { H, st, save, clone, syncScores, isOnline, gameInProgress, remapUsed } from '../state.js';
 import { DEFAULT_CATEGORIES } from '../../data/questions.js';
-import { MAX_NAME, MAX_SONG_BYTES, MAX_QUESTIONS } from '../../config.js';
+import { MAX_NAME, MAX_SONG_BYTES, MAX_QUESTIONS, MAX_CATS } from '../../config.js';
 import { fmtTime, parseTime, helpUrl, cleanName } from '../../lib/util.js';
 import { songInfo, setSongFile, removeSong, playSong, stopSong } from '../audio.js';
 import { broadcast } from '../network.js';
 import { removeTeams, resetGame } from '../teams.js';
 import { joinUrl, remoteUrl } from '../links.js';
-import { startGame, openPresenter } from '../render.js';
+import { startGame, goGame, openPresenter } from '../render.js';
 import { TIEBREAK_MAX } from '../tiebreak.js';
 import { brandEl, applyTheme, effectiveTheme, appName } from '../../lib/theme.js';
 import { availableThemes } from '../../config.js';
@@ -18,7 +18,7 @@ import { t, langSwitch } from '../../lib/i18n.js';
 export function renderSetup(){
   syncScores();
   mount(
-    st.askNew ? newGameEl() : null,
+    st.askNew ? newGameEl() : st.preflight ? preflightEl() : null,
     h('div', {class:'setup'},
       h('div', {class:'row'},
         h('h1', {style:'flex:1;margin:0', 'aria-label':appName() + ' – ' + t('iestatījumi')}, brandEl('48px')),
@@ -152,7 +152,10 @@ function questionsPanel(){
   const edit = fn => () => { fn(); save(); renderSetup(); };
   return h('div', {class:'panel'},
     h('div', {class:'row'}, h('h2', {style:'flex:1', text:t('Jautājumi')}),
-      h('button', {onclick: edit(() => H.cats.push({name:t('Jauna tēma'), qs:[100, 200, 300, 400, 500].map(v => [v, '', ''])}))}, t('+ Tēma')),
+      h('button', {onclick: () => {
+        if (H.cats.length >= MAX_CATS){ alert(t('Var būt ne vairāk kā {max} tēmas.', {max: MAX_CATS})); return; }
+        edit(() => H.cats.push({name:t('Jauna tēma'), qs:[100, 200, 300, 400, 500].map(v => [v, '', ''])}))();
+      }}, t('+ Tēma')),
       h('button', {onclick: exportJson}, t('⬇ Saglabāt failā')),
       h('label', {class:'row', style:'cursor:pointer'}, h('span', {class:'muted', text:t('⬆ Ielādēt no faila')}),
         h('input', {type:'file', accept:'.json,application/json', style:'width:180px', onchange: importJson})),
@@ -169,9 +172,9 @@ function questionsPanel(){
         h('button', {class:'bad', disabled: H.cats.length <= 1, onclick: () => { if (confirm(t('Dzēst tēmu "{name}"?', {name: c.name}))) edit(() => { H.cats.splice(ci, 1); remapUsed((c, r) => c === ci ? null : [c > ci ? c - 1 : c, r]); })(); }}, t('Dzēst tēmu'))),
       c.qs.map((q, ri) => h('div', {class:'qrow'},
         h('input', {type:'number', value:q[0], min:0, step:100, oninput: e => { q[0] = Math.max(0, +e.target.value || 0); save(); }, onchange: e => { e.target.value = q[0]; }}),
-        h('textarea', {rows:2, placeholder:t('Jautājums'), value:q[1], oninput: e => { q[1] = e.target.value; save(); }}),
+        h('textarea', {rows:2, placeholder:t('Jautājums'), value:q[1], oninput: e => { q[1] = e.target.value; save(); e.target.parentNode.querySelector('.ans').classList.toggle('invalid', noAns(q)); }}),
         h('div', {style:'display:flex;gap:6px'},
-          h('input', {class:'ans', placeholder:t('Atbilde'), value:q[2], style:'flex:1;min-width:0', oninput: e => { q[2] = e.target.value; save(); }}),
+          h('input', {class:'ans' + (noAns(q) ? ' invalid' : ''), placeholder:t('Atbilde'), value:q[2], style:'flex:1;min-width:0', oninput: e => { q[2] = e.target.value; save(); e.target.classList.toggle('invalid', noAns(q)); }}),
           h('button', {title:t('Dzēst jautājumu'), disabled: c.qs.length <= 1, onclick: edit(() => { c.qs.splice(ri, 1); remapUsed((cc, r) => cc !== ci ? [cc, r] : r === ri ? null : [cc, r > ri ? r - 1 : r]); })}, '✕')))),
       err); }));
 }
@@ -199,13 +202,31 @@ function importJson(e){
     const d = JSON.parse(txt);
     if (!Array.isArray(d.cats) || !d.cats.every(c => typeof c.name === 'string' && Array.isArray(c.qs))) throw new Error('format');
     const cut = d.cats.filter(c => c.qs.length > MAX_QUESTIONS).map(c => c.name);
-    H.cats = d.cats.map(c => ({name:String(c.name), qs:c.qs.slice(0, MAX_QUESTIONS).map(q => [Math.max(0, +q[0] || 0), String(q[1] ?? ''), String(q[2] ?? '')])}));
+    if (d.cats.length > MAX_CATS) setTimeout(() => alert(t('Var būt ne vairāk kā {max} tēmas. Ielādēja pirmās {max}.', {max: MAX_CATS})), 0);
+    H.cats = d.cats.slice(0, MAX_CATS).map(c => ({name:String(c.name), qs:c.qs.slice(0, MAX_QUESTIONS).map(q => [Math.max(0, +q[0] || 0), String(q[1] ?? ''), String(q[2] ?? '')])}));
     if (cut.length) setTimeout(() => alert(t('Vienā tēmā var būt ne vairāk kā {max} jautājumi. Lieko neielādēja tēmās: {list}', {max: MAX_QUESTIONS, list: cut.join(', ')})), 0);
     if (Array.isArray(d.tiebreak)) H.tiebreak = d.tiebreak.slice(0, TIEBREAK_MAX).map(q => [String((q && q[0]) ?? ''), String((q && q[1]) ?? '')]);
     if (typeof d.delay === 'number') H.delay = d.delay;
     if (typeof d.minus === 'boolean') H.minus = d.minus;
     H.used = {}; syncScores(); save(); broadcast(); renderSetup();
   }).catch(() => alert(t('Neizdevās nolasīt failu – tam jābūt šīs spēles saglabātajam .json failam.')));
+}
+
+/** Jautājums ir ierakstīts, bet atbilde nav (lauks iekrāsojas sarkans) */
+const noAns = q => !!String(q[1] ?? '').trim() && !String(q[2] ?? '').trim();
+
+/* ---------- pārbaudes pirms spēles (checks.js) ---------- */
+const PREFLIGHT_SHOW = 8;
+function preflightEl(){
+  const list = st.preflight, block = list.some(x => x.block);
+  const close = () => { st.preflight = null; renderSetup(); };
+  return h('div', {class:'overlay'}, h('div', {class:'ask'},
+    h('h2', {style:'color:var(--accent)', text: block ? t('Spēli vēl nevar sākt') : t('Pirms spēles pārbaudi')}),
+    h('ul', {class:'checks'},
+      list.slice(0, PREFLIGHT_SHOW).map(x => h('li', {class: x.block ? 'bad' : '', text: t(x.key, x.vars)})),
+      list.length > PREFLIGHT_SHOW ? h('li', {class:'muted', text: t('… un vēl {n}', {n: list.length - PREFLIGHT_SHOW})}) : null),
+    h('button', {class:'gold', onclick: close}, t('← Labot')),
+    block ? null : h('button', {onclick: goGame}, t('Sākt tik un tā →'))));
 }
 
 /* ---------- „Turpināt / jauna spēle” ---------- */
