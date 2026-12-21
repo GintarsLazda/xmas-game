@@ -3,7 +3,7 @@ import { h, mount, qrSvg } from '../../lib/dom.js';
 import { H, st, save, clone, syncScores, isOnline, gameInProgress } from '../state.js';
 import { DEFAULT_CATEGORIES } from '../../data/questions.js';
 import { MAX_NAME, MAX_SONG_BYTES } from '../../config.js';
-import { fmtTime, parseTime } from '../../lib/util.js';
+import { fmtTime, parseTime, helpUrl } from '../../lib/util.js';
 import { songInfo, setSongFile, removeSong, playSong, stopSong } from '../audio.js';
 import { broadcast } from '../network.js';
 import { removeTeams, resetGame } from '../teams.js';
@@ -25,7 +25,8 @@ export function renderSetup(){
       h('div', {class:'row'},
         h('button', {class:'gold', onclick: startGame}, '▶ Uz spēli'),
         h('button', {onclick: openPresenter}, '🖥 Atvērt vadītāja logu'),
-        h('button', {onclick: () => { st.askNew = 'new'; renderSetup(); }}, '↺ Jauna spēle')),
+        h('button', {onclick: () => { st.askNew = 'new'; renderSetup(); }}, '↺ Jauna spēle'),
+        h('a', {class:'helplink', href: helpUrl(), target:'_blank', rel:'noopener'}, '📖 Instrukcija')),
       themePanel(),
       h('div', {class:'panel', id:'teamsPanel'}, ...teamsPanelKids()),
       rulesPanel(), songPanel(), remotePanel(), questionsPanel(), tiebreakPanel(),

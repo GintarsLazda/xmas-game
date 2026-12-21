@@ -15,7 +15,13 @@ async def main():
         lc=await b.new_context(viewport={'width':390,'height':800}); lp=await lc.new_page()
         await lp.goto(BASE+'?'+PS); await lp.wait_for_selector('text=noskenē QR kodu')
         txt=await lp.inner_text('body'); assert 'Bluķi' not in txt and 'Iestatījumi' not in txt, txt
-        await lp.screenshot(path='test/screens/p_landing.png'); await lc.close()
+        await lp.screenshot(path='test/screens/p_landing.png')
+        # instruction page: linked from the landing page, all sections, no answers
+        await lp.click('text=📖 Instrukcija'); await lp.wait_for_selector('h1:has-text("Instrukcija")')
+        n = await lp.locator('.help section').count(); assert n == 12, n
+        txt=await lp.inner_text('body'); assert 'Bluķi' not in txt, 'help must not show answers'
+        await lp.screenshot(path='test/screens/p_help.png'); await lc.close()
+        print('help page OK, sections', n)
         print('plain address on phone: landing page only')
         await host.goto(BASE+'?host&'+PS)
         await host.wait_for_selector('text=Gaida komandas', timeout=15000)

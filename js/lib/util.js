@@ -6,6 +6,8 @@ export const params = new URLSearchParams(location.search);
 export const baseUrl = () => location.href.split('#')[0].split('?')[0];
 
 /** Testos ?ps=host:port norāda lokālu PeerJS serveri – saglabājam to arī ģenerētajās saitēs */
+/** Saite uz instrukciju (?help), saglabājot testa servera parametru */
+export const helpUrl = () => withTestServer(baseUrl() + '?help');
 export const withTestServer = url => params.get('ps') ? url + '&ps=' + params.get('ps') : url;
 
 /** Nejauša virkne bez viegli sajaucamiem simboliem (0/o, 1/l/i) */

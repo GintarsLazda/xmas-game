@@ -1,0 +1,16 @@
+/* Instrukcijas lapa (?help) */
+.help{max-width:860px;margin:0 auto;padding:20px 16px 60px;display:flex;flex-direction:column;gap:16px;line-height:1.55}
+.help-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.help h1{font-family:var(--font-d);font-size:clamp(30px,5vw,46px);margin:8px 0 0}
+.help h2{font-family:var(--font-d);font-size:clamp(20px,3vw,26px);color:var(--accent)}
+.help p,.help li{font-size:17px;margin:.2em 0}
+.help ol,.help ul{margin:.2em 0;padding-left:1.4em;display:flex;flex-direction:column;gap:6px}
+.help .toc{background:var(--bg2);border-radius:var(--radius);padding:14px 18px}
+.help .toc a{color:var(--text)} .help .toc a:hover{color:var(--accent)}
+.help .tip{background:var(--input);border:1px solid var(--line);border-radius:min(var(--radius),12px);padding:12px 14px;font-size:16px}
+.help .btnlink{background:var(--accent);color:var(--accent-ink);font-weight:700;text-decoration:none;padding:10px 16px;border-radius:min(var(--radius),10px)}
+.keys-t{border-collapse:collapse;width:100%}
+.keys-t td{padding:8px 10px;border-bottom:1px solid var(--line);font-size:16px;vertical-align:top}
+.keys-t td:first-child{white-space:nowrap;width:1%}
+kbd{font-family:var(--font);font-weight:700;background:var(--card);border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:2px 8px;font-size:15px}
+.helplink{color:var(--muted);font-size:16px}

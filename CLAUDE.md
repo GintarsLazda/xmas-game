@@ -14,6 +14,7 @@ css/
   host.css              TV: tabula, punkti, jautājums, QR logs, iestatījumi
   show.css              izloze, rezultāti, bungas, konfeti
   phone.css             telefons (poga, forma) un vadītāja pults / logs
+  help.css              instrukcijas lapa (?help)
 js/
   main.js               ieejas punkts: izvēlas režīmu pēc URL un ielādē tikai tā kodu (dynamic import)
   config.js             visas konstantes: glabātuves atslēgas, krāsas, limiti, laiki (TIMING)
@@ -23,6 +24,7 @@ js/
   net/peer.js           PeerJS iestatījumi un makeClient (telefona / pults savienojums, kas pats atjaunojas)
   vendor/               PeerJS 1.5.5 un qrcode-generator 1.4.4 (MIT) – iebūvēti, nevis no CDN; nelabo
   landing.js            sākumlapa
+  help.js               instrukcijas lapa (?help): viss saturs SECTIONS masīvā; mainot spēli, atjauno arī to
   player.js             komandas telefons
   remote.js             vadītāja pults (telefons) un vadītāja logs (šis dators)
   host/                 TV / vadītājs
@@ -55,6 +57,8 @@ Cikliskie importi starp `host/*` moduļiem ir apzināti: funkcijas tiek sauktas 
   Telefons glabā `{id, name}` atslēgā `xmasTeam2_<peerId>` un pēc pārlādes pievienojas atpakaļ ar `re:true`.
 - `index.html?join=<peerId>&k=<key>` → **vadītāja pults** (`remoteMain`). Redz atbildes un var vadīt spēli.
 - `index.html?presenter=1` → **vadītāja logs** tajā pašā datorā (`remoteMain(..., local=true)`): tas pats pults UI, bet sazinās ar TV logu caur `BroadcastChannel('xmasPresenter_v1')`, nevis PeerJS. Taustiņi strādā arī tajā.
+- `index.html?help` → **Instrukcija** (`helpMain`): kam spēle domāta, sagatavošana, gaita, taustiņi, problēmas. Bez atbildēm,
+  tāpēc droši arī telefoniem; saites no sākumlapas, telefona pieteikšanās un Iestatījumiem (`helpUrl()`). Tēma – no vadītāja glabātuves.
 - `index.html?inactive` → cilne apturēta: ja tajā pašā pārlūkā atver vēl vienu vadītāja cilni, vecākā saņem `{t:'hostHere'}` un pāriet uz šo ekrānu, lai divas cilnes nevadītu spēli (un nerādītu rezultātus) reizē.
 - `&ps=host:port` → izmanto lokālu PeerJS serveri (tikai testiem). Bez tā izmanto PeerJS bezmaksas mākoni (0.peerjs.com).
 

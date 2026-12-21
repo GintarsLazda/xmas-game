@@ -3,6 +3,8 @@
 Viktorīna "Savas spēles" stilā: jautājumu tabula uz TV, komandu telefoni kā pogas, vadītāja pults telefonā.
 Iestatījumos var izvēlēties izskatu: Neons, Studija, Papīrs vai 🎄 Ziemassvētku edition.
 
+Pilna instrukcija spēlētājiem un vadītājam: `…/?help` (saite **📖 Instrukcija** sākumlapā, telefonā un Iestatījumos).
+
 ## Palaišana
 1. Publicē repo ar GitHub Pages (Settings → Pages → `main` / root).
 2. Atver `https://<lietotājs>.github.io/<repo>/?host` klēpjdatorā, kas pieslēgts TV (pēc pirmās reizes tajā pašā pārlūkā pietiek ar adresi bez `?host`). Citās ierīcēs adrese bez `?host` rāda tikai aicinājumu noskenēt QR kodu.

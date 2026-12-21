@@ -1,7 +1,7 @@
 /* Komandas telefons (?join=<peerId>): nosaukums → „Gatavi!” → gaida sākumu → liela poga */
 import { h, mount } from './lib/dom.js';
 import { lsGet, lsSet } from './lib/storage.js';
-import { rand, medal, cleanName, vibrate } from './lib/util.js';
+import { rand, medal, cleanName, vibrate, helpUrl } from './lib/util.js';
 import { makeClient } from './net/peer.js';
 import { applyTheme, brandEl, isXmas } from './lib/theme.js';
 import { STORAGE, MAX_NAME, TIMING } from './config.js';
@@ -83,7 +83,8 @@ export function playerMain(hostId){
       h('div',{style:'margin-top:24px'}, brandEl('40px')),
       h('div',{class:'msg',text:'Ievadiet savas komandas nosaukumu'}),
       h('div',{class:'joinform'}, inp, btn, err),
-      cancel);
+      cancel,
+      h('a',{class:'helplink', href: helpUrl(), target:'_blank', rel:'noopener'}, '📖 Kā spēlēt?'));
   }
   function show(name, node){ screen = name; mount(node); }
 

@@ -6,7 +6,9 @@ import { STORAGE } from './config.js';
 import { brandEl } from './lib/theme.js';
 
 async function main(){
-  if (params.has('inactive')){
+  if (params.has('help')){
+    (await import('./help.js')).helpMain();
+  } else if (params.has('inactive')){
     // šī cilne apturēta, jo spēle atvērta citā cilnē / logā
     mount(h('div', {class:'ph', style:'justify-content:center;gap:18px'},
       brandEl('56px'),
