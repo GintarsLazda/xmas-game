@@ -21,8 +21,6 @@
 .finlist{display:flex;flex-direction:column;gap:10px;width:100%}
 .finrow{display:grid;grid-template-columns:clamp(50px,7vw,100px) 1fr auto;align-items:center;gap:14px;padding:10px 20px;border-radius:14px;
   background:var(--bg2);border-left:10px solid var(--c);font-size:clamp(20px,2.6vw,40px);font-weight:800;text-align:left}
-.finrow.new{animation:slidein .7s cubic-bezier(.2,1.4,.4,1) both}
-@keyframes slidein{from{transform:translateX(-80px);opacity:0}to{transform:none;opacity:1}}
 .finrow .pt{color:var(--gold)}
 .champpts{font-size:clamp(24px,3vw,48px);font-weight:800;color:var(--gold)}
 

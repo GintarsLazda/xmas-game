@@ -69,8 +69,8 @@ atskaite 5…1 un uzvarētājs ar 🎉 uz TV, telefoniem un vadītāja logā (`s
 „Jauna spēle” vai visu komandu noņemšana to atiestata. Enter / klikšķis / vadītāja loga „Uz tabulu →” aizver uzreiz, citādi pēc 6 s.
 
 ## Rezultāti
-Uzreiz pēc tam, kad aizvērts pēdējais jautājums (vai vadītājs spiež „🏆 Rezultāti”), `startFinale()` (ja rezultāti jau rāda, otrreiz nesākas): komandas atklātas no pēdējās vietas
-uz augšu, tad viena bungu rīboņa un čempions(-i) ar 🏆 un konfeti (`state.final = {rows, shown, drum, champ}`, vienādi punkti = vienāda vieta).
+Uzreiz pēc tam, kad aizvērts pēdējais jautājums (vai vadītājs spiež „🏆 Rezultāti”), `startFinale()` (ja rezultāti jau rāda, otrreiz nesākas): uzreiz viena bungu rīboņa (2,6 s),
+tad čempions(-i) ar 🏆 un konfeti, un zem tiem visas pārējās vietas reizē (vietas pa vienai netiek atklātas) (`state.final = {rows, shown, drum, champ}`, vienādi punkti = vienāda vieta).
 Uzvaras dziesma: vadītājs Iestatījumos ievelk/izvēlas savu audio failu; tas glabājas tikai pārlūka IndexedDB
 (`xmasGame/files/song`), sākuma laiks `H.songStart`. Atskaņo caur Web Audio (tikai skaņa, bez video). YouTube netiek
 izmantots: tā noteikumi neļauj atskaņot tikai skaņu. Repo nedrīkst likt autortiesību aizsargātu mūziku. Bez faila skan fanfaras.

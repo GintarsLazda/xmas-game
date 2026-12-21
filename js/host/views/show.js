@@ -31,7 +31,7 @@ export function finaleEl(){
           h('div', {class:'champpts', text: champs[0].score + ' punkti'}))
       : fin.drum ? h('div', {class:'drum', text:'🥁'}) : null,
     h('div', {class:'finlist'}, shown.map((x, n) =>
-      h('div', {class:'finrow' + (n === 0 && !fin.champ ? ' new' : ''), style:'--c:' + T[x.i].color},
+      h('div', {class:'finrow', style:'--c:' + T[x.i].color},
         h('span', {text:medal(x.place)}), h('span', {text:T[x.i].name}), h('span', {class:'pt', text:String(x.score)})))),
     fin.champ && !presenterOn() ? h('div', {class:'keys', text:'Esc – uz tabulu · M – mūzika pauze/turpināt'}) : null));
   return fin.champ ? confetti(el, {loop: true, emoji: ['🎉','🎊','✨','🏆','⭐','🎄']}) : el;

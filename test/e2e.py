@@ -80,7 +80,10 @@ async def main():
         w = ['Rūķi','Brieži'].index(winner)
         await host.click('.cell >> nth=0')
         await players[w].wait_for_selector('.buzz.win', timeout=5000)
-        assert 'Izlozes balva' in await players[w].inner_text('.msg')
+        assert 'Izlozes balva' in await players[w].inner_text('.msg') and await players[w].inner_text('.buzz') == '🎤'
+        await players[w].dispatch_event('.buzz','pointerdown')       # pressing own locked button changes nothing
+        await asyncio.sleep(0.3)
+        assert await host.locator('.order span').count() == 0
         assert 'izlozes balva' in await players[1-w].inner_text('.msg')
         await players[1-w].dispatch_event('.buzz','pointerdown')   # ignored: only the winner answers
         await asyncio.sleep(0.3)
@@ -134,14 +137,14 @@ async def main():
         rm.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
         await rm.click('text=🏆 Rādīt rezultātus')
         await host.wait_for_selector('.fin', timeout=5000)
-        assert await host.query_selector('.fin .drum') is None, 'no drumroll at the start'
-        await host.wait_for_selector('.finrow', timeout=6000)
-        await players[0].wait_for_selector('text=2. vieta', timeout=5000)
-        await host.screenshot(path='test/screens/s_fin_row.png')
-        await players[0].screenshot(path='test/screens/p0_fin_place.png')
-        await host.wait_for_selector('.fin .drum', timeout=5000)   # the single drumroll, right before the champion
+        # straight to the single drumroll, no places revealed before the champion
+        assert await host.query_selector('.fin .drum') is not None, 'drumroll right away'
+        assert await host.query_selector('.finrow') is None, 'no places before the champion'
         await host.screenshot(path='test/screens/s_fin_drum.png')
-        await host.wait_for_selector('.fin .wname', timeout=12000)
+        await host.wait_for_selector('.fin .wname', timeout=6000)
+        await players[0].wait_for_selector('text=2. vieta', timeout=5000)
+        assert await host.locator('.finrow').count() == 1   # other places under the champion
+        await players[0].screenshot(path='test/screens/p0_fin_place.png')
         champ = await host.inner_text('.fin .wname'); print('champion:', champ)
         assert champ == 'Brieži', champ
         await players[1].wait_for_selector('text=Jūs esat čempioni', timeout=5000)

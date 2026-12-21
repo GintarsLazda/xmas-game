@@ -17,6 +17,8 @@
 .buzz.wait{background:#5a6a62}
 .buzz.early{background:#a35a00}
 .buzz:active{transform:translateY(6px)}
+.buzz.locked{cursor:default;pointer-events:none}   /* bloķēta: spiest nevar (izlozes balva / jau atbild) */
+.buzz.locked:active{transform:none}
 
 /* ---------- vadītāja pults (telefons) un vadītāja logs (.pc, Mac ekrāns) ---------- */
 .rm{padding:14px;display:flex;flex-direction:column;gap:12px;max-width:600px;margin:0 auto}

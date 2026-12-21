@@ -1,10 +1,11 @@
-/* Rezultāti spēles beigās: vietas no pēdējās uz augšu, tad viena bungu rīboņa un čempions(-i) ar dziesmu */
+/* Rezultāti spēles beigās: uzreiz bungu rīboņa, tad čempions(-i) ar dziesmu un zem tiem pārējās vietas */
 import { H, st, ranking, resetQuestion } from './state.js';
-import { drumroll, fanfare, revealSound, playSong, stopSong } from './audio.js';
+import { drumroll, fanfare, playSong, stopSong } from './audio.js';
 import { broadcast } from './network.js';
 import { refresh } from './render.js';
 import { endDraw } from './draw.js';
 
+const DRUM_SEC = 2.6;
 let timer = null;
 const update = () => { broadcast(); refresh(); };
 
@@ -14,29 +15,17 @@ export function startFinale(){
   if (st.draw) endDraw();
   resetQuestion();
   const rows = ranking();
-  st.fin = {rows, shown: 0, others: rows.filter(x => x.place > 1).length, drum: false, champ: false};
+  const others = rows.filter(x => x.place > 1).length;
+  st.fin = {rows, shown: 0, others, drum: true, champ: false};
   st.view = 'game'; st.showJoin = false;
+  drumroll(DRUM_SEC);
   update();
-
-  const champion = () => {
+  timer = setTimeout(() => {
     if (!st.fin) return;
-    Object.assign(st.fin, {drum: false, champ: true});
+    Object.assign(st.fin, {drum: false, champ: true, shown: others});   // čempions + visas pārējās vietas reizē
     if (!playSong(H.songStart)) fanfare();
     update();
-  };
-  const next = () => {
-    const fin = st.fin;
-    if (!fin) return;
-    fin.drum = false;
-    if (fin.shown < fin.others){          // nākamā vieta (no pēdējās)
-      fin.shown++; revealSound(); update();
-      timer = setTimeout(next, fin.shown < fin.others ? 2200 : 1400);
-    } else {                               // vienīgā bungu rīboņa – tieši pirms čempiona
-      fin.drum = true; drumroll(2.6); update();
-      timer = setTimeout(champion, 2600);
-    }
-  };
-  timer = setTimeout(next, 1800);
+  }, DRUM_SEC * 1000);
 }
 
 export function endFinale(){

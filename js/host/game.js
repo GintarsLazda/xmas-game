@@ -39,6 +39,7 @@ export function buzz(i){
   if (!(i >= 0 && i < H.teams.length)) return;
   if (G.phase === 'reading'){ G.early.add(i); return; }                       // par agru → sods
   if (G.phase !== 'open' && G.phase !== 'answering') return;
+  if (G.bonus || i === G.answering) return;                                   // izlozes balva / jau atbild – poga bloķēta
   if (G.blocked.has(i) || G.order.some(o => o.team === i)) return;
   if (G.early.has(i) && now - G.openAt < TIMING.earlyPenaltyMs) return;
   G.order.push({team: i, ms: Math.round(now - G.openAt)});

@@ -89,6 +89,7 @@ export function playerMain(hostId){
   function press(e){
     e.preventDefault(); keepAwake();
     if (!S || myTeam==null) return;
+    if (S.phase==='answering' && (S.bonus || S.answering===myTeam)) return;   // poga bloķēta – nekas nav jāspiež
     client.send({t:'buzz'});
     vibrate(40);
     if (S.phase==='reading'){ earlyUntil = Date.now()+TIMING.earlyPenaltyMs; earlyQid = S.qid; render(); setTimeout(render, TIMING.earlyPenaltyMs+50); }
@@ -161,10 +162,14 @@ export function playerMain(hostId){
       else { cls='go'; label='SPIED!'; msg='Spiediet, ja zināt atbildi!'; }
     }
     else if (S.phase==='answering'){
-      if (S.answering===me){ cls='win'; label='JŪS!'; msg = S.bonus ? '🎉 Izlozes balva – jūs atbildat pirmie!' : 'Jūs atbildat pirmie!'; }
+      if (S.answering===me){
+        cls='win locked';
+        if (S.bonus){ label='🎤'; msg='🎉 Izlozes balva – nekas nav jāspiež, sakiet atbildi!'; }
+        else { label='JŪS!'; msg='Jūs atbildat pirmie! Sakiet atbildi'; }
+      }
       else {
         const pos = S.order.findIndex(o=>o.team===me);
-        cls=''; label = pos>0 ? (pos+1)+'.' : '…';
+        cls = S.bonus ? 'locked' : ''; label = S.bonus ? '🔒' : pos>0 ? (pos+1)+'.' : '…';
         msg = 'Atbild: ' + S.teams[S.answering].name + (S.bonus ? ' (izlozes balva)' : '');
       }
     }
