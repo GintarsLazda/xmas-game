@@ -31,3 +31,6 @@
 .rgrid button{padding:12px 0;font-weight:800;color:var(--accent)}
 .rm.pc{max-width:900px;padding:24px}
 .rm.pc .q{font-size:26px} .rm.pc .a{font-size:34px} .rm.pc .big button{font-size:26px}
+/* gari komandu nosaukumi bez atstarpēm nedrīkst izstiept telefona ekrānu */
+.ph h1,.ph .hdr span,.ph .msg{overflow-wrap:anywhere}
+.ph .hdr span:first-child{min-width:0;margin-right:10px}

@@ -15,16 +15,22 @@ export function remoteMain(hostId, key, local){
     if (!('BroadcastChannel' in window)){ status = tk('Šis pārlūks neatbalsta vadītāja logu.'); client = {send(){return false;}}; }
     else {
       const bc = new BroadcastChannel(PRESENTER_CHANNEL);
-      bc.onmessage = e => { const d = e.data; if (d && d.t==='host'){ online=true; S=d; applyTheme(S.theme); render(); } };
+      let seen = 0;   // pēdējā ziņa no spēles loga; ja tas aizvērts – atkal gaidām
+      bc.onmessage = e => { const d = e.data; if (!d) return; seen = performance.now(); if (d.t==='host'){ online=true; S=d; applyTheme(S.theme); render(); } };
       const hello = () => bc.postMessage({t:'hello'});
-      hello(); setInterval(()=>{ if (S) bc.postMessage({t:'ping'}); else hello(); }, TIMING.presenterPingMs);
+      hello(); setInterval(()=>{
+        if (S && performance.now() - seen > TIMING.presenterTimeoutMs){ S = null; online = false; render(); }
+        if (S) bc.postMessage({t:'ping'}); else hello();
+      }, TIMING.presenterPingMs);
       window.addEventListener('pagehide', ()=>{ try{ bc.postMessage({t:'bye'}); }catch(e){} });
       client = { send(d){ bc.postMessage(d); return true; } };
       const setTitle = () => { document.title = t('Vadītāja logs') + ' – ' + appName(); };
       setTitle(); onLangChange(setTitle);
       document.addEventListener('keydown', e=>{
-        if (!S || isTyping(e)) return;
+        if (!S || isTyping(e) || e.metaKey || e.ctrlKey || e.altKey) return;
         const k = e.key.toLowerCase();
+        const screen = S.draw || S.final || (S.tb && (S.tb.intro || S.tb.hug));   // izloze / rezultāti / neizšķirtā ekrāni – kā uz TV
+        if (screen){ if (k==='enter' || k===' ' || k==='escape'){ e.preventDefault(); if (!(S.final && k!=='escape')) ctl('board'); } return; }
         if (k==='enter' || k==='p') ctl('ok');
         else if (k==='n' || k==='backspace') ctl('bad');
         else if (k==='a') ctl('reveal');

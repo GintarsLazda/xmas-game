@@ -60,9 +60,11 @@ Cikliskie importi starp `host/*` moduļiem ir apzināti: funkcijas tiek sauktas 
 - `index.html?join=<peerId>` → **komandas telefons** (`playerMain`). Ievada nosaukumu → „Gatavi!” → gaida spēles sākumu (`started`) → poga.
   Telefons glabā `{id, name}` atslēgā `xmasTeam2_<peerId>` un pēc pārlādes pievienojas atpakaļ ar `re:true`.
 - `index.html?join=<peerId>&k=<key>` → **vadītāja pults** (`remoteMain`). Redz atbildes un var vadīt spēli.
-- `index.html?presenter=1` → **vadītāja logs** tajā pašā datorā (`remoteMain(..., local=true)`): tas pats pults UI, bet sazinās ar TV logu caur `BroadcastChannel('xmasPresenter_v1')`, nevis PeerJS. Taustiņi strādā arī tajā.
+- `index.html?presenter=1` → **vadītāja logs** tajā pašā datorā (`remoteMain(..., local=true)`): tas pats pults UI, bet sazinās ar TV logu caur `BroadcastChannel('xmasPresenter_v1')`, nevis PeerJS. Taustiņi strādā arī tajā (ne ar Cmd/Ctrl/Alt). Spēles logs atbild uz `ping` ar `alive`; ja 5 s nav ziņu, vadītāja logs atkal gaida.
 - `index.html?help` → **Instrukcija** (`helpMain`): kam spēle domāta, sagatavošana, gaita, taustiņi, problēmas. Bez atbildēm,
   tāpēc droši arī telefoniem; saites no sākumlapas, telefona pieteikšanās un Iestatījumiem (`helpUrl()`). Tēma – no vadītāja glabātuves.
+  Saites uz instrukciju no spēles ir `target=_blank` ar `rel=opener`: „← Uz spēli” aizver instrukcijas cilni un atgriežas atvērējā
+  (atverot spēli vēlreiz, vecā spēles cilne apstātos). Telefons saitē padod izskatu (`&theme=`).
 - `index.html?inactive` → cilne apturēta: ja tajā pašā pārlūkā atver vēl vienu vadītāja cilni, vecākā saņem `{t:'hostHere'}` un pāriet uz šo ekrānu, lai divas cilnes nevadītu spēli (un nerādītu rezultātus) reizē.
 - `&ps=host:port` → izmanto lokālu PeerJS serveri (tikai testiem). Bez tā izmanto PeerJS bezmaksas mākoni (0.peerjs.com).
 

@@ -25,14 +25,17 @@ function block(b){
   return null;
 }
 
-/* Ja instrukcija atvērta jaunā cilnē no spēles, „Uz spēli” aizver šo cilni (atgriežas spēlē).
-   Atverot spēli vēl vienā cilnē, vecā spēles cilne apstātos. */
+/* Ja instrukcija atvērta jaunā cilnē no spēles (iestatījumi, telefons), „Uz spēli” aizver šo cilni un atgriežas spēlē.
+   Atverot spēli vēl vienā cilnē, vecā spēles cilne apstātos, bet telefons zaudētu ?join saiti. */
 function backToGame(e){
-  if (history.length > 1) return;          // atvērta tajā pašā cilnē – ejam uz saiti
+  const op = window.opener;
+  if (!op || op.closed) return;            // atvērta tieši (piem., no sākumlapas) – ejam uz saiti
   e.preventDefault();
+  try{ op.focus(); }catch(err){}
   window.close();
-  setTimeout(() => { location.href = e.target.href; }, 300);   // ja pārlūks neļauj aizvērt
 }
+/** Satura saites ritina, nepievienojot vēsturi */
+function jump(e, id){ e.preventDefault(); document.getElementById(id)?.scrollIntoView({behavior:'smooth'}); }
 
 function render(){
   const sections = CONTENT[getLang()](ctx);
@@ -42,14 +45,14 @@ function render(){
     h('div', {class:'help-top'}, brandEl('44px'), h('div', {class:'grow'}), langSwitch(), h('a', {class:'btnlink', href: back, onclick: backToGame}, t('← Uz spēli'))),
     h('h1', {text:t('Instrukcija')}),
     h('nav', {class:'toc', 'aria-label':t('Saturs')}, h('b', {text:t('Saturs')}),
-      h('ol', {}, sections.map(s => h('li', {}, h('a', {href:'#' + s.id, text:s.title}))))),
+      h('ol', {}, sections.map(s => h('li', {}, h('a', {href:'#' + s.id, text:s.title, onclick: e => jump(e, s.id)}))))),
     sections.map(s => h('section', {class:'panel', id:s.id}, h('h2', {text:s.title}), s.blocks.map(block))),
     h('p', {class:'muted', style:'text-align:center', text:t('Lai jauka spēle! 🎉')})));
 }
 
 export function helpMain(){
   const host = lsGet(STORAGE.host, null);
-  applyTheme(host && host.theme);
+  applyTheme(params.get('theme') || (host && host.theme));   // telefoniem izskats nāk saitē (tiem nav vadītāja datu)
   render();
   onLangChange(render);
   if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();

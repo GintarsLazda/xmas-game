@@ -1,6 +1,6 @@
 /* Iestatījumi (redz tikai vadītājs, pirms spēles): komandas, noteikumi, uzvaras dziesma, pults, jautājumi */
 import { h, mount, qrSvg } from '../../lib/dom.js';
-import { H, st, save, clone, syncScores, isOnline, gameInProgress } from '../state.js';
+import { H, st, save, clone, syncScores, isOnline, gameInProgress, remapUsed } from '../state.js';
 import { DEFAULT_CATEGORIES } from '../../data/questions.js';
 import { MAX_NAME, MAX_SONG_BYTES, MAX_QUESTIONS } from '../../config.js';
 import { fmtTime, parseTime, helpUrl } from '../../lib/util.js';
@@ -28,7 +28,7 @@ export function renderSetup(){
         h('button', {class:'gold', onclick: startGame}, t('▶ Uz spēli')),
         h('button', {onclick: openPresenter}, t('🖥 Atvērt vadītāja logu')),
         h('button', {onclick: () => { st.askNew = 'new'; renderSetup(); }}, t('↺ Jauna spēle')),
-        h('a', {class:'btn', href: helpUrl(), target:'_blank', rel:'noopener'}, t('📖 Instrukcija'))),
+        h('a', {class:'btn', href: helpUrl(), target:'_blank', rel:'opener'}, t('📖 Instrukcija'))),
       themePanel(),
       h('div', {class:'panel', id:'teamsPanel'}, ...teamsPanelKids()),
       rulesPanel(), songPanel(), remotePanel(), questionsPanel(), tiebreakPanel(),
@@ -64,7 +64,7 @@ function teamsPanelKids(){
       h('span', {class:'dot ' + (isOnline(tm) ? 'on' : 'off'), title: isOnline(tm) ? t('Telefons pievienots') : t('Nav pievienots')}),
       h('input', {value:tm.name, maxlength:MAX_NAME, oninput: e => { tm.name = e.target.value; save(); broadcast(); }}),
       h('input', {type:'color', value:tm.color, oninput: e => { tm.color = e.target.value; save(); broadcast(); }}),
-      h('input', {type:'number', value:H.scores[i] || 0, step:100, oninput: e => { H.scores[i] = +e.target.value || 0; save(); broadcast(); }}),
+      h('input', {type:'number', value:H.scores[i] || 0, step:100, oninput: e => { H.scores[i] = +e.target.value || 0; st.tbWinner = null; save(); broadcast(); }}),
       h('button', {class:'bad', title:t('Noņemt komandu'), onclick: () => { if (confirm(t('Noņemt komandu "{name}"?', {name: tm.name}))) removeTeams([i]); }}, '✕'))),
   ];
 }
@@ -158,13 +158,13 @@ function questionsPanel(){
           if (c.qs.length >= MAX_QUESTIONS){ err.textContent = t('Vienā tēmā var būt ne vairāk kā {max} jautājumi.', {max: MAX_QUESTIONS}); return; }
           edit(() => c.qs.push([(c.qs.length + 1) * 100, '', '']))();
         }}, t('+ Jautājums')),
-        h('button', {class:'bad', disabled: H.cats.length <= 1, onclick: () => { if (confirm(t('Dzēst tēmu "{name}"?', {name: c.name}))) edit(() => { H.cats.splice(ci, 1); H.used = {}; })(); }}, t('Dzēst tēmu'))),
+        h('button', {class:'bad', disabled: H.cats.length <= 1, onclick: () => { if (confirm(t('Dzēst tēmu "{name}"?', {name: c.name}))) edit(() => { H.cats.splice(ci, 1); remapUsed((c, r) => c === ci ? null : [c > ci ? c - 1 : c, r]); })(); }}, t('Dzēst tēmu'))),
       c.qs.map((q, ri) => h('div', {class:'qrow'},
         h('input', {type:'number', value:q[0], step:100, oninput: e => { q[0] = +e.target.value || 0; save(); }}),
         h('textarea', {rows:2, placeholder:t('Jautājums'), value:q[1], oninput: e => { q[1] = e.target.value; save(); }}),
         h('div', {style:'display:flex;gap:6px'},
           h('input', {class:'ans', placeholder:t('Atbilde'), value:q[2], style:'flex:1;min-width:0', oninput: e => { q[2] = e.target.value; save(); }}),
-          h('button', {title:t('Dzēst jautājumu'), disabled: c.qs.length <= 1, onclick: edit(() => { c.qs.splice(ri, 1); H.used = {}; })}, '✕')))),
+          h('button', {title:t('Dzēst jautājumu'), disabled: c.qs.length <= 1, onclick: edit(() => { c.qs.splice(ri, 1); remapUsed((cc, r) => cc !== ci ? [cc, r] : r === ri ? null : [cc, r > ri ? r - 1 : r]); })}, '✕')))),
       err); }));
 }
 

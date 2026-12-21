@@ -19,13 +19,14 @@ export function playerMain(hostId){
 
   let S = null, online=false, status=tk('Savienojas…');
   let myTeam = null, editing = false, joining = false, pendingName = '', joinErr = '', joinTimer = null, draft = null;
+  let rejoinUntil = 0;   // pēc pārlādes / atkārtota savienojuma brīdi gaida, kamēr TV atpazīst komandu (formu nerāda)
   let pressedKey = null, earlyUntil = 0, earlyQid = null, penaltyQid = null, lastAnswering = null;
   const inPenalty = () => S && S.phase==='open' && S.qid===penaltyQid && Date.now()<earlyUntil;
   let wakeLock = null;
   let screen = null, form = null, wonDraw = false, finBuzz = '';
 
   const client = makeClient(hostId,
-    c => { online=true; if (ident.name) c.send({t:'join', id:ident.id, name:ident.name, re:true}); render(); },
+    c => { online=true; if (ident.name){ rejoinUntil = Date.now() + 3000; setTimeout(render, 3100); c.send({t:'join', id:ident.id, name:ident.name, re:true}); } render(); },
     d => {
       if (!d) return;
       if (d.t==='state'){ S=d; applyTheme(S.theme); onState(); render(); }
@@ -36,6 +37,7 @@ export function playerMain(hostId){
   function onState(){
     const mine = (S.me!=null && S.teams[S.me]) || null;
     myTeam = mine ? S.me : null;
+    if (mine) rejoinUntil = 0;
     if (mine){
       if (joining && mine.name.toLowerCase()===pendingName.toLowerCase()){ joining=false; editing=false; joinErr=''; draft=null; clearTimeout(joinTimer); }
       if (ident.name !== mine.name){ ident.name = mine.name; saveIdent(); }
@@ -85,7 +87,7 @@ export function playerMain(hostId){
       h('div',{class:'msg',text:t('Ievadiet savas komandas nosaukumu')}),
       h('div',{class:'joinform'}, inp, btn, err),
       cancel,
-      h('a',{class:'helplink', href: helpUrl(), target:'_blank', rel:'noopener'}, t('📖 Kā spēlēt?')),
+      h('a',{class:'helplink', href: helpUrl(S && S.theme), target:'_blank', rel:'opener'}, t('📖 Kā spēlēt?')),
       langSwitch());
   }
   function show(name, node){ screen = name; mount(node); }
@@ -106,6 +108,10 @@ export function playerMain(hostId){
         brandEl('40px'), h('div',{class:'spin'}), h('div',{class:'msg',text:t(status)}), langSwitch()));
       return;
     }
+    if (myTeam==null && !editing && Date.now() < rejoinUntil){
+      show('spin', h('div',{class:'ph', style:'justify-content:center'}, brandEl('40px'), h('div',{class:'spin'}), h('div',{class:'msg',text:t('Savienojas…')})));
+      return;
+    }
     if (myTeam==null || editing){
       // formu nepārzīmē, kamēr tajā raksta – atjauno tikai pogu un kļūdu
       if (screen!=='form'){ show('form', buildForm()); setTimeout(()=>{ try{ form.inp.focus(); }catch(e){} }, 50); }
@@ -116,7 +122,7 @@ export function playerMain(hostId){
       return;
     }
     const me=myTeam, tm=S.teams[me];
-    const rename = h('button',{class:'link', onclick:()=>{ editing=true; draft=tm.name; render(); }},t('Mainīt nosaukumu'));
+    const rename = h('button',{class:'link', onclick:()=>{ editing=true; joinErr=''; draft=tm.name; render(); }},t('Mainīt nosaukumu'));
     if (!S.started){
       show('wait', h('div',{class:'ph', style:'justify-content:center;gap:20px'},
         h('div',{style:'font-size:64px',text:'✅'}),

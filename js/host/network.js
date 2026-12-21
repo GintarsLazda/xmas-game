@@ -65,7 +65,7 @@ export function publicState(conn){
     bonus: G.bonus,                                  // izlozes uzvarētājs atbild pirmais (bez pogas)
     firstAnswer: bonusTeam() >= 0 ? bonusTeam() : null,   // kurai komandai vēl ir šīs tiesības
     val: G.tb != null ? '⚔️' : q ? q[0] : null,
-    cat: G.tb == null && G.c != null ? H.cats[G.c].name : null,
+    cat: G.tb == null && G.c != null && H.cats[G.c] ? H.cats[G.c].name : null,
     tbq: G.tb != null ? [G.tb + 1, tiebreakQuestions().length] : null,   // izšķirošais jautājums n/no (teksts – katras ierīces valodā)
     tb: st.tb ? {teams: st.tb.teams, n: st.tb.n + 1, of: tiebreakQuestions().length, intro: st.tb.intro, hug: !!st.tb.hug} : null,
   };
@@ -124,6 +124,7 @@ export function initPresenterChannel(){
     // spēle atvērta vēl vienā cilnē šajā pārlūkā → šī (vecākā) cilne apstājas, lai abas nevadītu spēli reizē
     if (d.t === 'hostHere'){ location.replace(baseUrl() + '?inactive'); return; }
     if (d.t === 'hello' || d.t === 'ping' || d.t === 'ctl') presenterSeen = performance.now();
+    if (d.t === 'ping') channel.postMessage({t: 'alive'});   // vadītāja logs zina, ka spēles logs vēl atvērts
     if (d.t === 'bye') presenterSeen = 0;
     if (d.t === 'hello') channel.postMessage(remoteState());
     else if (d.t === 'ctl') handleCtl(d);

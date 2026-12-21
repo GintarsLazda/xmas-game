@@ -52,7 +52,13 @@ export function qKey(c, r){ return c + '-' + r; }
 export function curQ(){
   const G = st.G;
   if (G.tb != null){ const t = H.tiebreak.filter(q => q && String(q[0] || '').trim())[G.tb]; return t ? [0, t[0], t[1]] : null; }
-  return G.c == null ? null : H.cats[G.c].qs[G.r];
+  return G.c == null ? null : (H.cats[G.c] && H.cats[G.c].qs[G.r]) || null;
+}
+/** Izspēlēto jautājumu atslēgas pēc tēmas / jautājuma dzēšanas: f(c, r) → [c, r] jaunajā vietā vai null (dzēsts) */
+export function remapUsed(f){
+  const u = {};
+  for (const k of Object.keys(H.used)){ const [c, r] = k.split('-').map(Number); const n = f(c, r); if (n) u[qKey(n[0], n[1])] = true; }
+  H.used = u;
 }
 export function allUsed(){ return H.cats.every((c, ci) => c.qs.every((_, ri) => H.used[qKey(ci, ri)])); }
 export function gameInProgress(){ return H.scores.some(x => x) || Object.keys(H.used).length > 0; }

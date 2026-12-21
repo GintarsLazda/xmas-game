@@ -43,6 +43,7 @@ export function buzz(i){
   if (G.phase === 'reading'){ G.early.add(i); return; }                       // par agru → sods
   if (G.phase !== 'open' && G.phase !== 'answering') return;
   if (G.bonus || i === G.answering) return;                                   // izlozes balva / jau atbild – poga bloķēta
+  if (G.tb != null && !(st.tb && st.tb.teams.includes(i))) return;            // izšķirošajā spēlē tikai neizšķirtās (arī ja kāda pievienojas tagad)
   if (G.blocked.has(i) || G.order.some(o => o.team === i)) return;
   if (G.early.has(i) && now - G.openAt < TIMING.earlyPenaltyMs) return;
   G.order.push({team: i, ms: Math.round(now - G.openAt)});
@@ -68,7 +69,8 @@ export function wrong(){
   const q = curQ(), i = G.answering;
   if (H.minus && G.tb == null) H.scores[i] = (H.scores[i] || 0) - q[0];
   G.blocked.add(i); useBonus(); save();
-  if (G.blocked.size >= H.teams.length){ reveal(); return; }   // visas kļūdījās → atbilde automātiski
+  const canAnswer = j => !G.blocked.has(j) && (G.tb == null || (st.tb && st.tb.teams.includes(j)));
+  if (!H.teams.some((_, j) => canAnswer(j))){ reveal(); return; }   // visas kļūdījās → atbilde automātiski
   // pogas atveras no jauna pārējām komandām
   Object.assign(G, {phase: 'open', order: [], answering: null, early: new Set(), openAt: performance.now(), bonus: false});
   st.qid++;
@@ -91,5 +93,5 @@ export function toBoard(){
   if (G.phase === 'reveal') H.used[qKey(G.c, G.r)] = true;
   st.G = freshQuestion(); save();
   if (closedQ && allUsed()) startFinale();   // pēdējais jautājums aizvērts → uzreiz rezultāti (bez tukšas tabulas)
-  else update();
+  if (!st.fin && !st.tb) update();           // rezultāti nesākās (piem., nav komandu) – parāda tabulu
 }
