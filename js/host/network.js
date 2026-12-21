@@ -1,13 +1,13 @@
 /* TV tīkls: PeerJS "serveris" telefoniem un BroadcastChannel vadītāja logam tajā pašā datorā.
    Vienmēr tiek sūtīts pilns stāvoklis (nevis izmaiņas): telefoniem publicState, pultij/vadītāja logam remoteState. */
-import { H, st, teamConn, save, curQ, teamIdx, isOnline, qKey, allUsed } from './state.js';
+import { H, st, teamConn, save, curQ, teamIdx, isOnline, qKey, allUsed, bonusTeam } from './state.js';
 import { audioReady, songInfo, songPlaying } from './audio.js';
 import { joinTeam } from './teams.js';
 import { buzz } from './game.js';
 import { handleCtl } from './controls.js';
 import { refresh } from './render.js';
 import { peerOpts } from '../net/peer.js';
-import { rand } from '../lib/util.js';
+import { rand, baseUrl } from '../lib/util.js';
 import { PRESENTER_CHANNEL, TIMING } from '../config.js';
 
 let peer = null, peerOk = false, peerMsg = 'Savienojas ar serveri…', idRetries = 0;
@@ -59,6 +59,8 @@ export function publicState(conn){
     over: allUsed(),
     teams: H.teams.map((t, i) => ({name: t.name, color: t.color, score: H.scores[i] || 0, online: isOnline(t)})),
     phase: G.phase, order: G.order, blocked: [...G.blocked], answering: G.answering, chooser: H.chooser,
+    bonus: G.bonus,                                  // izlozes uzvarētājs atbild pirmais (bez pogas)
+    firstAnswer: bonusTeam() >= 0 ? bonusTeam() : null,   // kurai komandai vēl ir šīs tiesības
     val: q ? q[0] : null, cat: G.c != null ? H.cats[G.c].name : null,
   };
 }
@@ -113,6 +115,8 @@ export function initPresenterChannel(){
   const check = () => { const on = presenterOn(); if (on !== presenterWas){ presenterWas = on; refresh(); } };
   channel.onmessage = e => {
     const d = e.data; if (!d || typeof d !== 'object') return;
+    // spēle atvērta vēl vienā cilnē šajā pārlūkā → šī (vecākā) cilne apstājas, lai abas nevadītu spēli reizē
+    if (d.t === 'hostHere'){ location.replace(baseUrl() + '?inactive'); return; }
     if (d.t === 'hello' || d.t === 'ping' || d.t === 'ctl') presenterSeen = performance.now();
     if (d.t === 'bye') presenterSeen = 0;
     if (d.t === 'hello') channel.postMessage(remoteState());
@@ -120,5 +124,6 @@ export function initPresenterChannel(){
     check();
   };
   setInterval(check, 1000);
+  channel.postMessage({t: 'hostHere'});
   channel.postMessage(remoteState());   // ja vadītāja logs jau atvērts (piem., pēc pārlādes)
 }

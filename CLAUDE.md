@@ -51,6 +51,7 @@ Cikliskie importi starp `host/*` moduļiem ir apzināti: funkcijas tiek sauktas 
   Telefons glabā `{id, name}` atslēgā `xmasTeam2_<peerId>` un pēc pārlādes pievienojas atpakaļ ar `re:true`.
 - `index.html?join=<peerId>&k=<key>` → **vadītāja pults** (`remoteMain`). Redz atbildes un var vadīt spēli.
 - `index.html?presenter=1` → **vadītāja logs** tajā pašā datorā (`remoteMain(..., local=true)`): tas pats pults UI, bet sazinās ar TV logu caur `BroadcastChannel('xmasPresenter_v1')`, nevis PeerJS. Taustiņi strādā arī tajā.
+- `index.html?inactive` → cilne apturēta: ja tajā pašā pārlūkā atver vēl vienu vadītāja cilni, vecākā saņem `{t:'hostHere'}` un pāriet uz šo ekrānu, lai divas cilnes nevadītu spēli (un nerādītu rezultātus) reizē.
 - `&ps=host:port` → izmanto lokālu PeerJS serveri (tikai testiem). Bez tā izmanto PeerJS bezmaksas mākoni (0.peerjs.com).
 
 ## Tīkls
@@ -64,11 +65,11 @@ TV dators ir PeerJS "serveris" ar fiksētu ID `lvxmas-xxxxxxxx`. Telefoni ar to 
 
 ## Izloze
 Spēles sākumā (pirmais „▶ Uz spēli” / „Aiziet!”, kad visas komandas savienotas) `startDraw()` nejauši izvēlas komandu, kas izvēlas pirmo jautājumu:
-atskaite 5…1 un uzvarētājs ar 🎉 uz TV, telefoniem un vadītāja logā (`state.draw = {n, winner}`). Notiek vienreiz (`H.drawn`);
+atskaite 5…1 un uzvarētājs ar 🎉 uz TV, telefoniem un vadītāja logā (`state.draw = {n, winner}`). Uzvarētājs arī **pirmais atbild uz pirmo jautājumu** bez pogas spiešanas (`H.firstAnswer` = komandas id, jautājumā `G.bonus`, fāze uzreiz `answering`); pēc ✓/✗/atbildes parādīšanas tiesības beidzas, pēc ✗ pogas atveras pārējām. Notiek vienreiz (`H.drawn`);
 „Jauna spēle” vai visu komandu noņemšana to atiestata. Enter / klikšķis / vadītāja loga „Uz tabulu →” aizver uzreiz, citādi pēc 6 s.
 
 ## Rezultāti
-Kad aizvērts pēdējais jautājums (vai vadītājs spiež „🏆 Rezultāti”), `startFinale()`: komandas atklātas no pēdējās vietas
+Uzreiz pēc tam, kad aizvērts pēdējais jautājums (vai vadītājs spiež „🏆 Rezultāti”), `startFinale()` (ja rezultāti jau rāda, otrreiz nesākas): komandas atklātas no pēdējās vietas
 uz augšu, tad viena bungu rīboņa un čempions(-i) ar 🏆 un konfeti (`state.final = {rows, shown, drum, champ}`, vienādi punkti = vienāda vieta).
 Uzvaras dziesma: vadītājs Iestatījumos ievelk/izvēlas savu audio failu; tas glabājas tikai pārlūka IndexedDB
 (`xmasGame/files/song`), sākuma laiks `H.songStart`. Atskaņo caur Web Audio (tikai skaņa, bez video). YouTube netiek

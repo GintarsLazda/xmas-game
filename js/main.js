@@ -5,7 +5,13 @@ import { params } from './lib/util.js';
 import { STORAGE } from './config.js';
 
 async function main(){
-  if (params.get('presenter')){
+  if (params.has('inactive')){
+    // šī cilne apturēta, jo spēle atvērta citā cilnē / logā
+    mount(h('div', {class:'ph', style:'justify-content:center;gap:18px'},
+      h('div', {style:'font-size:64px', text:'🎄'}),
+      h('div', {class:'msg', text:'Spēle ir atvērta citā cilnē vai logā – šī cilne ir apturēta.'}),
+      h('button', {class:'gold', onclick: () => location.replace(location.pathname + '?host')}, 'Spēlēt šajā cilnē')));
+  } else if (params.get('presenter')){
     (await import('./remote.js')).remoteMain(null, null, true);
   } else if (typeof window.Peer !== 'function'){
     mount(h('div', {class:'setup'}, h('h2', {text:'Neizdevās ielādēt savienojuma bibliotēku'}),

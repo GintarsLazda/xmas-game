@@ -12,7 +12,8 @@ export function drawEl(){
   const el = h('div', {class:'overlay draw', onclick: () => { if (st.draw && st.draw.winner != null) endDraw(); }},
     h('div', {class:'drawbox'},
       h('div', {class:'drawtitle', text: DRAW_TITLE}),
-      w ? h('div', {class:'drawwin', style:'--c:' + w.color}, h('div', {class:'party', text:'🎉🥳🎉'}), h('div', {class:'wname', text:w.name}))
+      w ? h('div', {class:'drawwin', style:'--c:' + w.color}, h('div', {class:'party', text:'🎉🥳🎉'}), h('div', {class:'wname', text:w.name}),
+          h('div', {class:'champpts', text:'izvēlas pirmo jautājumu un atbild uz to pirmie'}))
         : h('div', {class:'count', text:String(draw.n)}),
       w && !presenterOn() ? h('div', {class:'keys', text:'Enter vai klikšķis – uz tabulu'}) : null));
   return w ? confetti(el) : el;

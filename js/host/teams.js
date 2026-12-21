@@ -39,7 +39,7 @@ export function removeTeams(idxs){
     H.teams.splice(i, 1); H.scores.splice(i, 1);
     if (H.chooser > i) H.chooser--;
   }
-  if (!H.teams.length) H.drawn = false;
+  if (!H.teams.length){ H.drawn = false; H.firstAnswer = null; }
   syncScores(); save(); broadcast(); refresh();
 }
 
@@ -49,6 +49,6 @@ export function resetGame(keepTeams){
   if (st.draw) endDraw();
   resetQuestion();
   if (!keepTeams) H.teams = [];
-  Object.assign(H, {scores: H.teams.map(() => 0), used: {}, chooser: 0, drawn: false});
+  Object.assign(H, {scores: H.teams.map(() => 0), used: {}, chooser: 0, drawn: false, firstAnswer: null});
   syncScores(); save(); broadcast();
 }

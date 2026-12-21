@@ -1,5 +1,5 @@
 /* Jautājuma gaita: board → reading (pogas bloķētas) → open → answering → reveal → board */
-import { H, st, save, curQ, qKey, allUsed, freshQuestion, resetQuestion } from './state.js';
+import { H, st, save, curQ, qKey, allUsed, freshQuestion, resetQuestion, bonusTeam } from './state.js';
 import { buzzerBeep } from './audio.js';
 import { broadcast } from './network.js';
 import { refresh } from './render.js';
@@ -10,11 +10,20 @@ const update = () => { broadcast(); refresh(); };
 
 export function openQ(c, r){
   resetQuestion();
-  Object.assign(st.G, {c, r, phase: 'reading'});
   st.qid++;
-  st.G.timer = setTimeout(openBuzzers, Math.max(0, H.delay) * 1000);
+  const b = bonusTeam();
+  if (b >= 0){
+    // izlozes balva: pirmajā jautājumā uzreiz atbild izlozes uzvarētājs, pārējām pogas atveras tikai pēc kļūdas
+    Object.assign(st.G, {c, r, phase: 'answering', answering: b, bonus: true, openAt: performance.now()});
+    buzzerBeep(b);
+  } else {
+    Object.assign(st.G, {c, r, phase: 'reading'});
+    st.G.timer = setTimeout(openBuzzers, Math.max(0, H.delay) * 1000);
+  }
   update();
 }
+/** Izlozes balva izmantota (atbildēts vai atbilde parādīta) – turpmāk visiem jautājumiem parastā kārtība */
+function useBonus(){ if (st.G.bonus) H.firstAnswer = null; }
 
 export function openBuzzers(){
   const G = st.G;
@@ -43,6 +52,7 @@ export function correct(){
   const q = curQ(), i = G.answering;
   H.scores[i] = (H.scores[i] || 0) + q[0];
   H.chooser = i; H.used[qKey(G.c, G.r)] = true;      // pareizi atbildējusī komanda izvēlas nākamo
+  useBonus();
   G.phase = 'reveal'; G.result = {team: i, ok: true};
   save(); update();
 }
@@ -52,10 +62,10 @@ export function wrong(){
   if (G.phase !== 'answering') return;
   const q = curQ(), i = G.answering;
   if (H.minus) H.scores[i] = (H.scores[i] || 0) - q[0];
-  G.blocked.add(i); save();
+  G.blocked.add(i); useBonus(); save();
   if (G.blocked.size >= H.teams.length){ reveal(); return; }   // visas kļūdījās → atbilde automātiski
   // pogas atveras no jauna pārējām komandām
-  Object.assign(G, {phase: 'open', order: [], answering: null, early: new Set(), openAt: performance.now()});
+  Object.assign(G, {phase: 'open', order: [], answering: null, early: new Set(), openAt: performance.now(), bonus: false});
   st.qid++;
   update();
 }
@@ -64,7 +74,7 @@ export function reveal(){
   const G = st.G;
   if (G.phase === 'board') return;
   clearTimeout(G.timer);
-  H.used[qKey(G.c, G.r)] = true;
+  H.used[qKey(G.c, G.r)] = true; useBonus();
   if (G.phase !== 'reveal') G.result = null;
   G.phase = 'reveal'; save(); update();
 }
@@ -73,6 +83,7 @@ export function toBoard(){
   const G = st.G, closedQ = G.phase !== 'board';
   clearTimeout(G.timer);
   if (G.phase === 'reveal') H.used[qKey(G.c, G.r)] = true;
-  st.G = freshQuestion(); save(); update();
-  if (closedQ && allUsed()) setTimeout(startFinale, 600);   // pēdējais jautājums aizvērts → rezultāti
+  st.G = freshQuestion(); save();
+  if (closedQ && allUsed()) startFinale();   // pēdējais jautājums aizvērts → uzreiz rezultāti (bez tukšas tabulas)
+  else update();
 }

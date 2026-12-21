@@ -68,7 +68,8 @@ function questionEl(){
     status = [h('div', {class:'qstatus go', text: G.blocked.size ? 'Pārējās komandas – SPIEDIET!' : 'SPIEDIET!'})];
   } else if (G.phase === 'answering'){
     const a = T[G.answering];
-    status = [h('div', {class:'qstatus', style:'color:' + a.color, text:'Atbild: ' + a.name})];
+    status = [h('div', {class:'qstatus', style:'color:' + a.color, text:'Atbild: ' + a.name}),
+      G.bonus ? h('div', {class:'qstatus muted', style:'font-size:.55em', text:'🎉 Izlozes balva: pirmais jautājums – pirmie atbild jūs'}) : null];
   } else {
     status = [
       G.result && G.result.ok ? h('div', {class:'qstatus', style:'color:var(--ok)', text:`✓ ${T[G.result.team].name} +${q[0]}`}) : null,

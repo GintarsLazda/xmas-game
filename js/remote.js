@@ -62,7 +62,7 @@ export function remoteMain(hostId, key, local){
           S.hasSong && F.champ ? h('button',{onclick:()=>ctl('music')}, S.songOn ? '⏸ Mūzika' : '▶ Mūzika') : null)];
     } else if (S.draw){
       const w = S.draw.winner!=null ? T[S.draw.winner] : null;
-      body = [h('div',{class:'q',text: w ? '🎉 Pirmo jautājumu izvēlas: ' + w.name : 'Izloze… ' + S.draw.n}),
+      body = [h('div',{class:'q',text: w ? '🎉 Pirmo jautājumu izvēlas un pirmie atbild: ' + w.name : 'Izloze… ' + S.draw.n}),
         w ? h('div',{class:'big'}, h('button',{class:'gold', onclick:()=>ctl('board')},'Uz tabulu →')) : null];
     } else if (S.phase==='board'){
       const cols=S.cats.length, rows=Math.max(...S.cats.map(c=>c.vals.length));
@@ -78,7 +78,7 @@ export function remoteMain(hostId, key, local){
       let st='';
       if (S.phase==='reading') st='Pogas vēl bloķētas…';
       else if (S.phase==='open') st='Pogas atvērtas – gaida spiedienu';
-      else if (S.phase==='answering') st='Atbild: '+T[S.answering].name;
+      else if (S.phase==='answering') st='Atbild: '+T[S.answering].name + (S.bonus ? ' (izlozes balva)' : '');
       else st='Atbilde parādīta';
       body=[
         h('div',{class:'muted',text:`${S.cat} · ${S.val}`}),

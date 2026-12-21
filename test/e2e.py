@@ -76,29 +76,28 @@ async def main():
         assert await host.query_selector('.draw') is None
         await host.screenshot(path='test/screens/s_board.png')
         await players[0].screenshot(path='test/screens/p_idle.png')
-        # Q1: open from host, team 2 presses early (penalty), team 1 wins after open
+        # Q1: draw winner answers first without buzzing (draw prize); then Brieži always end up correct
+        w = ['Rūķi','Brieži'].index(winner)
         await host.click('.cell >> nth=0')
+        await players[w].wait_for_selector('.buzz.win', timeout=5000)
+        assert 'Izlozes balva' in await players[w].inner_text('.msg')
+        assert 'izlozes balva' in await players[1-w].inner_text('.msg')
+        await players[1-w].dispatch_event('.buzz','pointerdown')   # ignored: only the winner answers
         await asyncio.sleep(0.3)
-        await players[1].dispatch_event('.buzz','pointerdown')  # early
-        await players[1].screenshot(path='test/screens/p_early.png')
-        await players[0].wait_for_selector('.buzz.go', timeout=5000)
-        await players[0].screenshot(path='test/screens/p_go.png')
-        await host.screenshot(path='test/screens/s_open.png')
-        await players[1].dispatch_event('.buzz','pointerdown')  # within penalty -> ignored
-        await asyncio.sleep(0.1)
-        await players[0].dispatch_event('.buzz','pointerdown')
-        await players[0].wait_for_selector('.buzz.win', timeout=5000)
-        await players[0].screenshot(path='test/screens/p_win.png')
-        await host.screenshot(path='test/screens/s_answering.png')
-        await rm.screenshot(path='test/screens/r_answering.png')
+        assert await players[1-w].query_selector('.buzz.win') is None
+        await players[w].screenshot(path='test/screens/p_bonus.png')
+        await host.screenshot(path='test/screens/s_bonus.png')
         txt=await host.inner_text('.qstatus'); print('Q1 status:',txt)
-        # wrong -> reopens for team 2
-        await rm.click('text=✗ Nepareizi')
-        await players[1].wait_for_selector('.buzz.go', timeout=5000)
-        b0 = await players[0].inner_text('.buzz'); print('P1 after wrong:', b0)
-        await players[1].dispatch_event('.buzz','pointerdown')
-        await players[1].wait_for_selector('.buzz.win', timeout=5000)
+        if w == 0:
+            # wrong -> reopens for team 2
+            await rm.click('text=✗ Nepareizi')
+            await players[1].wait_for_selector('.buzz.go', timeout=5000)
+            b0 = await players[0].inner_text('.buzz'); print('P1 after wrong:', b0)
+            await players[1].dispatch_event('.buzz','pointerdown')
+            await players[1].wait_for_selector('.buzz.win', timeout=5000)
         await rm.click('text=✓ Pareizi')
+        hs = await host.evaluate("JSON.parse(localStorage.getItem('xmasHost_v1'))")
+        assert not hs.get('firstAnswer'), hs
         await host.wait_for_selector('text=Uz tabulu →')
         await host.screenshot(path='test/screens/s_reveal.png')
         await host.click('text=Uz tabulu →')
@@ -106,10 +105,21 @@ async def main():
         print('scores', scores)
         chooser = await host.inner_text('.team.chooser .n'); print('chooser', chooser)
         p1msg = await players[1].inner_text('.msg'); print('P2 msg:', p1msg)
-        # Q2 from remote, nobody correct: both wrong -> auto reveal
+        # Q2 from remote (normal buzzers again): team 2 presses early (penalty), team 1 wins; both wrong -> auto reveal
         await rm.click('.rgrid button >> nth=1')
+        await asyncio.sleep(0.3)
+        await players[1].dispatch_event('.buzz','pointerdown')  # early
+        await players[1].screenshot(path='test/screens/p_early.png')
         await players[0].wait_for_selector('.buzz.go', timeout=6000)
+        await players[0].screenshot(path='test/screens/p_go.png')
+        await host.screenshot(path='test/screens/s_open.png')
+        await players[1].dispatch_event('.buzz','pointerdown')  # within penalty -> ignored
+        await asyncio.sleep(0.1)
         await players[0].dispatch_event('.buzz','pointerdown'); await players[0].wait_for_selector('.buzz.win')
+        assert 'Atbild: Rūķi' in await host.inner_text('.qstatus')
+        await players[0].screenshot(path='test/screens/p_win.png')
+        await host.screenshot(path='test/screens/s_answering.png')
+        await rm.screenshot(path='test/screens/r_answering.png')
         await rm.click('text=✗ Nepareizi')
         await players[1].wait_for_selector('.buzz.go')
         await players[1].dispatch_event('.buzz','pointerdown'); await players[1].wait_for_selector('.buzz.win')

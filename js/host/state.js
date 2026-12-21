@@ -40,7 +40,7 @@ export function save(){ lsSet(STORAGE.host, H); }
 
 /* ---------- jautājums ---------- */
 export function freshQuestion(){
-  return {phase:'board', c:null, r:null, order:[], blocked:new Set(), early:new Set(), openAt:0, answering:null, timer:null, result:null};
+  return {phase:'board', c:null, r:null, order:[], blocked:new Set(), early:new Set(), openAt:0, answering:null, timer:null, result:null, bonus:false};
 }
 /** Atceļ iesākto jautājumu (taimeri ieskaitot) */
 export function resetQuestion(){ clearTimeout(st.G.timer); st.G = freshQuestion(); }
@@ -50,6 +50,8 @@ export function allUsed(){ return H.cats.every((c, ci) => c.qs.every((_, ri) => 
 export function gameInProgress(){ return H.scores.some(x => x) || Object.keys(H.used).length > 0; }
 
 /* ---------- komandas ---------- */
+/** Izlozes uzvarētāja indekss, ja tā vēl nav izmantojusi tiesības pirmā atbildēt uz pirmo jautājumu; citādi -1 */
+export function bonusTeam(){ return H.firstAnswer ? teamIdx(H.firstAnswer) : -1; }
 export function teamIdx(id){ return H.teams.findIndex(t => t.id === id); }
 export function isOnline(t){ return teamConn.has(t.id); }
 export function freeColor(){ return TEAM_COLORS.find(c => !H.teams.some(t => t.color === c)) || TEAM_COLORS[H.teams.length % TEAM_COLORS.length]; }

@@ -21,7 +21,8 @@ export function startDraw(){
     if (st.draw.n > 0) countTick(st.draw.n === 1);
     else {
       clearInterval(timer);
-      st.draw.winner = winner; H.chooser = winner; H.drawn = true; save();
+      // uzvarētājs izvēlas pirmo jautājumu un uz to atbild pirmais (bez pogu spiešanas)
+      st.draw.winner = winner; H.chooser = winner; H.firstAnswer = H.teams[winner].id; H.drawn = true; save();
       drawFanfare();
       timer = setTimeout(endDraw, TIMING.drawAutoCloseMs);
     }

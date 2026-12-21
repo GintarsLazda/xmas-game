@@ -143,13 +143,13 @@ export function playerMain(hostId){
         h('div',{class:'msg',style:'color:var(--gold)',text:DRAW_TITLE}),
         w ? h('div',{class:'drawwin', style:'--c:'+w.color},
               h('div',{class:'party',text: S.draw.winner===me ? '🥳' : '🎉'}), h('div',{class:'wname',text:w.name}),
-              S.draw.winner===me ? h('div',{class:'msg',text:'Jūs izvēlaties pirmo jautājumu!'}) : null)
+              S.draw.winner===me ? h('div',{class:'msg',text:'Jūs izvēlaties pirmo jautājumu un atbildat uz to pirmie!'}) : null)
           : h('div',{class:'count',text:String(S.draw.n)})));
       return;
     }
     const blocked = S.blocked.includes(me);
     let cls='', label='', msg='';
-    if (S.phase==='board'){ cls=''; label= S.over ? '🏁' : '⏳'; msg = S.over ? 'Visi jautājumi izspēlēti' : S.chooser===me ? '🎯 Jūs izvēlaties jautājumu!' : 'Gaidiet jautājumu'; }
+    if (S.phase==='board'){ cls=''; label= S.over ? '🏁' : '⏳'; msg = S.over ? 'Visi jautājumi izspēlēti' : S.chooser===me ? (S.firstAnswer===me ? '🎯 Izvēlieties pirmo jautājumu – jūs atbildēsiet pirmie!' : '🎯 Jūs izvēlaties jautājumu!') : 'Gaidiet jautājumu'; }
     else if (S.phase==='reading'){
       if (Date.now()<earlyUntil){ cls='early'; label='PAR AGRU!'; msg='Pagaidiet, kamēr pogas atveras'; }
       else { cls='wait'; label='GATAVI…'; msg='Lasiet jautājumu'; }
@@ -161,11 +161,11 @@ export function playerMain(hostId){
       else { cls='go'; label='SPIED!'; msg='Spiediet, ja zināt atbildi!'; }
     }
     else if (S.phase==='answering'){
-      if (S.answering===me){ cls='win'; label='JŪS!'; msg='Jūs atbildat pirmie!'; }
+      if (S.answering===me){ cls='win'; label='JŪS!'; msg = S.bonus ? '🎉 Izlozes balva – jūs atbildat pirmie!' : 'Jūs atbildat pirmie!'; }
       else {
         const pos = S.order.findIndex(o=>o.team===me);
         cls=''; label = pos>0 ? (pos+1)+'.' : '…';
-        msg = 'Atbild: ' + S.teams[S.answering].name;
+        msg = 'Atbild: ' + S.teams[S.answering].name + (S.bonus ? ' (izlozes balva)' : '');
       }
     }
     else if (S.phase==='reveal'){ cls=''; label='⏳'; msg='Atbilde ir uz ekrāna'; }
