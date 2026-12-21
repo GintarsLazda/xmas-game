@@ -32,6 +32,11 @@ TV dators ir PeerJS "serveris" ar fiksētu ID `lvxmas-xxxxxxxx`. Telefoni ar to 
 - Pēc TV lapas pārlādes PeerJS ID var būt vēl aizņemts, tāpēc `unavailable-id` tiek atkārtots ik 2,5 s
   (pēc 12 mēģinājumiem ģenerē jaunu ID).
 
+## Izloze
+Spēles sākumā (pirmais „▶ Uz spēli” / „Aiziet!”, kad visas komandas savienotas) `startDraw()` nejauši izvēlas komandu, kas izvēlas pirmo jautājumu:
+atskaite 5…1 un uzvarētājs ar 🎉 uz TV, telefoniem un vadītāja logā (`state.draw = {n, winner}`). Notiek vienreiz (`H.drawn`);
+„Jauna spēle” vai visu komandu noņemšana to atiestata. Enter / klikšķis / vadītāja loga „Uz tabulu →” aizver uzreiz, citādi pēc 6 s.
+
 ## Spēles fāzes (`G.phase`)
 `board` → (izvēlas jautājumu) → `reading` (pogas bloķētas `H.delay` sekundes; spiedējs par agru dabū 1 s sodu)
 → `open` → (pirmā nospiešana) → `answering` → ✓ `reveal` (+punkti, komanda izvēlas nākamo)

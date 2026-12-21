@@ -51,7 +51,22 @@ async def main():
         await host.wait_for_function("document.body.innerText.includes('✅ Rūķi') && document.body.innerText.includes('✅ Brieži') && document.body.innerText.includes('gatavi, gaida')", timeout=10000)
         await host.screenshot(path='test/screens/s_join2.png')
         await host.click('text=Aiziet!')
+        # random draw: countdown on TV and phones, then the winner picks first
+        await host.wait_for_selector('.draw .count', timeout=5000)
+        await players[0].wait_for_selector('.count', timeout=5000)
+        await host.screenshot(path='test/screens/s_draw_count.png')
+        await players[0].screenshot(path='test/screens/p_draw_count.png')
+        await host.wait_for_selector('.drawwin', timeout=9000)
+        winner = await host.inner_text('.drawwin .wname'); print('draw winner:', winner)
+        for pg in players: await pg.wait_for_selector('.drawwin', timeout=5000)
+        await asyncio.sleep(1)
+        await host.screenshot(path='test/screens/s_draw_win.png')
+        for i,pg in enumerate(players): await pg.screenshot(path=f'test/screens/p{i}_draw_win.png')
+        hs = await host.evaluate("JSON.parse(localStorage.getItem('xmasHost_v1'))")
+        assert hs['teams'][hs['chooser']]['name'] == winner and hs['drawn'], hs
+        await host.keyboard.press('Enter')
         for pg in players: await pg.wait_for_selector('.buzz', timeout=10000)
+        assert await host.query_selector('.draw') is None
         await host.screenshot(path='test/screens/s_board.png')
         await players[0].screenshot(path='test/screens/p_idle.png')
         # Q1: open from host, team 2 presses early (penalty), team 1 wins after open

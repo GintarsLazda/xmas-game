@@ -2429,6 +2429,17 @@ h1,h2,h3{margin:.2em 0}
 .rgrid button{padding:12px 0;font-weight:800;color:var(--gold)}
 .rm.pc{max-width:900px;padding:24px}
 .rm.pc .q{font-size:26px} .rm.pc .a{font-size:34px} .rm.pc .big button{font-size:26px}
+.draw{flex-direction:column;text-align:center;z-index:30;overflow:hidden;cursor:default}
+.drawbox{display:flex;flex-direction:column;align-items:center;gap:30px;max-width:1200px;padding:0 20px}
+.drawtitle{font-size:clamp(24px,4vw,60px);font-weight:800;color:var(--gold);line-height:1.25}
+.count{font-size:clamp(130px,22vw,320px);font-weight:900;line-height:1;animation:pop .9s ease-out both}
+@keyframes pop{0%{transform:scale(2.2);opacity:0}30%{transform:scale(1);opacity:1}100%{transform:scale(.9);opacity:1}}
+.drawwin{display:flex;flex-direction:column;align-items:center;gap:10px;animation:win .8s cubic-bezier(.2,1.6,.4,1) both}
+.drawwin .party{font-size:clamp(64px,9vw,140px);line-height:1}
+.drawwin .wname{font-size:clamp(46px,9vw,140px);font-weight:900;color:var(--c);text-shadow:0 0 40px var(--c);line-height:1.1;word-break:break-word}
+@keyframes win{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+.confetti{position:fixed;top:-12vh;font-size:clamp(24px,3vw,44px);animation:fall linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(125vh) rotate(720deg)}}
 .spin{width:40px;height:40px;border:5px solid #2f6a4a;border-top-color:var(--gold);border-radius:50%;animation:sp 1s linear infinite;margin:20px auto}
 @keyframes sp{to{transform:rotate(360deg)}}
 </style>
@@ -2569,6 +2580,7 @@ function hostMain(){
   let view = 'setup';           // 'setup' | 'game'
   let showJoin = false;
   let showRemoteQr = false;
+  let draw = null, drawTimer = null;   // izloze: {n: 5..1, winner: null | komandas indekss}
   let G = freshG();
   let qid = 0;
   let peer = null, peerOk = false, peerMsg = 'Savienojas ar serveri…', idRetries = 0;
@@ -2605,6 +2617,7 @@ function hostMain(){
     // indeksi mainās, tāpēc iesāktais jautājums tiek atcelts
     if (G.phase!=='board'){ clearTimeout(G.timer); G = freshG(); }
     for (const i of [...idxs].sort((a,b)=>b-a)){ H.teams.splice(i,1); H.scores.splice(i,1); if (H.chooser > i) H.chooser--; }
+    if (!H.teams.length) H.drawn = false;
     syncScores(); save(); broadcast(); refresh();
   }
 
@@ -2643,6 +2656,7 @@ function hostMain(){
     const q = curQ();
     const me = conn && conn.teamId != null ? teamIdx(conn.teamId) : -1;
     return { t:'state', qid, me: me >= 0 ? me : null, started: view==='game' && !showJoin,
+      draw: draw ? {n:draw.n, winner:draw.winner} : null,
       teams: H.teams.map((t,i)=>({name:t.name, color:t.color, score:H.scores[i]||0, online:isOnline(t)})),
       phase:G.phase, order:G.order, blocked:[...G.blocked], answering:G.answering, chooser:H.chooser,
       val: q ? q[0] : null, cat: G.c!=null ? H.cats[G.c].name : null };
@@ -2690,15 +2704,65 @@ function hostMain(){
     }
   }
   function handleCtl(d){
-    if (d.a==='open' && G.phase==='board') { const c=+d.c, r=+d.r; if (H.cats[c] && H.cats[c].qs[r] && !H.used[qKey(c,r)]) openQ(c,r); }
+    if (d.a==='open' && G.phase==='board' && !draw) { const c=+d.c, r=+d.r; if (H.cats[c] && H.cats[c].qs[r] && !H.used[qKey(c,r)]) openQ(c,r); }
     else if (d.a==='ok') correct();
     else if (d.a==='bad') wrong();
     else if (d.a==='reveal') reveal();
-    else if (d.a==='board') toBoard();
+    else if (d.a==='board'){ if (draw){ if (draw.winner!=null) endDraw(); } else toBoard(); }
     else if (d.a==='unlock') openBuzzers();
   }
 
   /* ---------- game flow ---------- */
+  function tone(f, t0, d, type){
+    try{
+      audio = audio || new (window.AudioContext||window.webkitAudioContext)();
+      const o = audio.createOscillator(), g = audio.createGain(), st = audio.currentTime + t0;
+      o.type = type || 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(.25, st); g.gain.exponentialRampToValueAtTime(.001, st + d);
+      o.connect(g).connect(audio.destination); o.start(st); o.stop(st + d);
+    }catch(e){}
+  }
+
+  /* ---------- izloze: kura komanda izvēlas pirmo jautājumu ---------- */
+  function startDraw(){
+    if (!H.teams.length) return;
+    clearInterval(drawTimer);
+    const winner = crypto.getRandomValues(new Uint32Array(1))[0] % H.teams.length;
+    draw = {n:5, winner:null};
+    tone(660, 0, .15);
+    broadcast(); refresh();
+    drawTimer = setInterval(()=>{
+      draw.n--;
+      if (draw.n > 0) tone(draw.n===1 ? 880 : 660, 0, .15);
+      else {
+        clearInterval(drawTimer);
+        draw.winner = winner; H.chooser = winner; H.drawn = true; save();
+        [523,659,784,1047].forEach((f,i)=> tone(f, i*.13, i===3 ? .9 : .25, 'square'));
+        drawTimer = setTimeout(endDraw, 6000);
+      }
+      broadcast(); refresh();
+    }, 1000);
+  }
+  function endDraw(){
+    clearInterval(drawTimer); clearTimeout(drawTimer);
+    draw = null; broadcast(); refresh();
+  }
+  function maybeDraw(){ if (!H.drawn && H.teams.length) startDraw(); }
+
+  function drawEl(){
+    const w = draw.winner!=null ? H.teams[draw.winner] : null;
+    const kids = [
+      h('div',{class:'drawtitle',text:'Un komanda, kura uzsāks spēli šovakar, būūūūsss…'}),
+      w ? h('div',{class:'drawwin', style:'--c:'+w.color}, h('div',{class:'party',text:'🎉🥳🎉'}), h('div',{class:'wname',text:w.name}))
+        : h('div',{class:'count',text:String(draw.n)}),
+      w && !presenterOn() ? h('div',{class:'keys',text:'Enter vai klikšķis – uz tabulu'}) : null];
+    const el = h('div',{class:'overlay draw', onclick:()=>{ if (draw && draw.winner!=null) endDraw(); }}, h('div',{class:'drawbox'}, kids));
+    if (w) for (let i=0;i<40;i++) el.append(h('span',{class:'confetti',
+      style:`left:${Math.random()*100}vw;animation-duration:${2.5+Math.random()*3}s;animation-delay:${Math.random()*1.5}s`,
+      text:['🎉','🎊','✨','🎄','⭐','🎁'][i%6]}));
+    return el;
+  }
+
   function beep(i){
     try{
       audio = audio || new (window.AudioContext||window.webkitAudioContext)();
@@ -2766,6 +2830,7 @@ function hostMain(){
     if (view!=='game' || showJoin) return;
     if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
     const k=e.key.toLowerCase();
+    if (draw){ if (draw.winner!=null && ['enter',' ','escape'].includes(k)){ e.preventDefault(); endDraw(); } return; }
     if (k==='enter' || k==='p') correct();
     else if (k==='n' || k==='backspace') wrong();
     else if (k==='a') reveal();
@@ -2810,6 +2875,7 @@ function hostMain(){
     const nodes = [h('div',{class:'tv'}, top, board, scoresEl())];
     if (G.phase !== 'board') nodes.push(questionEl());
     if (showJoin) nodes.push(joinEl());
+    else if (draw) nodes.push(drawEl());
     mount(...nodes);
   }
 
@@ -2857,7 +2923,7 @@ function hostMain(){
       location.protocol==='file:' ? h('div',{class:'warn',text:'Lapa atvērta kā fails no datora, tāpēc telefoni to nevarēs atvērt. Publicē to internetā (piem., GitHub Pages) un atver no turienes.'}) : null,
       h('div',{class:'joinbox'}, qrSvg(url, 7), list),
       h('div',{class:'url',text:url}),
-      h('button',{class:'gold', disabled:!H.teams.length, onclick:()=>{showJoin=false; broadcast(); renderGame();}},'Aiziet! →')));
+      h('button',{class:'gold', disabled:!H.teams.length, onclick:()=>{showJoin=false; broadcast(); renderGame(); maybeDraw();}},'Aiziet! →')));
   }
 
   /* ---------- setup ---------- */
@@ -2940,7 +3006,7 @@ function hostMain(){
       h('div',{class:'row'},
         h('button',{class:'gold', onclick:startGame},'▶ Uz spēli'),
         h('button',{onclick:openPresenter},'🖥 Atvērt vadītāja logu'),
-        h('button',{onclick:()=>{ if(confirm('Sākt jaunu spēli? Visi punkti un izspēlētie jautājumi tiks nonullēti.')){ H.scores=H.teams.map(()=>0); H.used={}; H.chooser=0; G=freshG(); save(); broadcast(); renderSetup(); } }},'↺ Jauna spēle (nullēt punktus)')),
+        h('button',{onclick:()=>{ if(confirm('Sākt jaunu spēli? Visi punkti un izspēlētie jautājumi tiks nonullēti.')){ H.scores=H.teams.map(()=>0); H.used={}; H.chooser=0; H.drawn=false; G=freshG(); save(); broadcast(); renderSetup(); } }},'↺ Jauna spēle (nullēt punktus)')),
       teamsBox, settings, remoteBox, catsBox,
       h('div',{class:'row'}, h('button',{class:'gold', onclick:startGame},'▶ Uz spēli'))));
   }
@@ -2954,6 +3020,7 @@ function hostMain(){
     try{ audio = audio || new (window.AudioContext||window.webkitAudioContext)(); audio.resume(); }catch(e){}
     view='game'; if (!H.teams.length || !H.teams.every(isOnline)) showJoin=true;
     broadcast(); renderGame();
+    if (!showJoin) maybeDraw();
   }
   function exportJson(){
     const blob = new Blob([JSON.stringify({cats:H.cats, delay:H.delay, minus:H.minus}, null, 2)], {type:'application/json'});
@@ -3033,7 +3100,7 @@ function playerMain(hostId){
   let pressedKey = null, earlyUntil = 0, earlyQid = null, penaltyQid = null, lastAnswering = null;
   const inPenalty = () => S && S.phase==='open' && S.qid===penaltyQid && Date.now()<earlyUntil;
   let wakeLock = null;
-  let screen = null, form = null;
+  let screen = null, form = null, wonDraw = false;
 
   const client = makeClient(hostId,
     c => { online=true; if (ident.name) c.send({t:'join', id:ident.id, name:ident.name, re:true}); render(); },
@@ -3054,6 +3121,8 @@ function playerMain(hostId){
     if (S.phase!=='open') pressedKey = (S.phase==='answering' && pressedKey) ? pressedKey : null;
     // TV ignorē spiedienus 1 s pēc pogu atvēršanas, ja komanda spieda par agru – rādām to arī telefonā
     if (S.phase==='open' && earlyQid===S.qid){ earlyQid = null; penaltyQid = S.qid; earlyUntil = Date.now()+1000; setTimeout(render, 1050); }
+    if (S.draw && S.draw.winner!=null && S.draw.winner===myTeam){ if (!wonDraw){ wonDraw = true; try{ navigator.vibrate && navigator.vibrate([300,100,300,100,500]); }catch(e){} } }
+    else wonDraw = false;
     if (S.phase==='answering' && S.answering===myTeam && myTeam!=null && lastAnswering!==S.qid+'-'+S.order.length){
       lastAnswering = S.qid+'-'+S.order.length;
       try{ navigator.vibrate && navigator.vibrate([200,80,200]); }catch(e){}
@@ -3125,6 +3194,16 @@ function playerMain(hostId){
         h('div',{class:'muted',style:'font-size:18px',text:'Gaidiet, kamēr vadītājs sāk spēli…'}),
         h('div',{class:'muted',style:'font-size:15px',text:'Komandas: ' + S.teams.map(x=>x.name).join(', ')}),
         rename));
+      return;
+    }
+    if (S.draw){
+      const w = S.draw.winner!=null ? S.teams[S.draw.winner] : null;
+      show('draw', h('div',{class:'ph', style:'justify-content:center;gap:24px'},
+        h('div',{class:'msg',style:'color:var(--gold)',text:'Un komanda, kura uzsāks spēli šovakar, būūūūsss…'}),
+        w ? h('div',{class:'drawwin', style:'--c:'+w.color},
+              h('div',{class:'party',text: S.draw.winner===me ? '🥳' : '🎉'}), h('div',{class:'wname',text:w.name}),
+              S.draw.winner===me ? h('div',{class:'msg',text:'Jūs izvēlaties pirmo jautājumu!'}) : null)
+          : h('div',{class:'count',text:String(S.draw.n)})));
       return;
     }
     const blocked = S.blocked.includes(me);
@@ -3209,7 +3288,11 @@ function remoteMain(hostId, key, local){
     const scores = h('div',{class:'row'}, T.map((t,i)=> h('span',{style:`padding:4px 10px;border-radius:8px;background:var(--bg2);border-left:5px solid ${t.color}`},
       (t.online?'':'⚠ ') + t.name + ': ', h('b',{text:String(t.score)}))));
     let body;
-    if (S.phase==='board'){
+    if (S.draw){
+      const w = S.draw.winner!=null ? T[S.draw.winner] : null;
+      body = [h('div',{class:'q',text: w ? '🎉 Pirmo jautājumu izvēlas: ' + w.name : 'Izloze… ' + S.draw.n}),
+        w ? h('div',{class:'big'}, h('button',{class:'gold', onclick:()=>ctl('board')},'Uz tabulu →')) : null];
+    } else if (S.phase==='board'){
       const cols=S.cats.length, rows=Math.max(...S.cats.map(c=>c.vals.length));
       const grid=h('div',{class:'rgrid', style:`grid-template-columns:repeat(${cols},1fr)`});
       S.cats.forEach(c=>grid.append(h('div',{class:'h',text:c.name})));
