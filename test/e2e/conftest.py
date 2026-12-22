@@ -11,6 +11,7 @@ from playwright.sync_api import expect, sync_playwright
 from pages.host import HostPage
 from pages.phone import PhonePage
 from pages.remote import RemotePage
+from media_files import make_png, make_wav
 from party import Party
 from settings import (CHROME_PATH, CONNECT_MS, FAILURES, HTTP_PORT, LOCALE, PEER_PORT, PHONE, ROOT, TEAMS, TIMEOUT_MS, TV)
 
@@ -57,7 +58,7 @@ def servers():
 @pytest.fixture(scope='session')
 def browser():
     with sync_playwright() as p:
-        b = p.chromium.launch(executable_path=CHROME_PATH, args=['--no-proxy-server', '--use-fake-ui-for-media-stream'])
+        b = p.chromium.launch(executable_path=CHROME_PATH, args=['--no-proxy-server', '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required'])
         yield b
         b.close()
 
@@ -111,6 +112,14 @@ def devices(browser, request):
     assert not d.errors, f'JS kļūdas lapās: {d.errors}'
 
 
+# ---------- testa faili (attēls, melodija) ----------
+@pytest.fixture(scope='session')
+def media_files(tmp_path_factory):
+    """Mazs PNG attēls un 30 s WAV melodija jautājumiem."""
+    folder = tmp_path_factory.mktemp('media')
+    return {'image': make_png(folder / 'bilde.png'), 'tune': make_wav(folder / 'melodija.wav', seconds=30)}
+
+
 # ---------- lapas ----------
 @pytest.fixture
 def host(devices) -> HostPage:
@@ -123,6 +132,8 @@ def join_party(devices):
     """Atver QR logu, komandu telefoni piesakās, vadītāja pults pievienojas. Spēle vēl nav sākta."""
     def make(host: HostPage, teams=TEAMS, remote: bool = True) -> Party:
         host.setup.go_to_game()
+        if host.setup.preflight_items.count():      # piem., jautājumi mainīti, bet nav saglabāti failā
+            host.setup.start_anyway()
         host.join.expect_visible()
         party = Party(host)
         for i, name in enumerate(teams):

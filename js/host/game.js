@@ -1,5 +1,5 @@
 /* Jautājuma gaita: board → reading (pogas bloķētas) → open → answering → reveal → board */
-import { H, st, save, curQ, qKey, allUsed, freshQuestion, resetQuestion, bonusTeam, teamIdx, isBlank, isDouble, isDone } from './state.js';
+import { H, st, save, curQ, qKey, allUsed, freshQuestion, resetQuestion, bonusTeam, teamIdx, isBlank, isDouble, isDone, mediaOf } from './state.js';
 import { buzzerBeep, countTick, timeUpBuzz, doubleFanfare } from './audio.js';
 import { randomInt } from '../lib/util.js';
 import { emptyStats } from '../lib/awards.js';
@@ -10,6 +10,7 @@ import { TIMING } from '../config.js';
 import { tiebreakDone } from './tiebreak.js';
 
 const update = () => { broadcast(); refresh(); };
+let clipSeq = 0;   // katram atvērtajam jautājumam savs melodijas atskaņojums (media.js syncClip)
 
 export function openQ(c, r){
   if (st.tb || !H.cats[c] || isBlank(H.cats[c].qs[r])) return;
@@ -17,6 +18,8 @@ export function openQ(c, r){
   st.tbWinner = null;   // spēle turpinās – iepriekšējais izšķirošā jautājuma rezultāts vairs neder
   st.qid++;
   st.G.stats0 = JSON.stringify(H.stats);   // ja jautājumu atceļ – statistika kā pirms tā
+  st.G.clip = ++clipSeq;
+  const m = mediaOf(H.cats[c].qs[r]), music = !!m && m.type === 'audio';   // melodija: pogas atveras uzreiz, kamēr skan
   const b = bonusTeam();
   if (b >= 0 && isDouble(c, r)) moveDouble(c, r);   // pirmais jautājums (izlozes balva) nav dubultais – ×2 pārceļ citur
   if (b >= 0){
@@ -29,10 +32,11 @@ export function openQ(c, r){
     doubleFanfare();
     st.G.timer = setTimeout(() => {
       st.G.splash = false; update();
-      st.G.timer = setTimeout(openBuzzers, Math.max(0, H.delay) * 1000);
+      st.G.timer = setTimeout(openBuzzers, music ? 0 : Math.max(0, H.delay) * 1000);
     }, TIMING.doubleSplashMs);
   } else {
     Object.assign(st.G, {c, r, phase: 'reading'});
+    if (music){ openBuzzers(); return; }
     st.G.timer = setTimeout(openBuzzers, Math.max(0, H.delay) * 1000);
   }
   update();
@@ -69,7 +73,8 @@ export function buzz(i){
   if (G.blocked.has(i) || G.order.some(o => o.team === i)) return;
   if (G.early.has(i) && now - G.openAt < TIMING.earlyPenaltyMs) return;
   G.order.push({team: i, ms: Math.round(now - G.openAt)});
-  if (G.phase === 'open'){ G.phase = 'answering'; G.answering = i; buzzerBeep(i); startAnswerTimer(); if (G.tb == null) stat(i).first.push(G.order[G.order.length - 1].ms); }
+  if (G.phase === 'open'){ G.phase = 'answering'; G.answering = i; G.replay = false;   // melodija apstājas
+    buzzerBeep(i); startAnswerTimer(); if (G.tb == null) stat(i).first.push(G.order[G.order.length - 1].ms); }
   update();
 }
 
@@ -107,6 +112,7 @@ export function correct(){
   if (G.phase !== 'answering') return;
   stopAnswerTimer();
   snapshot();
+  G.replay = false;
   const q = curQ(), i = G.answering;
   if (G.tb != null){ G.phase = 'reveal'; G.result = {team: i, ok: true}; update(); return; }   // izšķirošais: punkti nemainās
   H.scores[i] = (H.scores[i] || 0) + qPoints();
@@ -122,6 +128,7 @@ export function wrong(){
   if (G.phase !== 'answering') return;
   stopAnswerTimer();
   snapshot();
+  G.replay = false;
   const q = curQ(), i = G.answering;
   if (G.tb == null){ const s = stat(i); s.bad++; s.run = 0; }
   if (H.minus && G.tb == null){ const p = qPoints(); H.scores[i] = (H.scores[i] || 0) - p; G.penalties.push({id: H.teams[i].id, pts: p}); }
@@ -137,7 +144,7 @@ export function wrong(){
 export function reveal(){
   const G = st.G;
   if (G.phase === 'board') return;
-  clearTimeout(G.timer); stopAnswerTimer();
+  clearTimeout(G.timer); stopAnswerTimer(); G.replay = false;
   if (G.tb == null){ H.used[qKey(G.c, G.r)] = true; useBonus(); }
   if (G.phase !== 'reveal') G.result = null;
   G.phase = 'reveal'; save(); update();

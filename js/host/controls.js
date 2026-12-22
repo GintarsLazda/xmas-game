@@ -8,10 +8,11 @@ import { broadcast } from './network.js';
 import { isTyping } from '../lib/dom.js';
 import { startTiebreakQuestion, endHug } from './tiebreak.js';
 import { backFromJoin } from './render.js';
+import { replayClip } from './media.js';
 
 const music = () => { toggleSong(H.songStart, !!(st.fin && st.fin.champ)); setTimeout(broadcast, 50); };
 
-/** {t:'ctl', a:'open'|'ok'|'bad'|'reveal'|'undo'|'board'|'unlock'|'final'|'music', c?, r?} */
+/** {t:'ctl', a:'open'|'ok'|'bad'|'reveal'|'undo'|'board'|'unlock'|'final'|'music'|'replay', c?, r?} */
 export function handleCtl(d){
   const G = st.G;
   switch (d.a){
@@ -27,6 +28,7 @@ export function handleCtl(d){
     case 'unlock': openBuzzers(); break;
     case 'final':  startFinale(); break;
     case 'music':  music(); break;
+    case 'replay': replayClip(); break;
     case 'board':
       if (st.tb && st.tb.intro) startTiebreakQuestion();
       else if (st.tb && st.tb.hug) endHug();
@@ -37,7 +39,7 @@ export function handleCtl(d){
   }
 }
 
-/* Enter/P = pareizi · N/Backspace = nepareizi · A = atbilde · U = atsaukt pēdējo ✓/✗ · Esc = uz tabulu · Atstarpe = atvērt pogas
+/* Enter/P = pareizi · N/Backspace = nepareizi · A = atbilde · U = atsaukt pēdējo ✓/✗ · Esc = uz tabulu · Atstarpe = atvērt pogas · R = melodija vēlreiz
    Izlozē: Enter/Atstarpe/Esc – aizvērt · Rezultātos: Esc – uz tabulu, M – mūzika */
 export function installKeyboard(){
   document.addEventListener('keydown', e => {
@@ -51,6 +53,7 @@ export function installKeyboard(){
     else if (k === 'n' || k === 'backspace') wrong();
     else if (k === 'a') reveal();
     else if (k === 'u') undo();
+    else if (k === 'r') replayClip();
     else if (k === 'escape') toBoard();
     else if (k === ' ' && st.G.phase === 'reading'){ e.preventDefault(); openBuzzers(); }
   });

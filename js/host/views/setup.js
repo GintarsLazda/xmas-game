@@ -1,6 +1,8 @@
 /* Iestatījumi (redz tikai vadītājs, pirms spēles): komandas, noteikumi, uzvaras dziesma, pults, jautājumi */
 import { h, mount, qrSvg } from '../../lib/dom.js';
-import { H, st, save, clone, syncScores, isOnline, gameInProgress, remapUsed, playableCount } from '../state.js';
+import { H, st, save, clone, syncScores, isOnline, gameInProgress, remapUsed, playableCount, mediaOf, hasQuestion } from '../state.js';
+import { fileKind, fileProblem, setMedia, removeMedia, dropMediaOf, mediaUrl, mediaMissing, previewClip, stopClip, clipPlaying, clipRange, loadMedia } from '../media.js';
+import { CLIP_MAX_SEC } from '../../config.js';
 import { DEFAULT_CATEGORIES } from '../../data/questions.js';
 import { MAX_NAME, MAX_SONG_BYTES, MAX_QUESTIONS, MAX_CATS, MAX_DOUBLES } from '../../config.js';
 import { pickDoubles } from '../draw.js';
@@ -208,6 +210,7 @@ function questionsPanel(){
   const edit = fn => () => { fn(); saveQ(); renderSetup(); };
   return h('div', {class:'panel'},
     h('div', {id:'qDirty'}, dirtyWarn()),
+    h('div', {class:'muted', text:t('Jautājumam var pievienot attēlu (🖼) vai melodiju (🎵) – ievelc failu jautājuma rindā vai spied pogu. Melodija skan no TV, un pogas atveras uzreiz.')}),
     h('div', {class:'row'}, h('h2', {style:'flex:1', text:t('Jautājumi')}),
       h('button', {onclick: () => {
         if (H.cats.length >= MAX_CATS){ alert(t('Var būt ne vairāk kā {max} tēmas.', {max: MAX_CATS})); return; }
@@ -226,14 +229,16 @@ function questionsPanel(){
           if (c.qs.length >= MAX_QUESTIONS){ err.textContent = t('Vienā tēmā var būt ne vairāk kā {max} jautājumi.', {max: MAX_QUESTIONS}); return; }
           edit(() => c.qs.push([(c.qs.length + 1) * 100, '', '']))();
         }}, t('+ Jautājums')),
-        h('button', {class:'bad', disabled: H.cats.length <= 1, onclick: () => { if (confirm(t('Dzēst tēmu "{name}"?', {name: c.name}))) edit(() => { H.cats.splice(ci, 1); remapUsed((c, r) => c === ci ? null : [c > ci ? c - 1 : c, r]); })(); }}, t('Dzēst tēmu'))),
-      c.qs.map((q, ri) => h('div', {class:'qrow'},
+        h('button', {class:'bad', disabled: H.cats.length <= 1, onclick: () => { if (confirm(t('Dzēst tēmu "{name}"?', {name: c.name}))) edit(() => { dropMediaOf(H.cats[ci].qs); H.cats.splice(ci, 1); remapUsed((c, r) => c === ci ? null : [c > ci ? c - 1 : c, r]); })(); }}, t('Dzēst tēmu'))),
+      c.qs.flatMap((q, ri) => [h('div', {class:'qrow'},
         h('input', {type:'number', value:q[0], min:0, step:100, oninput: e => { q[0] = Math.max(0, +e.target.value || 0); saveQ(); }, onchange: e => { e.target.value = q[0]; }}),
         h('textarea', {rows:2, placeholder:t('Jautājums'), value:q[1], oninput: e => { q[1] = e.target.value; saveQ(); e.target.parentNode.querySelector('.ans').classList.toggle('invalid', noAns(q)); }}),
         h('div', {style:'display:flex;gap:6px'},
           h('input', {class:'ans' + (noAns(q) ? ' invalid' : ''), placeholder:t('Atbilde'), value:q[2], style:'flex:1;min-width:0', oninput: e => { q[2] = e.target.value; saveQ(); e.target.classList.toggle('invalid', noAns(q)); }}),
-          h('button', {title:t('Dzēst jautājumu'), disabled: c.qs.length <= 1, onclick: edit(() => { c.qs.splice(ri, 1); remapUsed((cc, r) => cc !== ci ? [cc, r] : r === ri ? null : [cc, r > ri ? r - 1 : r]); })}, '✕')))),
-      err); }));
+          h('button', {title:t('Dzēst jautājumu'), disabled: c.qs.length <= 1, onclick: edit(() => { dropMediaOf(c.qs.splice(ri, 1)); remapUsed((cc, r) => cc !== ci ? [cc, r] : r === ri ? null : [cc, r > ri ? r - 1 : r]); })}, '✕'))),
+        mediaRow(q)]),
+      err); }),
+    H.cats.some(c => c.qs.some(mediaOf)) ? h('div', {class:'muted', text:t('🖼 🎵 Attēli un melodijas glabājas tikai šajā pārlūkā – „⬇ Saglabāt failā” saglabā tikai to nosaukumus. Citā datorā tie jāpievieno vēlreiz.')}) : null);
 }
 
 /* ---------- izšķirošie jautājumi (ja 1. vietā neizšķirts) ---------- */
@@ -254,6 +259,14 @@ function exportJson(){
   const a = h('a', {href:URL.createObjectURL(blob), download:'kurs-zina-jautajumi.json'});
   document.body.append(a); a.click(); a.remove();
 }
+/** Attēla / melodijas apraksts no faila (pats fails – tikai pārlūkā, ja tas ir šajā datorā) */
+function cleanMedia(m){
+  if (!m || (m.type !== 'img' && m.type !== 'audio') || typeof m.id !== 'string' || !/^[a-z0-9]{1,40}$/i.test(m.id)) return null;
+  const x = {type: m.type, id: m.id, name: String(m.name ?? '').slice(0, 200)};
+  if (m.type === 'audio') Object.assign(x, clipRange(m));
+  delete x.end;
+  return x;
+}
 function importJson(e){
   const f = e.target.files[0]; if (!f) return;
   f.text().then(txt => {
@@ -261,7 +274,7 @@ function importJson(e){
     if (!Array.isArray(d.cats) || !d.cats.every(c => typeof c.name === 'string' && Array.isArray(c.qs))) throw new Error('format');
     const cut = d.cats.filter(c => c.qs.length > MAX_QUESTIONS).map(c => c.name);
     if (d.cats.length > MAX_CATS) setTimeout(() => alert(t('Var būt ne vairāk kā {max} tēmas. Ielādēja pirmās {max}.', {max: MAX_CATS})), 0);
-    H.cats = d.cats.slice(0, MAX_CATS).map(c => ({name:String(c.name), qs:c.qs.slice(0, MAX_QUESTIONS).map(q => [Math.max(0, +q[0] || 0), String(q[1] ?? ''), String(q[2] ?? '')])}));
+    H.cats = d.cats.slice(0, MAX_CATS).map(c => ({name:String(c.name), qs:c.qs.slice(0, MAX_QUESTIONS).map(q => { const x = [Math.max(0, +q[0] || 0), String(q[1] ?? ''), String(q[2] ?? '')], m = cleanMedia(q[3]); if (m) x.push(m); return x; })}));
     if (cut.length) setTimeout(() => alert(t('Vienā tēmā var būt ne vairāk kā {max} jautājumi. Lieko neielādēja tēmās: {list}', {max: MAX_QUESTIONS, list: cut.join(', ')})), 0);
     if (Array.isArray(d.tiebreak)) H.tiebreak = d.tiebreak.slice(0, TIEBREAK_MAX).map(q => [String((q && q[0]) ?? ''), String((q && q[1]) ?? '')]);
     if (typeof d.delay === 'number') H.delay = d.delay;
@@ -270,12 +283,48 @@ function importJson(e){
     if (typeof d.doubleN === 'number') H.doubleN = Math.min(MAX_DOUBLES, Math.max(1, Math.round(d.doubleN)));
     if (typeof d.answerTime === 'number') H.answerTime = Math.min(120, Math.max(0, Math.round(d.answerTime)));
     H.used = {}; H.qDirty = false; if (H.drawn) pickDoubles(); else H.doubles = [];
+    loadMedia();
     syncScores(); save(); broadcast(); renderSetup();
   }).catch(() => alert(t('Neizdevās nolasīt failu – tam jābūt šīs spēles saglabātajam .json failam.')));
 }
 
-/** Jautājums ir ierakstīts, bet atbilde nav (lauks iekrāsojas sarkans) */
-const noAns = q => !!String(q[1] ?? '').trim() && !String(q[2] ?? '').trim();
+/** Jautājums ir ierakstīts (teksts vai fails), bet atbilde nav (lauks iekrāsojas sarkans) */
+const noAns = q => hasQuestion(q) && !String(q[2] ?? '').trim();
+
+/* ---------- attēls / melodija pie jautājuma (fails paliek tikai šajā pārlūkā) ---------- */
+function mediaRow(q){
+  const m = mediaOf(q);
+  const use = f => {
+    if (!f) return;
+    const kind = fileKind(f), bad = fileProblem(f, kind);
+    if (bad){ alert(t(bad)); return; }
+    setMedia(q, f, kind).then(() => { saveQ(); renderSetup(); }).catch(() => alert(t('Neizdevās saglabāt failu šajā pārlūkā.')));
+  };
+  const pick = (label, accept) => h('label', {class:'pick'}, label, h('input', {type:'file', accept, onchange: e => use(e.target.files[0])}));
+  const row = h('div', {class:'qmedia',
+      ondragover: e => { e.preventDefault(); row.classList.add('drop'); },
+      ondragleave: () => row.classList.remove('drop'),
+      ondrop: e => { e.preventDefault(); row.classList.remove('drop'); use(e.dataTransfer.files[0]); }},
+    !m ? [pick(t('🖼 Attēls'), 'image/*'), pick(t('🎵 Melodija'), 'audio/*')] : mediaControls(q, m, pick));
+  return row;
+}
+function mediaControls(q, m, pick){
+  const drop = h('button', {class:'bad', title:t('Noņemt failu'), onclick: () => { removeMedia(q); stopClip(); saveQ(); renderSetup(); }}, '✕');
+  if (mediaMissing(m)) return [h('span', {class:'err', text:t('⚠ Fails „{name}” nav šajā pārlūkā – pievieno to vēlreiz.', {name: m.name})}),
+    pick(m.type === 'img' ? t('🖼 Attēls') : t('🎵 Melodija'), m.type === 'img' ? 'image/*' : 'audio/*'), drop];
+  if (m.type === 'img'){
+    const url = mediaUrl(m);
+    return [url ? h('img', {src:url, alt:''}) : null, h('span', {class:'fname', title:m.name, text:'🖼 ' + m.name}), drop];
+  }
+  const r = clipRange(m), playing = clipPlaying();
+  return [h('span', {class:'fname', title:m.name, text:'🎵 ' + m.name}),
+    h('label', {class:'row'}, t('no'), h('input', {class:'t', value:fmtTime(r.start), title:t('Sākt no (min:sek)'),
+      onchange: e => { m.start = parseTime(e.target.value); e.target.value = fmtTime(m.start); saveQ(); }})),
+    h('label', {class:'row'}, t('skan (s)'), h('input', {type:'number', min:1, max:CLIP_MAX_SEC, step:1, value:r.dur,
+      onchange: e => { m.dur = Math.min(CLIP_MAX_SEC, Math.max(1, Math.round(+e.target.value || 0))); e.target.value = m.dur; saveQ(); }})),
+    h('button', {onclick: () => { playing ? stopClip() : previewClip(m); }}, playing ? t('⏹ Apturēt') : t('▶ Klausīties')),
+    drop];
+}
 
 /* ---------- pārbaudes pirms spēles (checks.js) ---------- */
 const PREFLIGHT_SHOW = 8;

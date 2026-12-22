@@ -17,6 +17,7 @@ export default c => [
     {tip:'Telefoni savienojas ar datoru caur internetu, tāpēc visām ierīcēm vajag strādājošu internetu (Wi-Fi vai mobilos datus).'},
   ]},
   {id:'sagatavot', title:'Sagatavošana (pirms viesi ierodas)', blocks:[
+    {tip:'🖼 🎵 Attēlu un melodiju jautājumi: zem jautājuma spied „🖼 Attēls” vai „🎵 Melodija” (vai ievelc failu jautājuma rindā). Attēls rādās uz TV liels kopā ar jautājumu. Melodijai norādi, no kuras vietas sākt un cik sekundes skanēt (▶ Klausīties – pārbaudīt). Kad melodijas jautājumu atver, tā skan no TV un pogas atveras uzreiz; kad kāda komanda nospiež pogu, mūzika apstājas, pēc ✗ turpinās pārējām. „🔁 Melodija vēlreiz” (R) – no sākuma. Faili paliek tikai šajā pārlūkā: „⬇ Saglabāt failā” saglabā tikai to nosaukumus, citā datorā tie jāpievieno vēlreiz. Telefoni attēlu un melodiju nerāda – visi skatās un klausās TV.'},
     {ol:['Datorā atver spēles adresi ar „?host” beigās, piemēram gintarslazda.github.io/xmas-game/?host. Nākamreiz tajā pašā pārlūkā pietiek ar adresi bez „?host”.',
          'Atveras Iestatījumi. Sadaļā „Izskats” izvēlies izskatu: Neons, Studija, Papīrs vai 🎄 Ziemassvētku edition (pieejama līdz ' + c.xmasDate + ').',
          'Sadaļā „Jautājumi” ieraksti savas tēmas, jautājumus, vērtības un atbildes. Ir piemēra jautājumi, ko var izmantot vai aizstāt. „+ Tēma” un „+ Jautājums” pievieno jaunus (ne vairāk kā 6 tēmas, vienā tēmā ne vairāk kā 5 jautājumi). Ja jautājumam nav atbildes, atbildes lauks ir sarkans. Jautājumi bez teksta tabulā ir pelēki un netiek spēlēti.',
@@ -81,7 +82,7 @@ export default c => [
          'Vadītāja pults (telefonam): Iestatījumos sadaļā „Vadītāja pults” spied „📱 Rādīt QR kodu” un noskenē ar savu telefonu, kamēr citi neredz ekrānu. Telefonā redzama atbilde un pogas ✓ / ✗, var izvēlēties jautājumus.']},
   ]},
   {id:'taustini', title:'Taustiņi (spēles logā un vadītāja logā)', blocks:[
-    {keys:[['Enter vai P', 'Pareizi'], ['N vai Backspace', 'Nepareizi'], ['A', 'Rādīt atbildi'], ['U', 'Atsaukt pēdējo ✓ / ✗ (nejauši nospiests)'], ['Esc', 'Uz tabulu / atcelt jautājumu'],
+    {keys:[['Enter vai P', 'Pareizi'], ['N vai Backspace', 'Nepareizi'], ['A', 'Rādīt atbildi'], ['U', 'Atsaukt pēdējo ✓ / ✗ (nejauši nospiests)'], ['R', 'Melodijas jautājumā – atskaņot fragmentu vēlreiz no sākuma'], ['Esc', 'Uz tabulu / atcelt jautājumu'],
            ['Atstarpe', 'Atvērt pogas uzreiz (nav jāgaida bloķēšanas laiks)'],
            ['Enter / Atstarpe / klikšķis', 'Izlozē – uz tabulu; neizšķirtā – sākt izšķirošo jautājumu; apķeršanās ekrānā – uz rezultātiem'],
            ['Esc (rezultātos)', 'Atpakaļ uz tabulu'], ['M (rezultātos)', 'Mūzika pauze / turpināt']]},

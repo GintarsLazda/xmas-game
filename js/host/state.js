@@ -52,7 +52,8 @@ export function save(){ lsSet(STORAGE.host, H); }
 export function freshQuestion(){
   return {phase:'board', c:null, r:null, tb:null, order:[], blocked:new Set(), early:new Set(), openAt:0, answering:null, timer:null, result:null, bonus:false,
           ansAt:0, ansTimer:null, timeUp:false,   // atbildes taimeris: kad sāka, intervāls, laiks beidzies
-          penalties:[], bonusOwner:null};   // atņemtie punkti {id, pts} un iztērētā izlozes balva – atdod, ja jautājumu atceļ
+          penalties:[], bonusOwner:null,    // atņemtie punkti {id, pts} un iztērētā izlozes balva – atdod, ja jautājumu atceļ
+          clip:0, replay:false};            // melodija: šī jautājuma atskaņojuma nr. (media.js) un „🔁 Vēlreiz” (skan jebkurā fāzē)
 }
 /** Atceļ iesākto jautājumu (taimeri ieskaitot) */
 export function resetQuestion(){ clearTimeout(st.G.timer); clearInterval(st.G.ansTimer); st.G = freshQuestion(); st.undo = []; }
@@ -70,8 +71,12 @@ export function remapUsed(f){
   H.used = u;
   H.doubles = H.doubles.map(k => { const [c, r] = k.split('-').map(Number); const n = f(c, r); return n ? qKey(n[0], n[1]) : null; }).filter(Boolean);
 }
-/** Jautājums bez teksta (vēl nav ierakstīts) – tabulā nav atverams un spēles beigām netiek gaidīts */
-export const isBlank = q => !q || !String(q[1] ?? '').trim();
+/** Attēls / melodija pie jautājuma: q[3] = {type:'img'|'audio', id, name, start?, dur?} (fails – media.js) vai null */
+export const mediaOf = q => q && q[3] && (q[3].type === 'img' || q[3].type === 'audio') && typeof q[3].id === 'string' ? q[3] : null;
+/** Jautājums ir ierakstīts: ar tekstu vai ar attēlu / melodiju */
+export const hasQuestion = q => !!q && (!!String(q[1] ?? '').trim() || !!mediaOf(q));
+/** Jautājums bez teksta un faila (vēl nav ierakstīts) – tabulā nav atverams un spēles beigām netiek gaidīts */
+export const isBlank = q => !hasQuestion(q);
 /** Izspēlēts vai tukšs – vairs nav ko spēlēt */
 export const isDone = (ci, ri) => !!H.used[qKey(ci, ri)] || isBlank(H.cats[ci] && H.cats[ci].qs[ri]);
 /** Dubultais jautājums (×2)? */

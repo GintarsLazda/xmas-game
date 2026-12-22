@@ -40,6 +40,7 @@ js/
     tiebreak.js         izšķirošie jautājumi (neizšķirts 1. vietā)
     checks.js           pārbaudes pirms spēles (preflight)
     audio.js            Web Audio: skaņas efekti un uzvaras dziesma
+    media.js            attēlu / melodiju jautājumi: faili IndexedDB, melodijas fragmenta atskaņošana (syncClip, replayClip)
     controls.js         pults komandas (ctl) un taustiņi
     links.js            QR / saišu adreses
     render.js           kurš ekrāns redzams, pārejas starp tiem
@@ -53,7 +54,8 @@ test/
     pages/              Page Objects: host.py (HostPage: .setup, .join, .board, .show), phone.py, remote.py, landing.py (+ HelpPage), base.py
     party.py            Party: TV + telefoni + pults kopā (start, skip_draw_prize, play)
     waits.py            wait_until – ne-DOM nosacījumiem (punkti localStorage)
-    tests/              test_landing, test_settings, test_joining, test_draw, test_question_flow, test_double, test_finale, test_tiebreak, test_devices
+    media_files.py      testa attēls (PNG) un melodija (WAV) bez ārējām bibliotēkām
+    tests/              test_landing, test_settings, test_joining, test_draw, test_question_flow, test_double, test_media, test_finale, test_tiebreak, test_devices
   peer-server.js        lokāls PeerJS signalizācijas serveris testiem (127.0.0.1:9000)
   serve.py              statisks HTTP serveris testiem (127.0.0.1:8080)
 tools/stamp.py          kešatmiņas versijas index.html (palaist pirms publicēšanas)
@@ -82,7 +84,7 @@ Cikliskie importi starp `host/*` moduļiem ir apzināti: funkcijas tiek sauktas 
 ## Tīkls
 TV dators ir PeerJS "serveris" ar fiksētu ID `lvxmas-xxxxxxxx`. Telefoni ar to savienojas caur WebRTC DataChannel.
 - Telefons → TV: `{t:'join', id, name, re?}` (atbilde kļūdas gadījumā `{t:'err', msg, vars?}` – `msg` ir latviskā atslēga, telefons to tulko), `{t:'buzz'}`, `{t:'remote', k}`,
-  `{t:'ctl', a:'open'|'ok'|'bad'|'reveal'|'undo'|'board'|'unlock'|'final'|'music', c?, r?}` ('open' tikai, kad TV rāda spēli, nevis iestatījumus / QR logu)
+  `{t:'ctl', a:'open'|'ok'|'bad'|'reveal'|'undo'|'board'|'unlock'|'final'|'music'|'replay', c?, r?}` ('open' tikai, kad TV rāda spēli, nevis iestatījumus / QR logu)
 - TV → telefons: `{t:'state', me, started, ...}` (pilns publiskais stāvoklis; `me` = šī telefona komandas indekss; `clock` – atbildes taimeris; `test` – pogu pārbaude), pultij `{t:'host', ...}` (ar jautājumu, atbildi, tabulu un `canUndo`).
   Vadītāja logam caur BroadcastChannel: tas pats `host` stāvoklis; `hello`/`ping`/`bye` → TV, `alive`/`hostHere` → logam.
 - Izšķirošā jautājuma laikā pogu spiedienus pieņem tikai no neizšķirtajām komandām (arī ja kāda pievienojas tagad).
@@ -164,6 +166,13 @@ Jautājums bez teksta (`isBlank`) tabulā ir pelēks, nav atverams un neskaitās
 Komandas nosaukumu iestatījumos nevar padarīt tukšu vai tādu pašu kā citai (lauks iekrāsojas sarkans, saglabājas iepriekšējais).
 TV punktu josla vienmēr vienā rindā (8 komandas uz 720p neaizsedz tabulu); tēmas nosaukums max 3 rindas.
 Jautājuma / tēmas dzēšana spēles laikā izspēlētos nezaudē: `H.used` atslēgas pārbīda `remapUsed()`. Punktu labošana iestatījumos atceļ veco izšķirošā jautājuma uzvarētāju (`st.tbWinner`).
+
+**Attēlu / melodiju jautājumi** (`host/media.js`): jautājumā `q[3] = {type:'img'|'audio', id, name, start?, dur?}` (`mediaOf`, `hasQuestion` state.js – jautājums ar failu bez teksta arī ir derīgs).
+Fails – tikai pārlūka IndexedDB (`media:<id>` → `{name, blob}`), failā (⬇ Saglabāt) tikai apraksts; ja faila nav (`mediaMissing`) – sarkans iestatījumos un pārbaudēs pirms spēles.
+Dzēšot jautājumu / tēmu / failu – `dropMediaOf` / `removeMedia` izdzēš failu; „↺ Piemēra jautājumi” un ielāde no faila failus NEdzēš (atkārtota ielāde tos atgūst).
+Attēls: uz TV liels (`.qimg`), lasīšanas laiks kā parasti. Melodija: pogas atveras uzreiz (`openQ` → `openBuzzers`), `syncClip()` (render.js `refresh`) skan, kamēr `open`
+(vai izlozes balva / `G.replay`), apstājas pie spiediena, pēc ✗ turpinās; `G.clip` – atskaņojuma nr. (jauns jautājums = no sākuma); „🔁 Melodija vēlreiz” (R, `ctl 'replay'`).
+Atskaņo ar `HTMLAudioElement` (lieli faili netiek atkodēti atmiņā). Telefoni attēlu / melodiju nesaņem; pultij `media`, `clipOn`, tabulā `md`.
 
 ## Spēles fāzes (`G.phase`)
 `board` → (izvēlas jautājumu) → `reading` (pogas bloķētas `H.delay` sekundes; spiedējs par agru dabū 1 s sodu)

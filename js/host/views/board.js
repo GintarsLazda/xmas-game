@@ -1,7 +1,8 @@
 /* TV spēles ekrāns: augšējā josla, jautājumu tabula, punkti un virs tā – jautājums / QR / izloze / rezultāti */
 import { h, mount, countdownEl } from '../../lib/dom.js';
 import { brandEl } from '../../lib/theme.js';
-import { H, st, qKey, curQ, isOnline, allUsed, isBlank, isDouble } from '../state.js';
+import { H, st, qKey, curQ, isOnline, allUsed, isBlank, isDouble, mediaOf } from '../state.js';
+import { mediaUrl, mediaMissing, clipPlaying, replayClip } from '../media.js';
 import { audioReady } from '../audio.js';
 import { netStatus, presenterOn } from '../network.js';
 import { openQ, openBuzzers, correct, wrong, reveal, toBoard, undo, canUndo, answerClock, qPoints } from '../game.js';
@@ -77,9 +78,20 @@ function scoresEl(){
       h('div', {class:'s', text:String(H.scores[i] || 0)}))));
 }
 
+/** Attēls / melodija jautājumā (TV): attēls liels; melodijai – 🎵, kas kustas, kamēr skan */
+function mediaEl(m){
+  if (!m) return null;
+  if (mediaMissing(m)) return h('div', {class:'warn', text: m.type === 'img' ? t('⚠ Attēla fails nav atrasts šajā pārlūkā.') : t('⚠ Melodijas fails nav atrasts šajā pārlūkā.')});
+  if (m.type === 'img'){ const url = mediaUrl(m); return url ? h('img', {class:'qimg', src:url, alt:''}) : null; }
+  const on = clipPlaying();
+  return h('div', {class:'qmusic' + (on ? ' on' : '')}, h('span', {class:'notes', text:'🎵'}),
+    h('span', {text: on ? t('Klausieties…') : t('Melodija')}));
+}
+
 function questionEl(){
   const G = st.G, q = curQ(), T = H.teams;
   if (G.splash) return doubleSplashEl(q);
+  const m = G.tb == null ? mediaOf(q) : null, music = !!m && m.type === 'audio';
   let status;
   if (G.phase === 'reading'){
     status = [h('div', {class:'qstatus muted', text:t('Gatavojieties…')}),
@@ -109,14 +121,16 @@ function questionEl(){
     h('button', {class:'ok', disabled: G.phase !== 'answering', onclick: correct}, t('✓ Pareizi')),
     h('button', {class:'bad', disabled: G.phase !== 'answering', onclick: wrong}, t('✗ Nepareizi')),
     G.phase !== 'reveal' ? h('button', {onclick: reveal}, t('Rādīt atbildi')) : null,
+    music ? h('button', {onclick: replayClip, title:t('Atskaņot melodiju no sākuma (R)')}, t('🔁 Melodija vēlreiz')) : null,
     canUndo() ? undoBtn() : null,
     h('button', {class: G.phase === 'reveal' ? 'gold' : '', onclick: toBoard},
       t(G.tb != null ? (G.phase === 'reveal' ? 'Tālāk →' : 'Izlaist') : G.phase === 'reveal' ? 'Uz tabulu →' : 'Atcelt')));
-  return h('div', {class:'qwrap'},
+  return h('div', {class:'qwrap' + (m ? ' media' : '')},
     h('div', {class:'qmeta', text: G.tb != null
       ? '⚔️ ' + t('Izšķirošais jautājums {n}/{of} · spēlē: {list}', {n: G.tb + 1, of: tiebreakQuestions().length, list: st.tb.teams.map(i => T[i].name).join(', ')})
       : `${H.cats[G.c].name} · ${q[0]}` + (G.double ? ' ×2 💣' : '')}),
-    h('div', {class:'qtext', text:q[1]}),
+    String(q[1] ?? '').trim() ? h('div', {class:'qtext', text:q[1]}) : null,
+    mediaEl(m),
     ...status, order, ctrls,
-    hideCtrls ? null : h('div', {class:'keys', text:t('Taustiņi: Enter = pareizi · N = nepareizi · A = atbilde · U = atsaukt · Esc = uz tabulu · Atstarpe = atvērt pogas')}));
+    hideCtrls ? null : h('div', {class:'keys', text:t('Taustiņi: Enter = pareizi · N = nepareizi · A = atbilde · U = atsaukt · Esc = uz tabulu · Atstarpe = atvērt pogas') + (music ? ' · ' + t('R = melodija vēlreiz') : '')}));
 }

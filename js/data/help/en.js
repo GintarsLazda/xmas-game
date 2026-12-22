@@ -16,6 +16,7 @@ export default c => [
     {tip:'Phones connect to the computer over the internet, so every device needs a working connection (Wi-Fi or mobile data).'},
   ]},
   {id:'sagatavot', title:'Preparation (before the guests arrive)', blocks:[
+    {tip:'🖼 🎵 Image and tune questions: under a question press “🖼 Image” or “🎵 Tune” (or drop a file on the question row). The image is shown large on the TV with the question. For a tune set where it starts and how many seconds it plays (▶ Listen – to check). When a tune question opens, it plays from the TV and the buttons open right away; when a team presses its button the music stops, after ✗ it continues for the others. “🔁 Tune again” (R) – from the start. The files stay only in this browser: “⬇ Save to file” saves only their names, on another computer add them again. Phones do not show the image or play the tune – everyone watches and listens to the TV.'},
     {ol:['On the computer, open the game address with “?host” at the end, for example gintarslazda.github.io/xmas-game/?host. Next time, in the same browser, the address without “?host” is enough.',
          'Settings open. Under “Appearance” pick a style: Neon, Studio, Paper or 🎄 Christmas edition (available until ' + c.xmasDate + ').',
          'Under “Questions” type your categories, questions, values and answers. There are sample questions you can use or replace. “+ Category” and “+ Question” add new ones (at most 6 categories and 5 questions per category). If a question has no answer, its answer field is red. Questions without text are greyed out on the board and are not played.',
@@ -80,7 +81,7 @@ export default c => [
          'Host remote (for a phone): in Settings under “Host remote” press “📱 Show QR code” and scan it with your phone while nobody else is looking. The phone shows the answer and ✓ / ✗ buttons, and you can pick questions.']},
   ]},
   {id:'taustini', title:'Keys (in the game window and host window)', blocks:[
-    {keys:[['Enter or P', 'Correct'], ['N or Backspace', 'Wrong'], ['A', 'Show answer'], ['U', 'Undo the last ✓ / ✗ (pressed by mistake)'], ['Esc', 'To the board / cancel question'],
+    {keys:[['Enter or P', 'Correct'], ['N or Backspace', 'Wrong'], ['A', 'Show answer'], ['U', 'Undo the last ✓ / ✗ (pressed by mistake)'], ['R', 'In a tune question – play the clip again from the start'], ['Esc', 'To the board / cancel question'],
            ['Space', 'Unlock the buzzers right away (no need to wait for the lock time)'],
            ['Enter / Space / click', 'In the draw – to the board; in a tie – start the tie-break question; on the hug screen – to the results'],
            ['Esc (in results)', 'Back to the board'], ['M (in results)', 'Pause / resume music']]},

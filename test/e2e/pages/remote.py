@@ -34,3 +34,4 @@ class RemotePage(BasePage):
     def next(self):            self._click('Tālāk →')
     def start_question(self):  self._click('Sākt jautājumu →')
     def show_results(self):    self._click('🏆 Rādīt rezultātus')
+    def replay_tune(self):     self._click('🔁 Melodija vēlreiz')

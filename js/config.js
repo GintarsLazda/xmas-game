@@ -42,3 +42,6 @@ export const XMAS_UNTIL = new Date(2027, 0, 8);   // mēneši no 0: 8. janvāris
 export const availableThemes = (now = new Date()) => THEMES.filter(t => t.id !== 'xmas' || now < XMAS_UNTIL);
 
 export const MAX_SONG_BYTES = 60 * 1024 * 1024;
+export const MAX_IMAGE_BYTES = 15 * 1024 * 1024;   // attēls jautājumā
+export const CLIP_SEC = 15;                         // melodijas jautājums: cik sekundes skan (noklusējums)
+export const CLIP_MAX_SEC = 120;

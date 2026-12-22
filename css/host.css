@@ -73,3 +73,23 @@
 .ask .checks{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow:auto;font-size:17px}
 .ask .checks li.bad{color:var(--bad);font-weight:700}
 .teamrow .tested{font-size:22px;width:28px;text-align:center}
+/* attēlu / melodiju jautājumi */
+.qwrap.media{gap:14px}
+.qwrap.media .qtext{font-size:clamp(22px,2.8vw,44px)}
+.qimg{max-width:min(1200px,92vw);max-height:48vh;object-fit:contain;border-radius:var(--radius);box-shadow:0 12px 40px rgba(0,0,0,.45);background:var(--card)}
+.qmusic{display:flex;align-items:center;gap:16px;font-family:var(--font-d);font-weight:800;font-size:clamp(22px,2.6vw,40px);color:var(--muted)}
+.qmusic .notes{font-size:2.6em;line-height:1;filter:drop-shadow(0 0 12px var(--glow))}
+.qmusic.on{color:var(--accent)}
+.qmusic.on .notes{animation:notebob .7s ease-in-out infinite alternate}
+@keyframes notebob{from{transform:translateY(4px) rotate(-8deg) scale(1)}to{transform:translateY(-8px) rotate(8deg) scale(1.12)}}
+@media (prefers-reduced-motion:reduce){.qmusic.on .notes{animation:none}}
+.qmedia{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-2px 0 6px 88px;font-size:14px}
+.qmedia .pick{cursor:pointer;padding:6px 10px;border:1px dashed var(--line);border-radius:8px;color:var(--muted)}
+@media (hover:hover){ .qmedia .pick:hover{color:var(--text);border-color:var(--accent)} }
+.qmedia .pick input{display:none}
+.qmedia img{height:44px;max-width:90px;object-fit:cover;border-radius:6px}
+.qmedia .fname{font-weight:700;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qmedia input[type=number],.qmedia input.t{width:72px;padding:6px 8px}
+.qmedia button{padding:6px 10px}
+.qmedia.drop{outline:2px dashed var(--accent);outline-offset:4px;border-radius:8px}
+@media (max-width:800px){.qmedia{margin-left:0}}

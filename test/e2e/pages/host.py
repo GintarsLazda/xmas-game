@@ -48,6 +48,10 @@ class HostPage(BasePage):
             .then(m => { Object.assign(m.H, v); m.save(); return import('./js/host/network.js'); })
             .then(n => n.broadcast())""", values)
 
+    def clip_playing(self) -> bool:
+        """Melodijas jautājuma fragments pašlaik skan uz TV."""
+        return self.page.evaluate("import('./js/host/media.js').then(m => m.clipPlaying())")
+
     def set_timing(self, **values) -> None:
         """Paātrina laikus testam, piemēram set_timing(awardsDelayMs=500)."""
         self.page.evaluate("v => import('./js/config.js').then(m => Object.assign(m.TIMING, v))", values)
@@ -96,6 +100,17 @@ class SetupView(BasePage):
     # jautājumi
     def category(self, index: int = 0) -> 'CategoryBox':
         return CategoryBox(self.page.locator('.catbox').nth(index))
+
+    def media_row(self, category: int, question: int):
+        return self.page.locator('.catbox').nth(category).locator('.qmedia').nth(question)
+
+    def add_image(self, category: int, question: int, path: str) -> None:
+        self.media_row(category, question).locator('input[accept="image/*"]').set_input_files(path)
+        expect(self.media_row(category, question).locator('img')).to_be_visible()
+
+    def add_tune(self, category: int, question: int, path: str) -> None:
+        self.media_row(category, question).locator('input[accept="audio/*"]').set_input_files(path)
+        expect(self.media_row(category, question).get_by_text('▶ Klausīties')).to_be_visible()
 
     @property
     def unsaved_warning(self):
@@ -258,6 +273,17 @@ class BoardView(BasePage):
 
     def to_board(self) -> None:
         self.to_board_button.click()
+
+    @property
+    def image(self):
+        return self.page.locator('.qwrap .qimg')
+
+    @property
+    def music(self):
+        return self.page.locator('.qwrap .qmusic')
+
+    def replay_tune(self) -> None:
+        self.page.keyboard.press('r')
 
     @property
     def double_splash(self):

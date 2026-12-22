@@ -36,6 +36,7 @@ export function remoteMain(hostId, key, local){
         else if (k==='n' || k==='backspace') ctl('bad');
         else if (k==='a') ctl('reveal');
         else if (k==='u') ctl('undo');
+        else if (k==='r') ctl('replay');
         else if (k==='escape') ctl('board');
         else if (k===' '){ e.preventDefault(); ctl('unlock'); }
       });
@@ -90,7 +91,7 @@ export function remoteMain(hostId, key, local){
       S.cats.forEach(c=>grid.append(h('div',{class:'h',text:c.name})));
       for (let r=0;r<rows;r++) S.cats.forEach((c,ci)=>{
         const v=c.vals[r];
-        grid.append(v ? h('button',{disabled:v.used, class: v.used ? 'used' : v.dbl ? 'dbl' : '', title: v.dbl ? t('Slepenais dubultais jautājums (×2) – komandas to neredz') : null, onclick:()=>ctl('open',{c:ci,r})}, (v.dbl ? '💣' : '')+String(v.v)) : h('div'));
+        grid.append(v ? h('button',{disabled:v.used, class: v.used ? 'used' : v.dbl ? 'dbl' : '', title: v.dbl ? t('Slepenais dubultais jautājums (×2) – komandas to neredz') : null, onclick:()=>ctl('open',{c:ci,r})}, (v.dbl ? '💣' : '')+String(v.v)+(v.md==='img' ? ' 🖼' : v.md==='audio' ? ' 🎵' : '')) : h('div'));
       });
       body=[h('div',{class:'q',text: S.over ? '🏁 ' + t('Visi jautājumi izspēlēti') : T[S.chooser] ? t('Izvēlas: {name}', {name: T[S.chooser].name}) : t('Komandas vēl nav pieteikušās')}), grid,
         S.canUndo ? h('button',{onclick:()=>ctl('undo'), title:t('Atsaukt pēdējo ✓ / ✗ (U)')},t('↶ Atsaukt')) : null,
@@ -103,7 +104,8 @@ export function remoteMain(hostId, key, local){
       else st=t('Atbilde parādīta');
       body=[
         h('div',{class:'muted',text: S.tbq ? '⚔️ ' + t('Izšķirošais jautājums {n}/{of}', {n: S.tbq[0], of: S.tbq[1]}) : `${S.cat} · ${S.val}` + (S.double ? ' ×2 💣' : '')}),
-        h('div',{class:'q',text:S.q}),
+        S.q ? h('div',{class:'q',text:S.q}) : null,
+        S.media ? h('div',{class: S.media.missing ? 'warn' : 'muted', text:(S.media.type==='img' ? '🖼 ' : '🎵 ') + S.media.name + (S.media.missing ? ' – ' + t('fails nav šajā pārlūkā') : S.media.type==='audio' && S.clipOn ? ' – ' + t('skan…') : '')}) : null,
         h('div',{class:'a',text:'✓ '+S.a}),
         h('div',{class:'q', style:S.phase==='answering'?'color:'+T[S.answering].color:'', text:st}),
         S.phase==='answering' && S.clock ? countdownEl(S.clock.end - Date.now(), S.clock.total, t('⏰ Laiks!')) : null,
@@ -114,6 +116,7 @@ export function remoteMain(hostId, key, local){
         h('div',{class:'row'},
           S.phase==='reading' ? h('button',{onclick:()=>ctl('unlock')},t('Atvērt pogas')) : null,
           S.phase!=='reveal' ? h('button',{onclick:()=>ctl('reveal')},t('Rādīt atbildi')) : null,
+          S.media && S.media.type==='audio' ? h('button',{onclick:()=>ctl('replay'), title:t('Atskaņot melodiju no sākuma (R)')},t('🔁 Melodija vēlreiz')) : null,
           S.canUndo ? h('button',{onclick:()=>ctl('undo'), title:t('Atsaukt pēdējo ✓ / ✗ (U)')},t('↶ Atsaukt')) : null,
           h('button',{class:S.phase==='reveal'?'gold':'', onclick:()=>ctl('board')}, t(S.tb ? (S.phase==='reveal'?'Tālāk →':'Izlaist jautājumu') : S.phase==='reveal'?'Uz tabulu →':'Atcelt jautājumu')))
       ];

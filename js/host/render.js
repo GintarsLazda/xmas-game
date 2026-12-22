@@ -9,9 +9,10 @@ import { presenterUrl } from './links.js';
 import { t } from '../lib/i18n.js';
 import { preflight } from './checks.js';
 import { stopBtnTest } from './teams.js';
+import { syncClip, stopClip } from './media.js';
 
 /** Pārzīmē pašreizējo ekrānu. Iestatījumos – tikai statusu un komandu sarakstu (lai nepazūd teksts, ko vadītājs raksta). */
-export function refresh(){ if (st.view === 'game') renderGame(); else renderSetupStatus(); }
+export function refresh(){ syncClip(); if (st.view === 'game') renderGame(); else renderSetupStatus(); }
 
 /** „▶ Uz spēli”: pirms spēles sākuma – pārbaudes (ja kas atrasts, iestatījumos logs ar sarakstu); tad spēle */
 export function startGame(){
@@ -27,7 +28,7 @@ export function goGame(){
   broadcast(); renderGame();
   if (!st.showJoin) maybeDraw();
 }
-export function showSetup(){ st.view = 'setup'; broadcast(); renderSetup(); }
+export function showSetup(){ st.view = 'setup'; stopClip(); broadcast(); renderSetup(); }
 export function openJoin(){ st.showJoin = true; broadcast(); renderGame(); }
 /** „Aiziet!” QR logā – spēle sākas (telefoni kļūst par pogām) */
 export function closeJoin(){
