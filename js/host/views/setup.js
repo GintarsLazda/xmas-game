@@ -41,7 +41,7 @@ export function renderSetupStatus(){
   if (el) el.replaceChildren(statusEl());
   // nepārzīmē, ja vadītājs pašlaik raksta komandu sarakstā
   const tp = document.getElementById('teamsPanel');
-  if (tp && !tp.contains(document.activeElement)) tp.replaceChildren(...teamsPanelKids().flat());
+  if (tp && !tp.contains(document.activeElement)) tp.replaceChildren(...teamsPanelKids().flat().filter(Boolean));   // replaceChildren null pārvērstu tekstā „null”
 }
 
 /* ---------- komandas ---------- */
@@ -177,7 +177,7 @@ function remotePanel(){
 /** Jautājumi mainīti – atgādina saglabāt failā (tie glabājas tikai šajā pārlūkā) */
 function saveQ(){
   save();
-  if (!H.qDirty){ H.qDirty = true; save(); const w = document.getElementById('qDirty'); if (w) w.replaceChildren(dirtyWarn()); }
+  if (!H.qDirty){ H.qDirty = true; save(); const w = document.getElementById('qDirty'); if (w) w.replaceChildren(...[dirtyWarn()].filter(Boolean)); }
 }
 const dirtyWarn = () => H.qDirty ? h('div', {class:'warn', text:t('⚠ Jautājumi mainīti, bet nav saglabāti failā. Spied „⬇ Saglabāt failā” – ja pārlūka dati pazūd, pazudīs arī jautājumi.')}) : null;
 

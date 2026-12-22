@@ -30,6 +30,8 @@ async def main():
         body = await host.inner_text('body')
         assert 'Nerādi šo kodu' not in body, 'remote QR should be hidden by default'
         assert 'Komandām: noskenējiet šo QR kodu' in body, 'team QR should be on the settings page'
+        await host.wait_for_selector('text=Gaida komandas', timeout=20000)   # status refresh re-renders the team list
+        assert 'null' not in await host.inner_text('#teamsPanel'), 'team list must not show "null"'
         # victory song: a local audio file (stays in the browser) and a start time
         song = os.environ.get('TEST_SONG')
         if song:
