@@ -38,6 +38,7 @@ js/
     game.js             jautājuma gaita (open → answering → reveal → board), atbildes taimeris, „↶ Atsaukt”
     teams.js            pieteikšanās, komandu noņemšana, jauna spēle, pogu pārbaude
     draw.js, finale.js  izloze un rezultāti
+    rounds.js           raundi: starpekrāns starp raundiem, „⏭ Nākamais raunds”
     tiebreak.js         izšķirošie jautājumi (neizšķirts 1. vietā)
     checks.js           pārbaudes pirms spēles (preflight)
     audio.js            Web Audio: skaņas efekti un uzvaras dziesma
@@ -56,7 +57,7 @@ test/
     party.py            Party: TV + telefoni + pults kopā (start, skip_draw_prize, play)
     waits.py            wait_until – ne-DOM nosacījumiem (punkti localStorage)
     media_files.py      testa attēls (PNG) un melodija (WAV) bez ārējām bibliotēkām
-    tests/              test_landing, test_settings, test_joining, test_draw, test_question_flow, test_double, test_media, test_finale, test_tiebreak, test_devices,
+    tests/              test_rounds, test_landing, test_settings, test_joining, test_draw, test_question_flow, test_double, test_media, test_finale, test_tiebreak, test_devices,
                         test_host_safety, test_security (viltots telefons: pages/fake_phone.py)
   peer-server.js        lokāls PeerJS signalizācijas serveris testiem (127.0.0.1:9000)
   serve.py              statisks HTTP serveris testiem (127.0.0.1:8080)
@@ -86,7 +87,7 @@ Cikliskie importi starp `host/*` moduļiem ir apzināti: funkcijas tiek sauktas 
 ## Tīkls
 TV dators ir PeerJS "serveris" ar fiksētu ID `lvxmas-xxxxxxxx`. Telefoni ar to savienojas caur WebRTC DataChannel.
 - Telefons → TV: `{t:'join', id, name, re?}` (atbilde kļūdas gadījumā `{t:'err', msg, vars?}` – `msg` ir latviskā atslēga, telefons to tulko), `{t:'buzz'}`, `{t:'remote', k}`,
-  `{t:'ctl', a:'open'|'ok'|'bad'|'reveal'|'undo'|'board'|'unlock'|'final'|'music'|'replay', c?, r?}` ('open' tikai, kad TV rāda spēli, nevis iestatījumus / QR logu)
+  `{t:'ctl', a:'open'|'ok'|'bad'|'reveal'|'undo'|'board'|'unlock'|'final'|'music'|'replay'|'next'|'back', c?, r?}` ('open' tikai, kad TV rāda spēli, nevis iestatījumus / QR logu, un tikai pašreizējā raunda tēmai)
 - TV → telefons: `{t:'state', me, started, ...}` (pilns publiskais stāvoklis; `me` = šī telefona komandas indekss; `clock` – atbildes taimeris; `test` – pogu pārbaude), pultij `{t:'host', ...}` (ar jautājumu, atbildi, tabulu un `canUndo`).
   Vadītāja logam caur BroadcastChannel: tas pats `host` stāvoklis; `hello`/`ping`/`bye` → TV, `alive`/`hostHere` → logam.
 - Izšķirošā jautājuma laikā pogu spiedienus pieņem tikai no neizšķirtajām komandām (arī ja kāda pievienojas tagad).
@@ -163,7 +164,13 @@ spēli, vadītājam jautā: turpināt / jauna spēle ar tām pašām komandām /
 
 ## Jautājumi
 Vienā tēmā max `MAX_QUESTIONS` (5) jautājumi: „+ Jautājums” 6. reizē rāda kļūdu tēmā; ielādējot no faila, liekos nogriež (ar paziņojumu).
-Tēmas max `MAX_CATS` (6): „+ Tēma” 7. reizē – kļūda; no faila ielādē pirmās 6.
+Tēmas max `MAX_CATS` (6) **vienā raundā**: „+ Tēma” 7. reizē – kļūda.
+**Raundi** (līdz `MAX_ROUNDS` (3)): katrai tēmai `cat.round` (0…); `fixRounds()` (state.js) sakārto (trūkstošs – pa 6 tēmām, tukšie raundi izlaisti) – pēc katra labojuma iestatījumos un ielādējot.
+Iestatījumos cilnes „1. raunds (n)”, „+ Raunds”, pie tēmas izvēle „Raunds”; `H.roundMult` (noklusējums ieslēgts) – n. raundā vērtība ×n (`qValue`, `curQ()` jau atgriež reizināto).
+Spēlē `H.round` – tabula, pults (`cats[].ci`) un `ctl 'open'` tikai šī raunda tēmām. Raunda pēdējais jautājums aizvērts → `startRoundBreak()` (rounds.js, `st.rb = {round, starter}`,
+sāk komanda ar vismazāk punktiem, vienādi – nejauši) → Enter / pults „Sākt raundu →” (`ctl 'board'`) → `startRound()`; Esc / `ctl 'back'` → atpakaļ (`st.rbUndo` – „Atsaukt” strādā).
+„⏭ Nākamais raunds” (`ctl 'next'`, `canNextRound()`) – agrāk. Pēdējā raundā → rezultāti. `allUsed()` = pašreizējais raunds izspēlēts un nākamā nav. Dubultie – `H.doubleN` katrā raundā.
+Ielādējot no faila: līdz 6 tēmām katrā raundā (lieko nogriež ar paziņojumu); vecs fails bez raundiem – automātiski pa 6.
 **Pārbaudes pirms spēles** (`host/checks.js`, `preflight()`): „▶ Uz spēli”, kamēr `!H.drawn`, vispirms pārbauda – jautājums bez atbildes, tēma bez nosaukuma / jautājumiem,
 tukšs jautājums, > MAX_CATS tēmas, 1 komanda, nav izšķirošo / bez atbildes. Ja kas atrasts – logs (`st.preflight`) ar „← Labot” / „Sākt tik un tā →” (`goGame`);
 nav neviena jautājuma → tikai „← Labot” (`block`). Atbildes lauks bez atbildes iestatījumos sarkans. QR logā „Aiziet!” ar 1 komandu prasa apstiprinājumu.

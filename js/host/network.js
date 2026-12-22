@@ -1,6 +1,7 @@
 /* TV tīkls: PeerJS "serveris" telefoniem un BroadcastChannel vadītāja logam tajā pašā datorā.
    Vienmēr tiek sūtīts pilns stāvoklis (nevis izmaiņas): telefoniem publicState, pultij/vadītāja logam remoteState. */
-import { H, st, teamConn, save, curQ, teamIdx, isOnline, isDone, allUsed, bonusTeam, isDouble, mediaOf } from './state.js';
+import { H, st, teamConn, save, curQ, teamIdx, isOnline, isDone, allUsed, bonusTeam, isDouble, mediaOf, roundCount, roundCats, roundMult, qValue } from './state.js';
+import { canNextRound } from './rounds.js';
 import { mediaMissing, clipPlaying } from './media.js';
 import { audioReady, songInfo, songPlaying } from './audio.js';
 import { joinTeam, testPress } from './teams.js';
@@ -63,6 +64,8 @@ export function publicState(conn){
       awards: st.fin.awards ? st.fin.awards.list.slice(0, st.fin.awards.shown) : null,   // apbalvojumi, kas jau parādīti
       awardsOf: st.fin.awards ? st.fin.awards.list.length : 0} : null,
     over: allUsed(),
+    round: roundCount() > 1 ? {n: H.round + 1, of: roundCount(), x: roundMult(H.round)} : null,   // raunds n/no un punktu reizinātājs
+    rb: st.rb ? {n: st.rb.round + 1, of: roundCount(), x: roundMult(st.rb.round), starter: st.rb.starter} : null,   // starpekrāns pirms raunda
     theme: H.theme || 'neon',                       // izskats – telefoni un vadītāja logs to pārņem
     teams: H.teams.map((t, i) => ({name: t.name, color: t.color, score: H.scores[i] || 0, online: isOnline(t)})),
     phase: G.phase, order: G.order, blocked: [...G.blocked], answering: G.answering, chooser: H.chooser,
@@ -86,8 +89,10 @@ export function remoteState(secret){
     double: !!st.G.double,                         // atvērtais jautājums ir dubultais (×2)
     media: m ? {type: m.type, name: m.name, missing: mediaMissing(m)} : null,   // attēls / melodija atvērtajā jautājumā
     clipOn: clipPlaying(),                         // melodija pašlaik skan uz TV
-    cats: H.cats.map((c, ci) => ({name: c.name, vals: c.qs.map((x, ri) => ({v: x[0], used: isDone(ci, ri), dbl: secret && isDouble(ci, ri) || undefined,
-      md: (mediaOf(x) || {}).type}))})),   // 🖼 / 🎵 – vadītājs redz, kur tie ir
+    canNext: canNextRound(),                       // „⏭ Nākamais raunds” pieejams
+    cats: roundCats(H.round).map(ci => { const c = H.cats[ci];   // tikai pašreizējā raunda tēmas; ci – indekss, ko sūtīt atpakaļ ('open')
+      return {ci, name: c.name, vals: c.qs.map((x, ri) => ({v: qValue(ci, ri), used: isDone(ci, ri), dbl: secret && isDouble(ci, ri) || undefined,
+        md: (mediaOf(x) || {}).type}))}; }),   // 🖼 / 🎵 – vadītājs redz, kur tie ir
   });
 }
 export function sendTo(conn){

@@ -2,7 +2,7 @@
    H        – saglabājamie dati (localStorage): komandas, punkti, jautājumi, iestatījumi
    st       – īslaicīgais stāvoklis: ekrāns, pašreizējais jautājums (st.G), izloze, rezultāti
    teamConn – team.id → PeerJS savienojums */
-import { STORAGE, TEAM_COLORS, MAX_DELAY } from '../config.js';
+import { STORAGE, TEAM_COLORS, MAX_DELAY, MAX_CATS, MAX_ROUNDS } from '../config.js';
 import { DEFAULT_CATEGORIES, DEFAULT_TIEBREAK } from '../data/questions.js';
 import { lsGet, lsSet } from '../lib/storage.js';
 import { rand } from '../lib/util.js';
@@ -25,6 +25,9 @@ export const st = {
   tb: null,               // izšķirošais jautājums: {teams:[indeksi], n: kurš jautājums, intro: rāda ievada ekrānu}
   tbWinner: null,         // komanda, kas uzvarēja izšķirošajā jautājumā / izlozē (rezultātos 1. vieta)
   fin: null,              // rezultāti: {rows:[{i,place,score}] labākais pirmais, shown, others, drum, champ}
+  rb: null,               // starpekrāns starp raundiem: {round: nākamais raunds, starter: komanda ar vismazāk punktiem}
+  rbUndo: [],             // pēdējā jautājuma „Atsaukt”, kamēr rāda starpekrānu (Esc → atpakaļ uz tabulu)
+  setupRound: 0,          // iestatījumos atvērtā raunda cilne
 };
 
 function loadHost(){
@@ -44,6 +47,8 @@ function loadHost(){
   if (!H.stats || typeof H.stats !== 'object') H.stats = {};   // statistika apbalvojumiem: team.id → {first, ok, bad, run, best, dbl, timeUp}             // izlozētie: qKey saraksts (zina tikai TV un pults)
   if (!H.peerId) H.peerId = 'lvxmas-' + rand(8);
   if (!H.key) H.key = rand(10);
+  if (typeof H.roundMult !== 'boolean') H.roundMult = true;   // nākamajos raundos punkti ×2 / ×3
+  fixRounds(H);
   return H;
 }
 
@@ -64,8 +69,30 @@ export function qKey(c, r){ return c + '-' + r; }
 export function curQ(){
   const G = st.G;
   if (G.tb != null){ const t = H.tiebreak.filter(q => q && String(q[0] || '').trim())[G.tb]; return t ? [0, t[0], t[1]] : null; }
-  return G.c == null ? null : (H.cats[G.c] && H.cats[G.c].qs[G.r]) || null;
+  const q = G.c == null ? null : (H.cats[G.c] && H.cats[G.c].qs[G.r]) || null;
+  return q && [q[0] * mult(G.c), ...q.slice(1)];   // vērtība ar raunda reizinātāju
 }
+
+/* ---------- raundi: katrai tēmai cat.round (0…MAX_ROUNDS-1); tabula rāda tikai pašreizējo H.round ---------- */
+/** Sakārto raundus: trūkstošs raunds – pa MAX_CATS tēmām (veci dati / faili), tukši raundi izlaisti (1., 3. → 1., 2.) */
+export function fixRounds(h = H){
+  h.cats.forEach((c, i) => { if (!Number.isInteger(c.round) || c.round < 0 || c.round >= MAX_ROUNDS) c.round = Math.min(MAX_ROUNDS - 1, Math.floor(i / MAX_CATS)); });
+  const order = [...new Set(h.cats.map(c => c.round))].sort((a, b) => a - b);
+  h.cats.forEach(c => { c.round = order.indexOf(c.round); });
+  h.round = Math.min(Math.max(0, Number.isInteger(h.round) ? h.round : 0), Math.max(0, order.length - 1));
+}
+export const roundOf = ci => (H.cats[ci] && H.cats[ci].round) || 0;
+export const roundCount = () => 1 + Math.max(0, ...H.cats.map(c => c.round || 0));
+/** Raunda tēmu indeksi (H.cats) to secībā */
+export const roundCats = rd => H.cats.map((c, ci) => ci).filter(ci => roundOf(ci) === rd);
+/** Punktu reizinātājs: 2. raundā ×2, 3. – ×3 (ja ieslēgts) */
+export const roundMult = rd => H.roundMult ? rd + 1 : 1;
+export const mult = ci => roundMult(roundOf(ci));
+/** Vērtība tabulā / punkti (bez dubultā ×2) */
+export const qValue = (ci, ri) => (H.cats[ci].qs[ri][0] || 0) * mult(ci);
+export const roundDone = rd => roundCats(rd).every(ci => H.cats[ci].qs.every((_, ri) => isDone(ci, ri)));
+/** Nākamais raunds, kurā vēl ir ko spēlēt (tukšos izlaiž), vai null */
+export function nextRound(){ for (let rd = H.round + 1; rd < roundCount(); rd++) if (!roundDone(rd)) return rd; return null; }
 /** Izspēlēto jautājumu atslēgas pēc tēmas / jautājuma dzēšanas: f(c, r) → [c, r] jaunajā vietā vai null (dzēsts) */
 export function remapUsed(f){
   const u = {};
@@ -85,7 +112,8 @@ export const isDone = (ci, ri) => !!H.used[qKey(ci, ri)] || isBlank(H.cats[ci] &
 export const isDouble = (c, r) => c != null && H.doubles.includes(qKey(c, r));
 /** Cik jautājumu var būt dubultie: ne vairāk kā MAX_DOUBLES un kā ierakstīto jautājumu */
 export const playableCount = () => H.cats.reduce((n, c) => n + c.qs.filter(q => !isBlank(q)).length, 0);
-export function allUsed(){ return H.cats.every((c, ci) => c.qs.every((_, ri) => isDone(ci, ri))); }
+/** Spēlē vairs nav ko spēlēt: pašreizējais raunds izspēlēts un nākamo nav (iepriekšējo raundu izlaistie neskaitās) */
+export function allUsed(){ return roundDone(H.round) && nextRound() == null; }
 export function gameInProgress(){ return H.scores.some(x => x) || Object.keys(H.used).length > 0; }
 
 /* ---------- komandas ---------- */

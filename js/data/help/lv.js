@@ -61,6 +61,14 @@ export default c => [
     {p:'„Atcelt” (vai Esc, kamēr atbilde vēl nav parādīta) atceļ jautājumu, piemēram, ja tas atvērts kļūdas pēc: tas paliek tabulā, un par nepareizām atbildēm atņemtie punkti tiek atdoti.'},
     {p:'Kurš bija pirmais, nosaka pēc tā, kad spiediens pienāca datoram. Ļoti lēns telefona internets var nedaudz kavēt – labāk lietot Wi-Fi.'},
   ]},
+  {id:'raundi', title:'Raundi (ja tēmu ir daudz)', blocks:[
+    {p:'Vienā tabulā ietilpst līdz 6 tēmām. Ja gribat vairāk, Iestatījumos sadaļā „Jautājumi” spied „+ Raunds” – katram raundam savas tēmas (līdz 3 raundiem, kopā līdz 18 tēmām). Tēmu uz citu raundu var pārcelt ar izvēli pie tās nosaukuma.'},
+    {ol:['Uz TV redzamas tikai pašreizējā raunda tēmas, augšā – „2. raunds · ×2”.',
+         'Kad raunda jautājumi izspēlēti, uz TV parādās „🎬 2. RAUNDS!” ar punktiem. Nākamo raundu sāk komanda ar vismazāk punktiem.',
+         'Enter / klikšķis / pults „Sākt raundu →” – raunds sākas. Esc – atpakaļ uz tabulu (piemēram, lai atsauktu pēdējo ✓ / ✗).',
+         'Ja laiks beidzas, „⏭ Nākamais raunds” pabeidz raundu agrāk – neizspēlētie jautājumi paliek neizspēlēti.']},
+    {tip:'Nākamajos raundos punkti ×2 / ×3 (var izslēgt): vērtības raksti kā parasti (100–500), uz TV 2. raundā tās būs 200–1000. Slepenie dubultie jautājumi tiek izvēlēti katrā raundā.'},
+  ]},
   {id:'beigas', title:'Spēles beigas un rezultāti', blocks:[
     {tip:'🎖 Apbalvojumi: ~7 sekundes pēc čempiona uz TV pa vienam parādās jautri apbalvojumi (⚡ Ātrākie pirksti, 🎯 Snaiperi, 💥 Drosmīgākie, 🔥 Karstā sērija, 💣 Sapieri, 🧊 Mierīgie prāti, ⏰ Laika ķērāji) ar īsu paskaidrojumu. Rāda tikai tos, kam ir pamats; katra komanda savējos redz arī telefonā. Izšķirošie jautājumi neskaitās.'},
     {ol:['Kad izspēlēts pēdējais jautājums un vadītājs spiež „Uz tabulu →”, uzreiz sākas rezultāti: „Un šī vakara uzvarētāji ir…” un bungu rīboņa.',
@@ -85,7 +93,7 @@ export default c => [
     {keys:[['Enter vai P', 'Pareizi'], ['N vai Backspace', 'Nepareizi'], ['A', 'Rādīt atbildi'], ['U', 'Atsaukt pēdējo ✓ / ✗ (nejauši nospiests)'], ['R', 'Melodijas jautājumā – atskaņot fragmentu vēlreiz no sākuma'], ['Esc', 'Uz tabulu / atcelt jautājumu'],
            ['Atstarpe', 'Atvērt pogas uzreiz (nav jāgaida bloķēšanas laiks)'],
            ['Enter / Atstarpe / klikšķis', 'Izlozē – uz tabulu; neizšķirtā – sākt izšķirošo jautājumu; apķeršanās ekrānā – uz rezultātiem'],
-           ['Esc (rezultātos)', 'Atpakaļ uz tabulu'], ['M (rezultātos)', 'Mūzika pauze / turpināt']]},
+           ['Enter / Esc (starp raundiem)', 'Sākt nākamo raundu / atpakaļ uz tabulu'], ['Esc (rezultātos)', 'Atpakaļ uz tabulu'], ['M (rezultātos)', 'Mūzika pauze / turpināt']]},
   ]},
   {id:'jauna', title:'Jauna spēle, pārlāde un vairākas spēles', blocks:[
     {ul:['Punkti, komandas un izspēlētie jautājumi tiek saglabāti, tāpēc lapas pārlāde spēli nesabojā – telefoni pievienojas atpakaļ paši.',

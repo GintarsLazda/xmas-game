@@ -13,6 +13,13 @@
 .drawwin .wname{font-family:var(--font-d);font-size:clamp(46px,9vw,140px);font-weight:800;color:var(--c);text-shadow:0 0 40px var(--c);line-height:1.1;word-break:break-word}
 @keyframes win{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
 
+/* ---------- starpekrāns starp raundiem ---------- */
+.rbreak .rtitle{font-family:var(--font-d);font-size:clamp(56px,10vw,150px);font-weight:900;color:var(--accent);line-height:1;animation:win .8s cubic-bezier(.2,1.6,.4,1) both}
+.rbreak .rmult{font-family:var(--font-d);font-size:clamp(28px,4vw,60px);font-weight:800;color:var(--accent2)}
+.rstand{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 14px;font-size:clamp(18px,2.2vw,32px)}
+.rstand span{padding:6px 16px;border-radius:12px;background:var(--bg2);border-left:8px solid var(--c)}
+.rstand b{color:var(--accent)}
+
 /* ---------- rezultāti ---------- */
 .fin{flex-direction:column;text-align:center;z-index:30;overflow:hidden}
 .finbox{display:flex;flex-direction:column;align-items:center;gap:22px;width:min(1000px,94vw);max-height:100vh;padding:20px 0}

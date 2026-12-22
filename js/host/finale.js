@@ -16,6 +16,7 @@ export function startFinale(){
   if (!H.teams.length || st.fin || st.tb) return;   // jau notiek – nesākt no jauna
   clearTimeout(timer); stopSong();
   if (st.draw) endDraw();
+  if (st.rb){ st.undo = st.rbUndo; st.rb = null; st.rbUndo = []; }   // „🏆 Rezultāti” starpekrānā starp raundiem
   if (st.undo.length) st.finUndo = st.undo;   // pēdējais ✓ / ✗ – atsaucams pēc rezultātiem
   resetQuestion();
   if (maybeTiebreak()) return;              // 1. vietā neizšķirts → vispirms izšķirošais jautājums

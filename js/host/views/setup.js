@@ -1,10 +1,10 @@
 /* Iestatījumi (redz tikai vadītājs, pirms spēles): komandas, noteikumi, uzvaras dziesma, pults, jautājumi */
 import { h, mount, qrSvg } from '../../lib/dom.js';
-import { H, st, save, clone, syncScores, isOnline, gameInProgress, remapUsed, playableCount, mediaOf, hasQuestion } from '../state.js';
+import { H, st, save, clone, syncScores, isOnline, gameInProgress, remapUsed, playableCount, mediaOf, hasQuestion, roundCount, roundCats, fixRounds } from '../state.js';
 import { fileKind, fileProblem, setMedia, removeMedia, dropMediaOf, mediaUrl, mediaMissing, previewClip, stopClip, clipPlaying, clipRange, loadMedia } from '../media.js';
 import { CLIP_MAX_SEC } from '../../config.js';
 import { DEFAULT_CATEGORIES } from '../../data/questions.js';
-import { MAX_NAME, MAX_SONG_BYTES, MAX_QUESTIONS, MAX_CATS, MAX_DOUBLES, MAX_DELAY } from '../../config.js';
+import { MAX_NAME, MAX_SONG_BYTES, MAX_QUESTIONS, MAX_CATS, MAX_DOUBLES, MAX_DELAY, MAX_ROUNDS } from '../../config.js';
 import { pickDoubles } from '../draw.js';
 import { fmtTime, parseTime, helpUrl, cleanName } from '../../lib/util.js';
 import { songInfo, setSongFile, removeSong, playSong, stopSong, resumeAudio, fanfare } from '../audio.js';
@@ -123,7 +123,7 @@ function doublesRow(){
   return h('div', {class:'row'},
     h('label', {class:'row'}, h('input', {type:'checkbox', checked:H.doubleOn, onchange: e => { H.doubleOn = e.target.checked; apply(); renderSetup(); }}),
       t('🎲 Slepenie dubultie jautājumi (×2 punkti)')),
-    H.doubleOn ? h('label', {class:'row'}, t('Cik:'),
+    H.doubleOn ? h('label', {class:'row'}, roundCount() > 1 ? t('Cik katrā raundā:') : t('Cik:'),
       h('input', {type:'number', min:1, max:max(), step:1, value:H.doubleN, style:'width:80px',
         oninput: e => {
           const v = Math.round(+e.target.value || 0), m = max();
@@ -210,25 +210,44 @@ function saveQ(){
 }
 const dirtyWarn = () => H.qDirty ? h('div', {class:'warn', text:t('⚠ Jautājumi mainīti, bet nav saglabāti failā. Spied „⬇ Saglabāt failā” – ja pārlūka dati pazūd, pazudīs arī jautājumi.')}) : null;
 
+const newCat = round => ({name:t('Jauna tēma'), round, qs:[100, 200, 300, 400, 500].map(v => [v, '', ''])});
+
 function questionsPanel(){
-  const edit = fn => () => { fn(); saveQ(); renderSetup(); };
+  const edit = fn => () => { fn(); fixRounds(); st.setupRound = Math.min(st.setupRound, roundCount() - 1); saveQ(); renderSetup(); };
+  const rc = roundCount(), cur = Math.min(st.setupRound, rc - 1), cis = roundCats(cur);
+  const roundName = rd => t('{n}. raunds', {n: rd + 1});
   return h('div', {class:'panel'},
     h('div', {id:'qDirty'}, dirtyWarn()),
     h('div', {class:'muted', text:t('Jautājumam var pievienot attēlu (🖼) vai melodiju (🎵) – ievelc failu jautājuma rindā vai spied pogu. Melodija skan no TV, un pogas atveras uzreiz.')}),
     h('div', {class:'row'}, h('h2', {style:'flex:1', text:t('Jautājumi')}),
       h('button', {onclick: () => {
-        if (H.cats.length >= MAX_CATS){ alert(t('Var būt ne vairāk kā {max} tēmas.', {max: MAX_CATS})); return; }
-        edit(() => H.cats.push({name:t('Jauna tēma'), qs:[100, 200, 300, 400, 500].map(v => [v, '', ''])}))();
+        if (cis.length >= MAX_CATS){ alert(rc > 1 ? t('Vienā raundā var būt ne vairāk kā {max} tēmas.', {max: MAX_CATS}) : t('Var būt ne vairāk kā {max} tēmas.', {max: MAX_CATS})); return; }
+        edit(() => H.cats.push(newCat(cur)))();
       }}, t('+ Tēma')),
       h('button', {onclick: exportJson}, t('⬇ Saglabāt failā')),
       h('label', {class:'row', style:'cursor:pointer'}, h('span', {class:'muted', text:t('⬆ Ielādēt no faila')}),
         h('input', {type:'file', accept:'.json,application/json', style:'width:180px', onchange: importJson})),
-      h('button', {onclick: () => { if (confirm(t('Atjaunot piemēra jautājumus? Tavi jautājumi tiks aizstāti.'))) edit(() => { H.cats = clone(DEFAULT_CATEGORIES); H.used = {}; if (H.drawn) pickDoubles(); else H.doubles = []; })(); }}, t('↺ Piemēra jautājumi'))),
-    H.cats.map((c, ci) => { const err = h('div', {class:'err', text: c.qs.length > MAX_QUESTIONS
+      h('button', {onclick: () => { if (confirm(t('Atjaunot piemēra jautājumus? Tavi jautājumi tiks aizstāti.'))) edit(() => { H.cats = clone(DEFAULT_CATEGORIES); H.used = {}; H.round = 0; st.setupRound = 0; if (H.drawn) pickDoubles(); else H.doubles = []; })(); }}, t('↺ Piemēra jautājumi'))),
+    // raundi: cilnes; katrā raundā līdz MAX_CATS tēmām
+    h('div', {class:'rtabs'},
+      Array.from({length: rc}, (_, rd) => h('button', {class:'rtab' + (rd === cur ? ' sel' : ''), 'aria-pressed': rd === cur ? 'true' : 'false',
+        onclick: () => { st.setupRound = rd; renderSetup(); }}, roundName(rd) + ` (${roundCats(rd).length})`)),
+      rc < MAX_ROUNDS ? h('button', {title:t('Vēl viens raunds ar savām tēmām (līdz {max} raundiem)', {max: MAX_ROUNDS}),
+        onclick: edit(() => { H.cats.push(newCat(rc)); st.setupRound = rc; })}, t('+ Raunds')) : null),
+    rc > 1 ? h('div', {class:'row'},
+      h('label', {class:'row'}, h('input', {type:'checkbox', checked:H.roundMult, onchange: e => { H.roundMult = e.target.checked; saveQ(); broadcast(); renderSetup(); }}),
+        t('Nākamajos raundos punkti ×2 / ×3')),
+      cur > 0 && H.roundMult ? h('span', {class:'muted', text:t('Vērtības raksti kā parasti – uz TV {n}. raundā tās būs ×{x}.', {n: cur + 1, x: cur + 1})}) : null) : null,
+    cis.map(ci => { const c = H.cats[ci], err = h('div', {class:'err', text: c.qs.length > MAX_QUESTIONS
         ? t('Šajā tēmā ir {n} jautājumi – atļauti ne vairāk kā {max}. Izdzēs liekos.', {n: c.qs.length, max: MAX_QUESTIONS}) : ''});
       return h('div', {class:'catbox'},
       h('div', {class:'row'},
         h('input', {value:c.name, style:'flex:1;font-weight:700', oninput: e => { c.name = e.target.value; saveQ(); }}),
+        rc > 1 ? h('select', {class:'rsel', title:t('Pārcelt uz citu raundu'), onchange: e => {
+          const to = +e.target.value;
+          if (roundCats(to).length >= MAX_CATS){ alert(t('Vienā raundā var būt ne vairāk kā {max} tēmas.', {max: MAX_CATS})); e.target.value = c.round; return; }
+          edit(() => { c.round = to; })();
+        }}, Array.from({length: rc}, (_, rd) => h('option', {value: rd, selected: rd === c.round}, roundName(rd)))) : null,
         h('button', {onclick: () => {
           if (c.qs.length >= MAX_QUESTIONS){ err.textContent = t('Vienā tēmā var būt ne vairāk kā {max} jautājumi.', {max: MAX_QUESTIONS}); return; }
           edit(() => c.qs.push([(c.qs.length + 1) * 100, '', '']))();
@@ -259,7 +278,7 @@ function tiebreakPanel(){
 
 function exportJson(){
   H.qDirty = false; save(); renderSetup();
-  const blob = new Blob([JSON.stringify({cats:H.cats, tiebreak:H.tiebreak, delay:H.delay, minus:H.minus, answerTime:H.answerTime, doubleOn:H.doubleOn, doubleN:H.doubleN}, null, 2)], {type:'application/json'});
+  const blob = new Blob([JSON.stringify({cats:H.cats, tiebreak:H.tiebreak, delay:H.delay, minus:H.minus, answerTime:H.answerTime, doubleOn:H.doubleOn, doubleN:H.doubleN, roundMult:H.roundMult}, null, 2)], {type:'application/json'});
   const a = h('a', {href:URL.createObjectURL(blob), download:'kurs-zina-jautajumi.json'});
   document.body.append(a); a.click(); a.remove();
 }
@@ -277,14 +296,19 @@ function importJson(e){
     const d = JSON.parse(txt);
     if (!Array.isArray(d.cats) || !d.cats.every(c => typeof c.name === 'string' && Array.isArray(c.qs))) throw new Error('format');
     const cut = d.cats.filter(c => c.qs.length > MAX_QUESTIONS).map(c => c.name);
-    if (d.cats.length > MAX_CATS) setTimeout(() => alert(t('Var būt ne vairāk kā {max} tēmas. Ielādēja pirmās {max}.', {max: MAX_CATS})), 0);
-    H.cats = d.cats.slice(0, MAX_CATS).map(c => ({name:String(c.name), qs:c.qs.slice(0, MAX_QUESTIONS).map(q => { const x = [Math.max(0, +q[0] || 0), String(q[1] ?? ''), String(q[2] ?? '')], m = cleanMedia(q[3]); if (m) x.push(m); return x; })}));
+    // raunds no faila; vecos failos (bez raundiem) – pa MAX_CATS tēmām katrā raundā
+    const cats = d.cats.slice(0, MAX_CATS * MAX_ROUNDS * 2).map(c => ({name:String(c.name), round: Number.isInteger(c.round) ? c.round : null, qs:c.qs.slice(0, MAX_QUESTIONS).map(q => { const x = [Math.max(0, +q[0] || 0), String(q[1] ?? ''), String(q[2] ?? '')], m = cleanMedia(q[3]); if (m) x.push(m); return x; })}));
+    const tmp = {cats, round: 0}; fixRounds(tmp);
+    const per = {}, kept = tmp.cats.filter(c => (per[c.round] = (per[c.round] || 0) + 1) <= MAX_CATS);
+    if (kept.length < d.cats.length) setTimeout(() => alert(t('Vienā raundā var būt ne vairāk kā {max} tēmas, un raundu – ne vairāk kā {r}. Liekās tēmas neielādēja.', {max: MAX_CATS, r: MAX_ROUNDS})), 0);
+    H.cats = kept; fixRounds(); H.round = 0; st.setupRound = 0;
     if (cut.length) setTimeout(() => alert(t('Vienā tēmā var būt ne vairāk kā {max} jautājumi. Lieko neielādēja tēmās: {list}', {max: MAX_QUESTIONS, list: cut.join(', ')})), 0);
     if (Array.isArray(d.tiebreak)) H.tiebreak = d.tiebreak.slice(0, TIEBREAK_MAX).map(q => [String((q && q[0]) ?? ''), String((q && q[1]) ?? '')]);
     if (typeof d.delay === 'number') H.delay = clampDelay(d.delay);
     if (typeof d.minus === 'boolean') H.minus = d.minus;
     if (typeof d.doubleOn === 'boolean') H.doubleOn = d.doubleOn;
     if (typeof d.doubleN === 'number') H.doubleN = Math.min(MAX_DOUBLES, Math.max(1, Math.round(d.doubleN)));
+    if (typeof d.roundMult === 'boolean') H.roundMult = d.roundMult;
     if (typeof d.answerTime === 'number') H.answerTime = Math.min(120, Math.max(0, Math.round(d.answerTime)));
     H.used = {}; H.qDirty = false; if (H.drawn) pickDoubles(); else H.doubles = [];
     loadMedia();

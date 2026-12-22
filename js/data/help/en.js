@@ -60,6 +60,14 @@ export default c => [
     {p:'“Cancel” (or Esc before the answer is shown) cancels the question, for example if it was opened by mistake: it stays on the board and points taken for wrong answers are given back.'},
     {p:'Who was first is decided by when the press reached the computer. A very slow phone connection can lag a little – Wi-Fi is better.'},
   ]},
+  {id:'raundi', title:'Rounds (when there are many topics)', blocks:[
+    {p:'One board fits up to 6 topics. If you want more, press “+ Round” in Settings under “Questions” – each round has its own topics (up to 3 rounds, up to 18 topics in total). Move a topic to another round with the selector next to its name.'},
+    {ol:['The TV shows only the current round’s topics, with “Round 2 · ×2” at the top.',
+         'When a round’s questions are played, the TV shows “🎬 ROUND 2!” with the scores. The team with the fewest points starts the next round.',
+         'Enter / click / remote “Start round →” – the round starts. Esc – back to the board (for example, to undo the last ✓ / ✗).',
+         'If time runs out, “⏭ Next round” ends the round early – unplayed questions stay unplayed.']},
+    {tip:'Points ×2 / ×3 in later rounds (can be turned off): enter values as usual (100–500); in round 2 the TV shows 200–1000. Secret doubles are picked in every round.'},
+  ]},
   {id:'beigas', title:'End of the game and results', blocks:[
     {tip:'🎖 Awards: about 7 seconds after the champion, fun awards appear one by one on the TV (⚡ Fastest Fingers, 🎯 Snipers, 💥 The Brave, 🔥 Hot Streak, 💣 Bomb Squad, 🧊 Cool Heads, ⏰ Time Catchers) with a short explanation. Only awards someone earned are shown; each team also sees its own on the phone. Tie-break questions do not count.'},
     {ol:['When the last question is played and the host presses “To the board →”, the results start right away: “And tonight’s winners are…” and a drumroll.',
@@ -84,7 +92,7 @@ export default c => [
     {keys:[['Enter or P', 'Correct'], ['N or Backspace', 'Wrong'], ['A', 'Show answer'], ['U', 'Undo the last ✓ / ✗ (pressed by mistake)'], ['R', 'In a tune question – play the clip again from the start'], ['Esc', 'To the board / cancel question'],
            ['Space', 'Unlock the buzzers right away (no need to wait for the lock time)'],
            ['Enter / Space / click', 'In the draw – to the board; in a tie – start the tie-break question; on the hug screen – to the results'],
-           ['Esc (in results)', 'Back to the board'], ['M (in results)', 'Pause / resume music']]},
+           ['Enter / Esc (between rounds)', 'Start the next round / back to the board'], ['Esc (in results)', 'Back to the board'], ['M (in results)', 'Pause / resume music']]},
   ]},
   {id:'jauna', title:'New game, reloading and several games', blocks:[
     {ul:['Points, teams and played questions are saved, so reloading the page doesn’t ruin the game – phones reconnect by themselves.',

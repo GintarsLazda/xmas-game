@@ -17,6 +17,7 @@ export const MAX_NAME = 24;
 export const MAX_QUESTIONS = 5;   // jautājumi vienā tēmā (vairāk tabulā neizskatās labi)
 export const MAX_DELAY = 20;        // pogu bloķēšanas laiks (s) pēc jautājuma parādīšanās – ne vairāk
 export const MAX_DOUBLES = 3;       // dubultie jautājumi (×2) – ne vairāk
+export const MAX_ROUNDS = 3;       // raundi; katrā līdz MAX_CATS tēmām, nākamajos punkti ×2 / ×3 (H.roundMult)
 export const MAX_CATS = 6;        // tēmas (vairāk – kolonnas uz TV pārāk šauras)
 
 export const TIMING = {

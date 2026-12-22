@@ -33,6 +33,7 @@ export function remoteMain(hostId, key, local){
         if (k==='enter' || k===' ') e.preventDefault();   // fokusā palikusi poga netiek nospiesta
         // izloze / rezultāti / neizšķirtā ekrāni – tieši kā uz TV
         if (S.final){ if (k==='escape') ctl('board'); else if (k==='m') ctl('music'); return; }
+        if (S.rb){ if (k==='enter' || k===' ') ctl('board'); else if (k==='escape') ctl('back'); return; }
         if (S.tb && (S.tb.intro || S.tb.hug)){ if (k==='enter' || k===' ') ctl('board'); return; }
         if (S.draw){ if (k==='enter' || k===' ' || k==='escape') ctl('board'); return; }
         if (k==='enter' || k==='p') ctl('ok');
@@ -82,6 +83,12 @@ export function remoteMain(hostId, key, local){
         h('div',{class:'big'},
           h('button',{class:'gold', onclick:()=>ctl('board')},t('Uz tabulu →')),
           S.hasSong && F.champ ? h('button',{onclick:()=>ctl('music')}, S.songOn ? t('⏸ Mūzika') : t('▶ Mūzika')) : null)];
+    } else if (S.rb){
+      const s = T[S.rb.starter];
+      body = [h('div',{class:'q',text: t('🎬 {n}. RAUNDS!', {n: S.rb.n}) + (S.rb.x > 1 ? ' · ×' + S.rb.x : '')}),
+        s ? h('div',{class:'muted',text:t('Sāk: {name} – vismazāk punktu 🎯', {name: s.name})}) : null,
+        h('div',{class:'big'}, h('button',{class:'gold', onclick:()=>ctl('board')},t('Sākt raundu →'))),
+        h('button',{onclick:()=>ctl('back')},t('← Atpakaļ uz tabulu'))];
     } else if (S.draw){
       const w = S.draw.winner!=null ? T[S.draw.winner] : null;
       body = [h('div',{class:'q',text: w ? t('🎉 Pirmo jautājumu izvēlas un pirmie atbild: {name}', {name: w.name}) : t('Izloze…') + ' ' + S.draw.n}),
@@ -97,12 +104,16 @@ export function remoteMain(hostId, key, local){
       const cols=S.cats.length, rows=Math.max(...S.cats.map(c=>c.vals.length));
       const grid=h('div',{class:'rgrid', style:`grid-template-columns:repeat(${cols},1fr)`});
       S.cats.forEach(c=>grid.append(h('div',{class:'h',text:c.name})));
-      for (let r=0;r<rows;r++) S.cats.forEach((c,ci)=>{
+      for (let r=0;r<rows;r++) S.cats.forEach(c=>{
+        const ci = c.ci;   // tēmas indekss visā spēlē (tabulā – tikai šī raunda tēmas)
         const v=c.vals[r];
         grid.append(v ? h('button',{disabled:v.used, class: v.used ? 'used' : v.dbl ? 'dbl' : '', title: v.dbl ? t('Slepenais dubultais jautājums (×2) – komandas to neredz') : null, onclick:()=>ctl('open',{c:ci,r})}, (v.dbl ? '💣' : '')+String(v.v)+(v.md==='img' ? ' 🖼' : v.md==='audio' ? ' 🎵' : '')) : h('div'));
       });
-      body=[h('div',{class:'q',text: S.over ? '🏁 ' + t('Visi jautājumi izspēlēti') : T[S.chooser] ? t('Izvēlas: {name}', {name: T[S.chooser].name}) : t('Komandas vēl nav pieteikušās')}), grid,
+      const roundDone = S.cats.every(c=>c.vals.every(v=>v.used));
+      body=[S.round ? h('div',{class:'muted',text: t('{n}. raunds', {n: S.round.n}) + ' / ' + S.round.of + (S.round.x > 1 ? ' · ×' + S.round.x : '')}) : null,
+        h('div',{class:'q',text: S.over ? '🏁 ' + t('Visi jautājumi izspēlēti') : T[S.chooser] ? t('Izvēlas: {name}', {name: T[S.chooser].name}) : t('Komandas vēl nav pieteikušās')}), grid,
         S.canUndo ? h('button',{onclick:()=>ctl('undo'), title:t('Atsaukt pēdējo ✓ / ✗ (U)')},t('↶ Atsaukt')) : null,
+        S.canNext ? h('button',{class: roundDone ? 'gold' : '', onclick:()=>{ if (roundDone || confirm(t('Pabeigt šo raundu un sākt nākamo? Neizspēlētie jautājumi paliks neizspēlēti.'))) ctl('next'); }},t('⏭ Nākamais raunds')) : null,
         T.length ? h('button',{class: S.over ? 'gold' : '', onclick:()=>{ if (confirm(t('Beigt spēli un rādīt rezultātus?'))) ctl('final'); }},t('🏆 Rādīt rezultātus')) : null];
     } else {
       let st='';

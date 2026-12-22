@@ -1,5 +1,6 @@
 /* Vadība: komandas no vadītāja pults / vadītāja loga un TV tastatūras saīsnes */
-import { H, st, isDone } from './state.js';
+import { H, st, isDone, roundOf } from './state.js';
+import { startRoundBreak, startRound, cancelRoundBreak, canNextRound } from './rounds.js';
 import { openQ, openBuzzers, correct, wrong, reveal, toBoard, undo } from './game.js';
 import { endDraw } from './draw.js';
 import { startFinale, endFinale } from './finale.js';
@@ -12,13 +13,13 @@ import { replayClip } from './media.js';
 
 const music = () => { toggleSong(H.songStart, !!(st.fin && st.fin.champ)); setTimeout(broadcast, 50); };
 
-/** {t:'ctl', a:'open'|'ok'|'bad'|'reveal'|'undo'|'board'|'unlock'|'final'|'music'|'replay', c?, r?} */
+/** {t:'ctl', a:'open'|'ok'|'bad'|'reveal'|'undo'|'board'|'unlock'|'final'|'music'|'replay'|'next'|'back', c?, r?} */
 export function handleCtl(d){
   const G = st.G;
   switch (d.a){
     case 'open': {
       const c = +d.c, r = +d.r;
-      if (st.view === 'game' && !st.showJoin && G.phase === 'board' && !st.draw && !st.fin && !st.tb && H.cats[c] && H.cats[c].qs[r] && !isDone(c, r)) openQ(c, r);
+      if (st.view === 'game' && !st.showJoin && G.phase === 'board' && !st.draw && !st.fin && !st.tb && !st.rb && H.cats[c] && roundOf(c) === H.round && H.cats[c].qs[r] && !isDone(c, r)) openQ(c, r);
       break;
     }
     case 'ok':     correct(); break;
@@ -29,9 +30,12 @@ export function handleCtl(d){
     case 'final':  startFinale(); break;
     case 'music':  music(); break;
     case 'replay': replayClip(); break;
+    case 'next':   if (canNextRound()) startRoundBreak(); break;   // „⏭ Nākamais raunds”
+    case 'back':   cancelRoundBreak(); break;                       // starpekrānā – atpakaļ uz tabulu
     case 'board':
       if (st.tb && st.tb.intro) startTiebreakQuestion();
       else if (st.tb && st.tb.hug) endHug();
+      else if (st.rb) startRound();
       else if (st.fin) endFinale();
       else if (st.draw){ if (st.draw.winner != null) endDraw(); }
       else toBoard();
@@ -49,6 +53,7 @@ export function installKeyboard(){
     if (k === 'enter' || k === ' ') e.preventDefault();   // fokusā palikusi poga netiek nospiesta (piem., „🏆 Rezultāti” atkal)
     if (st.tb && (st.tb.intro || st.tb.hug)){ if (k === 'enter' || k === ' '){ e.preventDefault(); st.tb.hug ? endHug() : startTiebreakQuestion(); } return; }
     if (st.fin){ if (k === 'escape') endFinale(); else if (k === 'm') music(); return; }
+    if (st.rb){ if (k === 'enter' || k === ' ') startRound(); else if (k === 'escape') cancelRoundBreak(); return; }
     if (st.draw){ if (st.draw.winner != null && ['enter', ' ', 'escape'].includes(k)){ e.preventDefault(); endDraw(); } return; }
     if (k === 'enter' || k === 'p') correct();
     else if (k === 'n' || k === 'backspace') wrong();

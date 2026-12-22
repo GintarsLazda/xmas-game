@@ -187,6 +187,18 @@ class SetupView(BasePage):
             self.page.get_by_text('↺ Jauna spēle', exact=True).click()
         same.click()
 
+    # raundi
+    @property
+    def round_tabs(self):
+        return self.page.locator('.rtab')
+
+    def add_round(self) -> None:
+        self.page.get_by_text('+ Raunds').click()
+
+    def load_questions_file(self, path: str) -> None:
+        """„⬆ Ielādēt no faila”."""
+        self.page.set_input_files('input[accept=".json,application/json"]', path)
+
     def change_remote_key(self) -> None:
         """Vadītāja pults sadaļā: parāda QR kodu un nomaina pults kodu (apstiprinājuma logu apstiprina)."""
         self.page.once('dialog', lambda d: d.accept())
@@ -334,6 +346,16 @@ class BoardView(BasePage):
     def chooser(self):
         return self.page.locator('.team.chooser .n')
 
+    # raundi
+    @property
+    def round_tag(self):
+        return self.page.locator('.topbar .roundtag')
+
+    def next_round(self) -> None:
+        """„⏭ Nākamais raunds” (apstiprinājuma logu, ja tāds ir, apstiprina)."""
+        self.page.once('dialog', lambda d: d.accept())
+        self.page.get_by_text('⏭ Nākamais raunds').click()
+
 
 class ShowView(BasePage):
     """Izloze, rezultāti, apbalvojumi, izšķirošais jautājums."""
@@ -354,6 +376,11 @@ class ShowView(BasePage):
     def wait_draw_winner(self) -> str:
         expect(self.draw_winner).to_be_visible(timeout=12_000)
         return self.draw_winner.inner_text()
+
+    # starpekrāns starp raundiem
+    @property
+    def round_break(self):
+        return self.page.locator('.rbreak')
 
     def close_draw(self) -> None:
         self.page.keyboard.press('Enter')

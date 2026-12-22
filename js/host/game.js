@@ -1,5 +1,6 @@
 /* Jautājuma gaita: board → reading (pogas bloķētas) → open → answering → reveal → board */
-import { H, st, save, curQ, qKey, allUsed, freshQuestion, resetQuestion, bonusTeam, teamIdx, isBlank, isDouble, isDone, mediaOf } from './state.js';
+import { H, st, save, curQ, qKey, freshQuestion, resetQuestion, bonusTeam, teamIdx, isBlank, isDouble, isDone, mediaOf, roundOf, roundDone, nextRound } from './state.js';
+import { startRoundBreak } from './rounds.js';
 import { buzzerBeep, countTick, timeUpBuzz, doubleFanfare } from './audio.js';
 import { randomInt } from '../lib/util.js';
 import { emptyStats } from '../lib/awards.js';
@@ -44,12 +45,12 @@ export function openQ(c, r){
 /** Pārceļ dubulto (×2) uz citu neizspēlētu, vēl ne dubulto jautājumu (ja tāda nav – vienkārši noņem) */
 function moveDouble(c, r){
   const k = qKey(c, r), free = [];
-  H.cats.forEach((cat, ci) => cat.qs.forEach((_, ri) => { const kk = qKey(ci, ri); if (kk !== k && !isDone(ci, ri) && !H.doubles.includes(kk)) free.push(kk); }));
+  H.cats.forEach((cat, ci) => { if (roundOf(ci) === roundOf(c)) cat.qs.forEach((_, ri) => { const kk = qKey(ci, ri); if (kk !== k && !isDone(ci, ri) && !H.doubles.includes(kk)) free.push(kk); }); });   // tajā pašā raundā
   H.doubles = H.doubles.filter(x => x !== k);
   if (free.length) H.doubles.push(free[randomInt(free.length)]);
   save();
 }
-/** Punkti par šo jautājumu: vērtība, dubultajam ×2 */
+/** Punkti par šo jautājumu: vērtība (ar raunda reizinātāju), dubultajam ×2 */
 export const qPoints = () => { const q = curQ(); return q ? q[0] * (st.G.double ? 2 : 1) : 0; };
 /** Izlozes balva izmantota (atbildēts vai atbilde parādīta) – turpmāk visiem jautājumiem parastā kārtība */
 function useBonus(){ if (st.G.bonus && H.firstAnswer){ st.G.bonusOwner = H.firstAnswer; H.firstAnswer = null; } }
@@ -191,6 +192,7 @@ export function toBoard(){
   if (G.phase === 'reveal') H.used[qKey(G.c, G.r)] = true;
   else if (closedQ) cancelled(G);
   st.G = freshQuestion(); save();
-  if (closedQ && allUsed()) startFinale();   // pēdējais jautājums aizvērts → uzreiz rezultāti (bez tukšas tabulas)
-  if (!st.fin && !st.tb) update();           // rezultāti nesākās (piem., nav komandu) – parāda tabulu
+  // raunda pēdējais jautājums aizvērts → nākamā raunda starpekrāns vai (pēdējā raundā) uzreiz rezultāti, bez tukšas tabulas
+  if (closedQ && roundDone(H.round)){ if (nextRound() != null) startRoundBreak(); else startFinale(); }
+  if (!st.fin && !st.tb && !st.rb) update();   // nekas nesākās (piem., nav komandu) – parāda tabulu
 }

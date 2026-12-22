@@ -168,6 +168,15 @@ export function playerMain(hostId){
         myAwards(F)));
       return;
     }
+    // starpekrāns pirms nākamā raunda
+    if (S.rb){
+      const s = S.teams[S.rb.starter];
+      show('rb', h('div',{class:'ph', style:'justify-content:center;gap:22px'},
+        h('div',{class:'msg',style:'color:var(--accent);font-size:34px',text:t('🎬 {n}. RAUNDS!', {n: S.rb.n})}),
+        S.rb.x > 1 ? h('div',{class:'msg',text:t('Punkti tagad ×{x}', {x: S.rb.x})}) : null,
+        h('div',{class:'msg',text: S.rb.starter===me ? t('🎯 Jūs sākat – izvēlieties pirmo jautājumu!') : s ? t('Sāk: {name} – vismazāk punktu 🎯', {name: s.name}) : ''})));
+      return;
+    }
     if (S.draw){
       const w = S.draw.winner!=null ? S.teams[S.draw.winner] : null;
       show('draw', h('div',{class:'ph', style:'justify-content:center;gap:24px'},

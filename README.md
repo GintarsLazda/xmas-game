@@ -19,6 +19,7 @@ Pilna instrukcija spēlētājiem un vadītājam: `…/?help` (saite **📖 Instr
 
 ## Spēles laikā
 - **Atbildes taimeris**: pēc pogas nospiešanas skaitās laiks (Iestatījumos „Noteikumi”, noklusējums 10 s, 0 = bez taimera). Kad laiks beidzies – signāls un „⏰ Laiks!”; ✓ / ✗ izlemj vadītājs.
+- **🎬 Raundi** (Iestatījumos „Jautājumi” → „+ Raunds”, līdz 3, katrā līdz 6 tēmām): uz TV tikai pašreizējā raunda tabula; pēc raunda – starpekrāns ar punktiem, nākamo sāk komanda ar vismazāk punktiem; nākamajos raundos punkti ×2 / ×3; „⏭ Nākamais raunds” – pabeigt raundu agrāk.
 - **🎲 Slepenie dubultie jautājumi** (Iestatījumos „Noteikumi”, 1–3): ×2 punkti (arī mīnuss). Uz TV pirms jautājuma – „💣 DUBULTAIS JAUTĀJUMS!”; kur tie ir, iepriekš redz tikai vadītāja pults telefonā.
 - **Spiešanas secība**: uz TV, pultī un telefonā redzams, kura komanda nospieda kā otrā, trešā un cik tuvu (piem. „2. Brieži +0,09 s”, ⚡ ja < 0,1 s).
 - **🖼 🎵 Attēlu un melodiju jautājumi**: jautājumam pievieno attēlu (uz TV liels) vai melodiju (skan no TV, pogas atveras uzreiz, nospiežot – apstājas, pēc ✗ turpinās; R – vēlreiz). Faili paliek tikai pārlūkā.

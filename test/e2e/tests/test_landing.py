@@ -17,6 +17,6 @@ def test_plain_address_shows_only_landing_page(devices):
 def test_help_page_has_all_sections_and_no_answers(devices):
     help_page = LandingPage(devices.open('phone', phone=True)).open().open_help()
 
-    expect(help_page.sections).to_have_count(12)
+    expect(help_page.sections).to_have_count(13)   # + „Raundi”
     expect(help_page.body).not_to_contain_text(ANSWER_FROM_SAMPLES)
     help_page.shot('p_help')

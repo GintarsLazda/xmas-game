@@ -1,5 +1,5 @@
 /* Izloze spēles sākumā (atskaite 5…1 visos ekrānos): kura komanda izvēlas pirmo jautājumu un uz to atbild pirmā */
-import { H, st, save, qKey, isDone } from './state.js';
+import { H, st, save, qKey, isDone, roundCats, roundCount } from './state.js';
 import { countTick, drawFanfare } from './audio.js';
 import { broadcast } from './network.js';
 import { refresh } from './render.js';
@@ -36,14 +36,17 @@ export function endDraw(){
   st.draw = null; update();
 }
 
-/** Slepenie dubultie jautājumi: nejauši starp vēl neizspēlētajiem (izlozē vai mainot iestatījumu spēles laikā) */
+/** Slepenie dubultie jautājumi: katrā raundā H.doubleN nejauši starp vēl neizspēlētajiem (izlozē vai mainot iestatījumu spēles laikā) */
 export function pickDoubles(){
-  if (!H.doubleOn){ H.doubles = []; return; }
-  const free = [];
-  H.cats.forEach((c, ci) => c.qs.forEach((_, ri) => { if (!isDone(ci, ri)) free.push(qKey(ci, ri)); }));
-  const n = Math.min(Math.max(0, Math.round(H.doubleN) || 0), MAX_DOUBLES, free.length);
-  for (let i = free.length - 1; i > 0; i--){ const j = randomInt(i + 1); [free[i], free[j]] = [free[j], free[i]]; }
-  H.doubles = free.slice(0, n);
+  H.doubles = [];
+  if (!H.doubleOn) return;
+  for (let rd = 0; rd < roundCount(); rd++){
+    const free = [];
+    roundCats(rd).forEach(ci => H.cats[ci].qs.forEach((_, ri) => { if (!isDone(ci, ri)) free.push(qKey(ci, ri)); }));
+    const n = Math.min(Math.max(0, Math.round(H.doubleN) || 0), MAX_DOUBLES, free.length);
+    for (let i = free.length - 1; i > 0; i--){ const j = randomInt(i + 1); [free[i], free[j]] = [free[j], free[i]]; }
+    H.doubles.push(...free.slice(0, n));
+  }
 }
 
 /** Izloze notiek vienreiz spēlē (H.drawn); „Jauna spēle” to atiestata */

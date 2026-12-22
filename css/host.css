@@ -5,6 +5,11 @@
 .topbar{display:flex;align-items:center;gap:12px}
 .topbar .brand{--bs:clamp(28px,3.2vw,46px)}
 .topbar .grow,.help-top .grow{flex:1}
+/* iestatījumos: raundu cilnes */
+.rtabs{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 2px}
+.rtab.sel{background:var(--accent);color:var(--accent-ink);font-weight:800}
+select.rsel{width:auto;flex:none}
+.roundtag{font-family:var(--font-d);font-weight:800;font-size:clamp(14px,1.4vw,20px);padding:4px 12px;border-radius:10px;background:var(--accent);color:var(--accent-ink);white-space:nowrap}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#888;margin-right:6px;vertical-align:middle}
 .dot.on{background:var(--ok)} .dot.off{background:var(--bad)}
 .board{flex:1;display:grid;gap:10px;min-height:0}

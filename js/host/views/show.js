@@ -1,6 +1,7 @@
 /* TV šova momenti: izloze un rezultāti */
 import { h, confetti } from '../../lib/dom.js';
-import { H, st } from '../state.js';
+import { H, st, ranking } from '../state.js';
+import { startRound } from '../rounds.js';
 import { presenterOn } from '../network.js';
 import { endDraw } from '../draw.js';
 import { startTiebreakQuestion, tiebreakQuestions, endHug, HUG_TEXT } from '../tiebreak.js';
@@ -21,6 +22,17 @@ export function drawEl(){
         : h('div', {class:'count', text:String(draw.n)}),
       w && !presenterOn() ? h('div', {class:'keys', text:t('Enter vai klikšķis – uz tabulu')}) : null));
   return w ? confetti(el) : el;
+}
+
+/** Starpekrāns pirms nākamā raunda: punkti, reizinātājs, kura komanda sāk */
+export function roundEl(){
+  const rb = st.rb, T = H.teams, s = T[rb.starter], x = H.roundMult ? rb.round + 1 : 1;
+  return confetti(h('div', {class:'overlay draw rbreak', onclick: startRound}, h('div', {class:'drawbox'},
+    h('div', {class:'rtitle', text: t('🎬 {n}. RAUNDS!', {n: rb.round + 1})}),
+    x > 1 ? h('div', {class:'rmult', text: t('Punkti tagad ×{x}', {x})}) : null,
+    h('div', {class:'rstand'}, ranking().map(r => h('span', {style:'--c:' + T[r.i].color}, h('b', {text: r.place + '. '}), T[r.i].name + ' ', h('b', {text: String(r.score)})))),
+    s ? h('div', {class:'champpts', text: t('Sāk: {name} – vismazāk punktu 🎯', {name: s.name})}) : null,
+    presenterOn() ? null : h('div', {class:'keys', text: t('Enter vai klikšķis – sākt raundu · Esc – atpakaļ uz tabulu')}))), {emoji: ['🎬', '⭐', '✨']});
 }
 
 /** Ievads pirms izšķirošā jautājuma */

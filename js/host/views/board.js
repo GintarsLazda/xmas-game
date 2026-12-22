@@ -1,7 +1,8 @@
 /* TV spēles ekrāns: augšējā josla, jautājumu tabula, punkti un virs tā – jautājums / QR / izloze / rezultāti */
 import { h, mount, countdownEl } from '../../lib/dom.js';
 import { brandEl } from '../../lib/theme.js';
-import { H, st, qKey, curQ, isOnline, allUsed, isBlank, isDouble, mediaOf } from '../state.js';
+import { H, st, qKey, curQ, isOnline, allUsed, isBlank, isDouble, mediaOf, roundCats, roundCount, roundMult, qValue, roundDone } from '../state.js';
+import { startRoundBreak, canNextRound } from '../rounds.js';
 import { mediaUrl, mediaMissing, clipPlaying, replayClip } from '../media.js';
 import { audioReady } from '../audio.js';
 import { netStatus, presenterOn } from '../network.js';
@@ -9,14 +10,14 @@ import { openQ, openBuzzers, correct, wrong, reveal, toBoard, undo, canUndo, ans
 import { startFinale } from '../finale.js';
 import { openPresenter, openJoin, showSetup } from '../render.js';
 import { joinEl } from './join.js';
-import { drawEl, finaleEl, tiebreakEl } from './show.js';
+import { drawEl, finaleEl, tiebreakEl, roundEl } from './show.js';
 import { tiebreakQuestions } from '../tiebreak.js';
 import { t } from '../../lib/i18n.js';
 import { buzzTime } from '../../lib/util.js';
 
 export function renderGame(){
   const G = st.G;
-  const overlay = st.showJoin ? joinEl() : st.draw ? drawEl() : st.fin ? finaleEl() : st.tb && (st.tb.intro || st.tb.hug) ? tiebreakEl() : null;
+  const overlay = st.showJoin ? joinEl() : st.draw ? drawEl() : st.rb ? roundEl() : st.fin ? finaleEl() : st.tb && (st.tb.intro || st.tb.hug) ? tiebreakEl() : null;
   mount(
     h('div', {class:'tv'}, topBar(), boardEl(), scoresEl()),
     G.phase !== 'board' ? questionEl() : null,
@@ -33,13 +34,24 @@ export function statusEl(){
 
 function topBar(){
   return h('div', {class:'topbar'},
-    brandEl(), h('div', {class:'grow'}), statusEl(),
+    brandEl(), roundCount() > 1 ? roundBadge() : null, h('div', {class:'grow'}), statusEl(),
     audioReady() ? null : h('span', {class:'warn', style:'padding:6px 12px;cursor:pointer', text:t('🔇 Noklikšķini, lai ieslēgtu skaņu')}),
     st.G.phase === 'board' && canUndo() && !presenterOn() ? undoBtn() : null,
+    canNextRound() && !presenterOn() ? h('button', {onclick: nextRoundAsk}, t('⏭ Nākamais raunds')) : null,
     h('button', {onclick: openPresenter, title:t('Atver logu ar atbildēm šī datora ekrānam')}, t('🖥 Vadītāja logs')),
     h('button', {onclick: () => { if (confirm(t('Beigt spēli un rādīt rezultātus?'))) startFinale(); }}, t('🏆 Rezultāti')),
     h('button', {onclick: openJoin}, t('📱 Pievienoties')),
     h('button', {onclick: showSetup}, t('⚙ Iestatījumi')));
+}
+
+/** „2. RAUNDS · ×2” augšējā joslā */
+function roundBadge(){
+  const x = roundMult(H.round);
+  return h('span', {class:'roundtag', text: t('{n}. raunds', {n: H.round + 1}) + (x > 1 ? ' · ×' + x : '')});
+}
+/** Pabeigt raundu agrāk (laiks beidzas) – neizspēlētie paliek neizspēlēti */
+function nextRoundAsk(){
+  if (roundDone(H.round) || confirm(t('Pabeigt šo raundu un sākt nākamo? Neizspēlētie jautājumi paliks neizspēlēti.'))) startRoundBreak();
 }
 
 /** Atsauc pēdējo ✓ / ✗ (nejauši nospiests) */
@@ -55,15 +67,16 @@ function doubleSplashEl(q){
 }
 
 function boardEl(){
-  const cols = H.cats.length, rows = Math.max(...H.cats.map(c => c.qs.length));
+  const cis = roundCats(H.round), cats = cis.map(ci => H.cats[ci]);   // tikai pašreizējā raunda tēmas
+  const cols = cats.length, rows = Math.max(...cats.map(c => c.qs.length));
   const board = h('div', {class:'board', style:`grid-template-columns:repeat(${cols},1fr);grid-template-rows:auto repeat(${rows},minmax(0,1fr))`});
-  H.cats.forEach(c => board.append(h('div', {class:'cat', title:c.name}, h('span', {text:c.name}))));
-  for (let r = 0; r < rows; r++) H.cats.forEach((c, ci) => {
-    const q = c.qs[r];
+  cats.forEach(c => board.append(h('div', {class:'cat', title:c.name}, h('span', {text:c.name}))));
+  for (let r = 0; r < rows; r++) cis.forEach(ci => {
+    const c = H.cats[ci], q = c.qs[r];
     if (!q){ board.append(h('div')); return; }
     const used = !!H.used[qKey(ci, r)], blank = isBlank(q);
     const dbl = used && isDouble(ci, r);
-    board.append(h('div', {class:'cell' + (used ? ' used' + (dbl ? ' dbl' : '') : blank ? ' blank' : ''), text: String(q[0]),
+    board.append(h('div', {class:'cell' + (used ? ' used' + (dbl ? ' dbl' : '') : blank ? ' blank' : ''), text: String(qValue(ci, r)),
       title: blank ? t('Jautājums vēl nav ierakstīts') : null, 'aria-disabled': used || blank ? 'true' : null, onclick: used || blank ? null : () => openQ(ci, r)}, dbl ? h('span', {text:'💣'}) : null));
   });
   return board;

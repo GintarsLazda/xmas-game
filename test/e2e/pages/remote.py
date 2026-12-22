@@ -37,5 +37,7 @@ class RemotePage(BasePage):
     def to_board(self):        self._click('Uz tabulu →')
     def next(self):            self._click('Tālāk →')
     def start_question(self):  self._click('Sākt jautājumu →')
+    def start_round(self):     self._click('Sākt raundu →')
+    def next_round(self):      self._click('⏭ Nākamais raunds')
     def show_results(self):    self._click('🏆 Rādīt rezultātus')
     def replay_tune(self):     self._click('🔁 Melodija vēlreiz')
