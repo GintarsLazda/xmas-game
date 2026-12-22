@@ -61,6 +61,7 @@ export default c => [
     {p:'Kurš bija pirmais, nosaka pēc tā, kad spiediens pienāca datoram. Ļoti lēns telefona internets var nedaudz kavēt – labāk lietot Wi-Fi.'},
   ]},
   {id:'beigas', title:'Spēles beigas un rezultāti', blocks:[
+    {tip:'🎖 Apbalvojumi: ~7 sekundes pēc čempiona uz TV pa vienam parādās jautri apbalvojumi (⚡ Ātrākie pirksti, 🎯 Snaiperi, 💥 Drosmīgākie, 🔥 Karstā sērija, 💣 Sapieri, 🧊 Mierīgie prāti, ⏰ Laika ķērāji) ar īsu paskaidrojumu. Rāda tikai tos, kam ir pamats; katra komanda savējos redz arī telefonā. Izšķirošie jautājumi neskaitās.'},
     {ol:['Kad izspēlēts pēdējais jautājums un vadītājs spiež „Uz tabulu →”, uzreiz sākas rezultāti: „Un šī vakara uzvarētāji ir…” un bungu rīboņa.',
          'Parādās čempioni ar 🏆, konfeti un uzvaras dziesmu, zem tiem visas pārējās vietas ar punktiem. Katrā telefonā redzama komandas vieta.',
          'Rezultātus var parādīt arī agrāk ar pogu „🏆 Rezultāti” (spēle tad beidzas).']},

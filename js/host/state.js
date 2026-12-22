@@ -38,7 +38,8 @@ function loadHost(){
   if (!Array.isArray(H.tiebreak)) H.tiebreak = clone(DEFAULT_TIEBREAK);
   if (typeof H.answerTime !== 'number') H.answerTime = 10;   // atbildes taimeris (s), 0 = izslēgts
   if (typeof H.doubleOn !== 'boolean'){ H.doubleOn = false; H.doubleN = 1; }   // slepenie dubultie jautājumi (×2)
-  if (!Array.isArray(H.doubles)) H.doubles = [];             // izlozētie: qKey saraksts (zina tikai TV un pults)
+  if (!Array.isArray(H.doubles)) H.doubles = [];
+  if (!H.stats || typeof H.stats !== 'object') H.stats = {};   // statistika apbalvojumiem: team.id → {first, ok, bad, run, best, dbl, timeUp}             // izlozētie: qKey saraksts (zina tikai TV un pults)
   if (!H.peerId) H.peerId = 'lvxmas-' + rand(8);
   if (!H.key) H.key = rand(10);
   return H;

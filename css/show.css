@@ -35,3 +35,17 @@
 .dsplash .dsub{font-size:clamp(28px,4vw,60px);font-weight:900;color:var(--bad)}
 @keyframes dshake{from{transform:rotate(-8deg) scale(1)}to{transform:rotate(8deg) scale(1.08)}}
 @keyframes dpop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+/* apbalvojumi pēc čempiona */
+.finbox.awards{max-width:min(1200px,96vw);position:relative;z-index:2}   /* konfeti lido aiz kartītēm, teksts paliek lasāms */
+.fin .confetti{z-index:1}
+.champline{font-size:clamp(18px,2.2vw,30px);font-weight:800;color:var(--accent)}
+.awgrid{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;width:100%}   /* līdz 4 rindā: 7 apbalvojumi = 2 rindas */
+.award{width:calc(25% - 9px);min-width:220px;box-sizing:border-box;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.award.new{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow);animation:dpop .6s cubic-bezier(.2,1.6,.4,1) both}
+.award .aicon{font-size:clamp(30px,3.4vw,48px);line-height:1}
+.award .atitle{font-size:clamp(17px,1.8vw,26px);font-weight:900;color:var(--accent)}
+.award .ateams{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.award .ateams span{font-size:clamp(17px,1.8vw,24px);font-weight:900;color:var(--text);border-bottom:4px solid var(--c)}
+.award .adesc{font-size:clamp(13px,1.2vw,16px);color:var(--muted);text-align:center}
+.award .adetail{font-size:clamp(14px,1.3vw,18px);font-weight:700}
+.myawards{display:flex;flex-direction:column;gap:8px;align-items:center}

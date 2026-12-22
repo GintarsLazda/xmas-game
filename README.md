@@ -21,6 +21,7 @@ Pilna instrukcija spēlētājiem un vadītājam: `…/?help` (saite **📖 Instr
 - **Atbildes taimeris**: pēc pogas nospiešanas skaitās laiks (Iestatījumos „Noteikumi”, noklusējums 10 s, 0 = bez taimera). Kad laiks beidzies – signāls un „⏰ Laiks!”; ✓ / ✗ izlemj vadītājs.
 - **🎲 Slepenie dubultie jautājumi** (Iestatījumos „Noteikumi”, 1–3): ×2 punkti (arī mīnuss). Uz TV pirms jautājuma – „💣 DUBULTAIS JAUTĀJUMS!”; kur tie ir, iepriekš redz tikai vadītāja pults telefonā.
 - **Spiešanas secība**: uz TV, pultī un telefonā redzams, kura komanda nospieda kā otrā, trešā un cik tuvu (piem. „2. Brieži +0,09 s”, ⚡ ja < 0,1 s).
+- **🎖 Apbalvojumi** pēc čempiona (~7 s, pa vienam): Ātrākie pirksti, Snaiperi, Drosmīgākie, Karstā sērija, Sapieri, Mierīgie prāti, Laika ķērāji – katram viena teikuma paskaidrojums.
 - **↶ Atsaukt**: atgriež nejauši nospiestu ✓ / ✗ (punkti atpakaļ, komanda atbild vēlreiz), kamēr nav atvērts nākamais jautājums.
 - **Atcelt** jautājumu pirms atbildes: atņemtie punkti tiek atdoti, jautājums paliek tabulā.
 - Mac ekrāns spēles laikā neaizmieg. Ja jautājumi mainīti, Iestatījumos atgādina tos **⬇ Saglabāt failā** (tie glabājas tikai pārlūkā).

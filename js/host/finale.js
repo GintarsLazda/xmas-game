@@ -1,6 +1,8 @@
 /* Rezultāti spēles beigās: uzreiz bungu rīboņa, tad čempions(-i) ar dziesmu un zem tiem pārējās vietas */
 import { H, st, ranking, resetQuestion } from './state.js';
-import { drumroll, fanfare, playSong, stopSong } from './audio.js';
+import { drumroll, fanfare, playSong, stopSong, awardDing } from './audio.js';
+import { computeAwards } from '../lib/awards.js';
+import { TIMING } from '../config.js';
 import { broadcast } from './network.js';
 import { refresh } from './render.js';
 import { endDraw } from './draw.js';
@@ -27,7 +29,22 @@ export function startFinale(){
     Object.assign(st.fin, {drum: false, champ: true, shown: others});   // čempions + visas pārējās vietas reizē
     if (!playSong(H.songStart)) fanfare();
     update();
+    timer = setTimeout(startAwards, TIMING.awardsDelayMs);
   }, DRUM_SEC * 1000);
+}
+
+/** Apbalvojumi pēc čempiona: pa vienam ar skaņu; beigās visi redzami kopā (ja nevienam nav pamata – nerāda) */
+function startAwards(){
+  if (!st.fin) return;
+  const list = computeAwards(H.teams, H.stats);
+  if (!list.length) return;
+  st.fin.awards = {list, shown: 0};
+  const step = () => {
+    if (!st.fin || !st.fin.awards) return;
+    st.fin.awards.shown++; awardDing(); update();
+    if (st.fin.awards.shown < list.length) timer = setTimeout(step, TIMING.awardStepMs);
+  };
+  step();
 }
 
 export function endFinale(){

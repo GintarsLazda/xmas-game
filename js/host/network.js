@@ -58,7 +58,9 @@ export function publicState(conn){
     started: st.view === 'game' && !st.showJoin,     // telefoni rāda pogu tikai, kad spēle sākta
     test: st.btnTest ? H.teams.map((tm, i) => st.btnTest.pressed.has(tm.id) ? i : -1).filter(i => i >= 0) : null,   // pogu pārbaude: kuras nospiedušas
     draw: st.draw ? {n: st.draw.n, winner: st.draw.winner} : null,
-    final: st.fin ? {rows: st.fin.rows, shown: st.fin.shown, drum: !!st.fin.drum, champ: st.fin.champ} : null,
+    final: st.fin ? {rows: st.fin.rows, shown: st.fin.shown, drum: !!st.fin.drum, champ: st.fin.champ,
+      awards: st.fin.awards ? st.fin.awards.list.slice(0, st.fin.awards.shown) : null,   // apbalvojumi, kas jau parādīti
+      awardsOf: st.fin.awards ? st.fin.awards.list.length : 0} : null,
     over: allUsed(),
     theme: H.theme || 'neon',                       // izskats – telefoni un vadītāja logs to pārņem
     teams: H.teams.map((t, i) => ({name: t.name, color: t.color, score: H.scores[i] || 0, online: isOnline(t)})),

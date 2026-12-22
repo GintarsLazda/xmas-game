@@ -60,6 +60,7 @@ export default c => [
     {p:'Who was first is decided by when the press reached the computer. A very slow phone connection can lag a little – Wi-Fi is better.'},
   ]},
   {id:'beigas', title:'End of the game and results', blocks:[
+    {tip:'🎖 Awards: about 7 seconds after the champion, fun awards appear one by one on the TV (⚡ Fastest Fingers, 🎯 Snipers, 💥 The Brave, 🔥 Hot Streak, 💣 Bomb Squad, 🧊 Cool Heads, ⏰ Time Catchers) with a short explanation. Only awards someone earned are shown; each team also sees its own on the phone. Tie-break questions do not count.'},
     {ol:['When the last question is played and the host presses “To the board →”, the results start right away: “And tonight’s winners are…” and a drumroll.',
          'The champions appear with 🏆, confetti and the victory song, with all other places and points below. Each phone shows its team’s place.',
          'Results can also be shown earlier with the “🏆 Results” button (the game then ends).']},

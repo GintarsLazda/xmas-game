@@ -245,6 +245,17 @@ async def main():
         await host.screenshot(path='test/screens/s_fin_champ.png')
         await players[1].screenshot(path='test/screens/p1_fin_champ.png')
         await rm.screenshot(path='test/screens/r_fin.png')
+        # awards: ~7 s after the champion, one by one with a one-sentence explanation; host window lists them; phones show their own
+        await host.wait_for_selector('.award', timeout=12000)
+        assert await host.locator('.award').count() == 1, 'awards appear one by one'
+        await host.screenshot(path='test/screens/s_award1.png')
+        await rm.wait_for_function("() => { const m = document.body.innerText.match(/Apbalvojumi (\\d+)\\/(\\d+)/); return m && m[1] === m[2]; }", timeout=40000)
+        n_aw = await host.locator('.award').count(); print('awards:', [x.replace('\n', ' / ') for x in await host.eval_on_selector_all('.award', 'e=>e.map(x=>x.innerText)')])
+        assert n_aw >= 2 and await host.locator('.award .adesc').count() == n_aw
+        got = [await pg.locator('.myawards').count() for pg in players]
+        assert any(got), 'a phone shows its awards'
+        await host.screenshot(path='test/screens/s_awards.png'); await players[got.index(1)].screenshot(path='test/screens/p_awards.png'); await rm.screenshot(path='test/screens/r_awards.png')
+        print('awards OK')
         await host.keyboard.press('Escape')
         await asyncio.sleep(0.5)
         assert await host.query_selector('.fin') is None

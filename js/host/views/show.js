@@ -7,6 +7,7 @@ import { startTiebreakQuestion, tiebreakQuestions, endHug, HUG_TEXT } from '../t
 import { medal } from '../../lib/util.js';
 import { partyEmoji, winEmoji } from '../../lib/theme.js';
 import { t, tk } from '../../lib/i18n.js';
+import { awardText } from '../../lib/awards.js';
 
 export const DRAW_TITLE = tk('Un komanda, kura uzsāks spēli šovakar, būūūūsss…');
 
@@ -42,6 +43,7 @@ export function tiebreakEl(){
 
 export function finaleEl(){
   const fin = st.fin, T = H.teams;
+  if (fin.awards && fin.awards.shown) return awardsEl();
   const champs = fin.rows.filter(x => x.place === 1);
   const shown = fin.rows.slice(fin.rows.length - fin.shown);   // atklātās vietas (no pēdējās)
   const el = h('div', {class:'overlay fin'}, h('div', {class:'finbox'},
@@ -56,4 +58,24 @@ export function finaleEl(){
         h('span', {text:medal(x.place)}), h('span', {text:T[x.i].name}), h('span', {class:'pt', text:String(x.score)})))),
     fin.champ && !presenterOn() ? h('div', {class:'keys', text:t('Esc – uz tabulu · M – mūzika pauze/turpināt')}) : null));
   return fin.champ ? confetti(el, {loop: true, emoji: [...partyEmoji(), '🏆']}) : el;
+}
+
+/** Apbalvojumi: pa vienam (jaunākais ar animāciju), virs tiem – čempioni */
+function awardsEl(){
+  const fin = st.fin, T = H.teams, list = fin.awards.list.slice(0, fin.awards.shown);
+  const champs = fin.rows.filter(x => x.place === 1).map(x => T[x.i].name).join(', ');
+  const el = h('div', {class:'overlay fin'}, h('div', {class:'finbox awards'},
+    h('div', {class:'champline', text:'🏆 ' + t('Čempioni: {list}', {list: champs})}),
+    h('div', {class:'drawtitle', text:'🎖 ' + t('Šī vakara apbalvojumi') + ' 🎖'}),
+    h('div', {class:'awgrid'}, list.map((a, n) => {
+      const x = awardText(a);
+      return h('div', {class:'award' + (n === list.length - 1 ? ' new' : '')},
+        h('div', {class:'aicon', text:x.icon}),
+        h('div', {class:'atitle', text:x.title}),
+        h('div', {class:'ateams'}, a.teams.map(i => h('span', {style:'--c:' + T[i].color, text:T[i].name}))),
+        h('div', {class:'adesc', text:x.desc}),
+        h('div', {class:'adetail', text:x.detail}));
+    })),
+    !presenterOn() ? h('div', {class:'keys', text:t('Esc – uz tabulu · M – mūzika pauze/turpināt')}) : null));
+  return confetti(el, {loop: true, count: 24, emoji: [...partyEmoji(), '🎖']});
 }

@@ -2,6 +2,7 @@
    Redz jautājumu ar pareizo atbildi, punktus un var vadīt spēli. */
 import { h, mount, isTyping, countdownEl, stampClock } from './lib/dom.js';
 import { baseUrl, withTestServer, medal, buzzTime } from './lib/util.js';
+import { awardText } from './lib/awards.js';
 import { makeClient } from './net/peer.js';
 import { applyTheme, appName } from './lib/theme.js';
 import { PRESENTER_CHANNEL, TIMING } from './config.js';
@@ -67,6 +68,8 @@ export function remoteMain(hostId, key, local){
       body = [
         h('div',{class:'q',text: F.champ ? t('🏆 Čempioni: {list}', {list: champs.map(x=>T[x.i].name).join(', ')}) : (F.drum ? '🥁 ' + t('Rezultāti…') : t('Rezultāti…'))}),
         shownRows.map(x=> h('div',{class:'muted',style:'font-size:18px',text: medal(x.place) + ' ' + T[x.i].name + ' – ' + x.score})),
+        F.awards ? h('div',{class:'q',text:'🎖 ' + t('Apbalvojumi {n}/{of}', {n: F.awards.length, of: F.awardsOf})}) : null,
+        F.awards ? F.awards.map(a=>{ const x = awardText(a); return h('div',{style:'font-size:17px'}, h('b',{text:x.icon + ' ' + x.title + ': '}), a.teams.map(i=>T[i].name).join(', ') + ' – ' + x.detail); }) : null,
         h('div',{class:'big'},
           h('button',{class:'gold', onclick:()=>ctl('board')},t('Uz tabulu →')),
           S.hasSong && F.champ ? h('button',{onclick:()=>ctl('music')}, S.songOn ? t('⏸ Mūzika') : t('▶ Mūzika')) : null)];

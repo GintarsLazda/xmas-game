@@ -2,6 +2,7 @@
 import { h, mount, countdownEl, stampClock } from './lib/dom.js';
 import { lsGet, lsSet } from './lib/storage.js';
 import { rand, medal, cleanName, vibrate, helpUrl, buzzTime } from './lib/util.js';
+import { awardText } from './lib/awards.js';
 import { makeClient } from './net/peer.js';
 import { applyTheme, brandEl, isXmas } from './lib/theme.js';
 import { STORAGE, MAX_NAME, TIMING } from './config.js';
@@ -91,6 +92,13 @@ export function playerMain(hostId){
       langSwitch());
   }
   function show(name, node){ screen = name; mount(node); }
+  /** Rezultātos: šīs komandas apbalvojumi (tie, kas uz TV jau parādīti) */
+  function myAwards(F){
+    const mine = (F.awards || []).filter(a=>a.teams.includes(myTeam)).map(awardText);
+    if (!mine.length) return null;
+    return h('div',{class:'myawards'}, h('div',{class:'muted',text:t('🎖 Jūsu apbalvojumi:')}),
+      mine.map(x=> h('div',{class:'msg'}, x.icon + ' ' + x.title, h('div',{class:'muted',style:'font-size:15px',text:x.detail}))));
+  }
 
   function press(e){
     e.preventDefault(); keepAwake();
@@ -156,7 +164,8 @@ export function playerMain(hostId){
         mine ? (row.place===1 && F.champ
                  ? h('div',{class:'msg',text:t('Jūs esat čempioni! 🥳 {n} punkti', {n: row.score})})
                  : h('div',{class:'msg',text: (row.place<=3 ? medal(row.place) + ' ' : '') + t('{p}. vieta – {n} punkti', {p: row.place, n: row.score})}))
-             : (F.drum ? h('div',{class:'drum',text:'🥁'}) : null)));
+             : (F.drum ? h('div',{class:'drum',text:'🥁'}) : null),
+        myAwards(F)));
       return;
     }
     if (S.draw){
