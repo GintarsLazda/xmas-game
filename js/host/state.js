@@ -37,6 +37,8 @@ function loadHost(){
   if (!Array.isArray(H.teams) || H.teams.some(t => !t || !t.id)){ H.teams = []; H.scores = []; H.chooser = 0; }  // vecais formāts
   if (!Array.isArray(H.tiebreak)) H.tiebreak = clone(DEFAULT_TIEBREAK);
   if (typeof H.answerTime !== 'number') H.answerTime = 10;   // atbildes taimeris (s), 0 = izslēgts
+  if (typeof H.doubleOn !== 'boolean'){ H.doubleOn = false; H.doubleN = 1; }   // slepenie dubultie jautājumi (×2)
+  if (!Array.isArray(H.doubles)) H.doubles = [];             // izlozētie: qKey saraksts (zina tikai TV un pults)
   if (!H.peerId) H.peerId = 'lvxmas-' + rand(8);
   if (!H.key) H.key = rand(10);
   return H;
@@ -65,11 +67,16 @@ export function remapUsed(f){
   const u = {};
   for (const k of Object.keys(H.used)){ const [c, r] = k.split('-').map(Number); const n = f(c, r); if (n) u[qKey(n[0], n[1])] = true; }
   H.used = u;
+  H.doubles = H.doubles.map(k => { const [c, r] = k.split('-').map(Number); const n = f(c, r); return n ? qKey(n[0], n[1]) : null; }).filter(Boolean);
 }
 /** Jautājums bez teksta (vēl nav ierakstīts) – tabulā nav atverams un spēles beigām netiek gaidīts */
 export const isBlank = q => !q || !String(q[1] ?? '').trim();
 /** Izspēlēts vai tukšs – vairs nav ko spēlēt */
 export const isDone = (ci, ri) => !!H.used[qKey(ci, ri)] || isBlank(H.cats[ci] && H.cats[ci].qs[ri]);
+/** Dubultais jautājums (×2)? */
+export const isDouble = (c, r) => c != null && H.doubles.includes(qKey(c, r));
+/** Cik jautājumu var būt dubultie: ne vairāk kā MAX_DOUBLES un kā ierakstīto jautājumu */
+export const playableCount = () => H.cats.reduce((n, c) => n + c.qs.filter(q => !isBlank(q)).length, 0);
 export function allUsed(){ return H.cats.every((c, ci) => c.qs.every((_, ri) => isDone(ci, ri))); }
 export function gameInProgress(){ return H.scores.some(x => x) || Object.keys(H.used).length > 0; }
 

@@ -42,6 +42,12 @@ async def main():
         # answer timer: short time for the test (default 10 s)
         await host.fill('label:has-text("Laiks atbildei") input', '2'); await host.keyboard.press('Tab')
         assert await host.evaluate("JSON.parse(localStorage.getItem('xmasHost_v1')).answerTime") == 2
+        # secret double questions: checkbox shows the count field (default 1)
+        await host.check('label:has-text("Slepenie dubultie") input')
+        await host.wait_for_selector('label:has-text("Cik:") input', timeout=3000)
+        await host.fill('label:has-text("Cik:") input', '99')
+        await host.wait_for_selector('.err:has-text("Ne vairāk kā 3")', timeout=3000)
+        await host.fill('label:has-text("Cik:") input', '1'); await host.keyboard.press('Tab')
         await host.screenshot(path='test/screens/s_setup.png', full_page=False)
         await host.click('text=▶ Uz spēli >> nth=0')
         await host.wait_for_selector('.joinbox')
@@ -183,6 +189,31 @@ async def main():
         assert await host.eval_on_selector_all('.team .s','e=>e.map(x=>x.textContent)') == scores, 'cancel refunds'
         assert await host.eval_on_selector_all('.cell.used','e=>e.length') == used_before
         print('cancel refund OK')
+        # secret double: only the host phone sees 💣 beforehand; TV shows the bomb splash (phones don't), then ×2 points
+        hs = await host.evaluate("JSON.parse(localStorage.getItem('xmasHost_v1'))")
+        assert len(hs['doubles']) == 1, hs['doubles']
+        last = f"{len(hs['cats'])-1}-{len(hs['cats'][-1]['qs'])-1}"
+        # put it on the last question (the flow above never opens it), then re-send the state
+        await host.evaluate("k => import('./js/host/state.js').then(m => { m.H.doubles = [k]; return import('./js/host/network.js'); }).then(n => n.broadcast())", last)
+        await rm.wait_for_selector('.rgrid button.dbl', timeout=5000)
+        assert await rm.locator('.rgrid button.dbl').count() == 1
+        assert '💣' not in await host.inner_text('.board'), 'TV must not show where the double is'
+        await rm.click('.rgrid button.dbl')
+        await host.wait_for_selector('.dsplash:has-text("DUBULTAIS JAUTĀJUMS")', timeout=3000)
+        await host.screenshot(path='test/screens/s_double_splash.png')
+        for pg in players: assert 'DUBULTAIS' not in await pg.inner_text('body'), 'phones do not show the splash'
+        await players[1].wait_for_selector('.buzz.go', timeout=8000)
+        assert '×2' in await host.inner_text('.qmeta')
+        before = await host.evaluate("JSON.parse(localStorage.getItem('xmasHost_v1')).scores")
+        await players[1].dispatch_event('.buzz','pointerdown'); await players[1].wait_for_selector('.buzz.win')
+        await rm.click('text=✓ Pareizi'); await asyncio.sleep(0.4)
+        after = await host.evaluate("JSON.parse(localStorage.getItem('xmasHost_v1')).scores")
+        val = hs['cats'][-1]['qs'][-1][0]
+        assert after[1] - before[1] == 2 * val, (before, after, val)
+        await rm.click('text=Uz tabulu →'); await asyncio.sleep(0.4)
+        assert '💣' in await host.inner_text('.board'), 'played double shows a bomb'
+        assert await host.eval_on_selector('.cell.used.dbl', 'e => getComputedStyle(e).color') != 'rgba(0, 0, 0, 0)', 'bomb must be visible'
+        print('double question OK', before, '->', after)
         # final results: from the host phone; reveal last -> first, then champion + song
         rm.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
         await rm.click('text=🏆 Rādīt rezultātus')

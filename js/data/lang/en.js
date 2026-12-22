@@ -255,4 +255,13 @@ export default {
   '⏳ līdz {date}': '⏳ until {date}',
   'Laiks atbildei (sekundes, 0 = bez taimera):': 'Time to answer (seconds, 0 = no timer):',
   '⏰ Laiks!': '⏰ Time!',
+  'Cik:': 'How many:',
+  'DUBULTAIS JAUTĀJUMS!': 'DOUBLE QUESTION!',
+  'Dubulto jautājumu ({n}) ir vairāk nekā jautājumu ({of}) – būs {of}.': 'There are more double questions ({n}) than questions ({of}) – there will be {of}.',
+  'Ne vairāk kā {max} (jautājumu ir {n}).': 'At most {max} ({n} questions).',
+  'Slepenais dubultais jautājums (×2) – komandas to neredz': 'Secret double question (×2) – teams can’t see it',
+  'Spēles sākumā tiek izvēlēti nejauši. Tos redz tikai vadītāja pults telefonā (💣).': 'They are picked at random when the game starts. Only the host remote phone shows them (💣).',
+  'Vismaz 1.': 'At least 1.',
+  '×2 punkti': '×2 points',
+  '🎲 Slepenie dubultie jautājumi (×2 punkti)': '🎲 Secret double questions (×2 points)',
 };

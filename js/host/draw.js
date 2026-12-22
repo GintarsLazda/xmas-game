@@ -1,10 +1,10 @@
 /* Izloze spēles sākumā (atskaite 5…1 visos ekrānos): kura komanda izvēlas pirmo jautājumu un uz to atbild pirmā */
-import { H, st, save } from './state.js';
+import { H, st, save, qKey, isDone } from './state.js';
 import { countTick, drawFanfare } from './audio.js';
 import { broadcast } from './network.js';
 import { refresh } from './render.js';
 import { randomInt } from '../lib/util.js';
-import { TIMING } from '../config.js';
+import { TIMING, MAX_DOUBLES } from '../config.js';
 
 let timer = null;
 const update = () => { broadcast(); refresh(); };
@@ -23,7 +23,7 @@ export function startDraw(){
       clearInterval(timer);
       st.draw.winner = winner;
       // uzvarētājs izvēlas pirmo jautājumu un uz to atbild pirmais (bez pogu spiešanas)
-      H.chooser = winner; H.firstAnswer = H.teams[winner].id; H.drawn = true; save();
+      H.chooser = winner; H.firstAnswer = H.teams[winner].id; H.drawn = true; pickDoubles(); save();
       drawFanfare();
       timer = setTimeout(endDraw, TIMING.drawAutoCloseMs);
     }
@@ -34,6 +34,16 @@ export function startDraw(){
 export function endDraw(){
   clearInterval(timer); clearTimeout(timer);
   st.draw = null; update();
+}
+
+/** Slepenie dubultie jautājumi: nejauši starp vēl neizspēlētajiem (izlozē vai mainot iestatījumu spēles laikā) */
+export function pickDoubles(){
+  if (!H.doubleOn){ H.doubles = []; return; }
+  const free = [];
+  H.cats.forEach((c, ci) => c.qs.forEach((_, ri) => { if (!isDone(ci, ri)) free.push(qKey(ci, ri)); }));
+  const n = Math.min(Math.max(0, Math.round(H.doubleN) || 0), MAX_DOUBLES, free.length);
+  for (let i = free.length - 1; i > 0; i--){ const j = randomInt(i + 1); [free[i], free[j]] = [free[j], free[i]]; }
+  H.doubles = free.slice(0, n);
 }
 
 /** Izloze notiek vienreiz spēlē (H.drawn); „Jauna spēle” to atiestata */

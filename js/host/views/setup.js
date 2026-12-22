@@ -1,8 +1,9 @@
 /* Iestatījumi (redz tikai vadītājs, pirms spēles): komandas, noteikumi, uzvaras dziesma, pults, jautājumi */
 import { h, mount, qrSvg } from '../../lib/dom.js';
-import { H, st, save, clone, syncScores, isOnline, gameInProgress, remapUsed } from '../state.js';
+import { H, st, save, clone, syncScores, isOnline, gameInProgress, remapUsed, playableCount } from '../state.js';
 import { DEFAULT_CATEGORIES } from '../../data/questions.js';
-import { MAX_NAME, MAX_SONG_BYTES, MAX_QUESTIONS, MAX_CATS } from '../../config.js';
+import { MAX_NAME, MAX_SONG_BYTES, MAX_QUESTIONS, MAX_CATS, MAX_DOUBLES } from '../../config.js';
+import { pickDoubles } from '../draw.js';
 import { fmtTime, parseTime, helpUrl, cleanName } from '../../lib/util.js';
 import { songInfo, setSongFile, removeSong, playSong, stopSong, resumeAudio, fanfare } from '../audio.js';
 import { broadcast } from '../network.js';
@@ -110,6 +111,27 @@ function xmasLastDay(){
   return pad(d.getDate()) + '.' + pad(d.getMonth() + 1);
 }
 
+/* ---------- slepenie dubultie jautājumi (×2) ---------- */
+/** Ķeksītis; ja atzīmēts – skaits (ne vairāk kā MAX_DOUBLES un kā ierakstīto jautājumu). Spēles laikā izlozē no jauna starp neizspēlētajiem. */
+function doublesRow(){
+  const max = () => Math.min(MAX_DOUBLES, playableCount());
+  const apply = () => { if (H.drawn) pickDoubles(); save(); broadcast(); };
+  const err = h('span', {class:'err'});
+  return h('div', {class:'row'},
+    h('label', {class:'row'}, h('input', {type:'checkbox', checked:H.doubleOn, onchange: e => { H.doubleOn = e.target.checked; apply(); renderSetup(); }}),
+      t('🎲 Slepenie dubultie jautājumi (×2 punkti)')),
+    H.doubleOn ? h('label', {class:'row'}, t('Cik:'),
+      h('input', {type:'number', min:1, max:max(), step:1, value:H.doubleN, style:'width:80px',
+        oninput: e => {
+          const v = Math.round(+e.target.value || 0), m = max();
+          err.textContent = v > m ? t('Ne vairāk kā {max} (jautājumu ir {n}).', {max: m, n: playableCount()}) : v < 1 ? t('Vismaz 1.') : '';
+          if (v >= 1 && v <= m){ H.doubleN = v; apply(); }
+        },
+        onchange: e => { e.target.value = H.doubleN; err.textContent = ''; }})) : null,
+    H.doubleOn ? err : null,
+    H.doubleOn ? h('span', {class:'muted', text:t('Spēles sākumā tiek izvēlēti nejauši. Tos redz tikai vadītāja pults telefonā (💣).')}) : null);
+}
+
 /* ---------- noteikumi ---------- */
 function rulesPanel(){
   return h('div', {class:'panel'},
@@ -121,6 +143,7 @@ function rulesPanel(){
       h('input', {type:'number', min:0, max:120, step:1, value:H.answerTime, style:'width:90px',
         oninput: e => { H.answerTime = Math.min(120, Math.max(0, Math.round(+e.target.value || 0))); save(); },
         onchange: e => { e.target.value = H.answerTime; }})),
+    doublesRow(),
     h('label', {class:'row'}, h('input', {type:'checkbox', checked:H.minus, onchange: e => { H.minus = e.target.checked; save(); }}),
       t('Par nepareizu atbildi atņemt punktus (kā "Savā spēlē")')),
     h('div', {class:'muted', text:t('Kas spiež pogu, kamēr tā vēl bloķēta, saņem 1 sekundes sodu. Pēc nepareizas atbildes pogas atveras pārējām komandām. Pareizi atbildējusī komanda izvēlas nākamo jautājumu.')}));
@@ -193,7 +216,7 @@ function questionsPanel(){
       h('button', {onclick: exportJson}, t('⬇ Saglabāt failā')),
       h('label', {class:'row', style:'cursor:pointer'}, h('span', {class:'muted', text:t('⬆ Ielādēt no faila')}),
         h('input', {type:'file', accept:'.json,application/json', style:'width:180px', onchange: importJson})),
-      h('button', {onclick: () => { if (confirm(t('Atjaunot piemēra jautājumus? Tavi jautājumi tiks aizstāti.'))) edit(() => { H.cats = clone(DEFAULT_CATEGORIES); H.used = {}; })(); }}, t('↺ Piemēra jautājumi'))),
+      h('button', {onclick: () => { if (confirm(t('Atjaunot piemēra jautājumus? Tavi jautājumi tiks aizstāti.'))) edit(() => { H.cats = clone(DEFAULT_CATEGORIES); H.used = {}; if (H.drawn) pickDoubles(); else H.doubles = []; })(); }}, t('↺ Piemēra jautājumi'))),
     H.cats.map((c, ci) => { const err = h('div', {class:'err', text: c.qs.length > MAX_QUESTIONS
         ? t('Šajā tēmā ir {n} jautājumi – atļauti ne vairāk kā {max}. Izdzēs liekos.', {n: c.qs.length, max: MAX_QUESTIONS}) : ''});
       return h('div', {class:'catbox'},
@@ -227,7 +250,7 @@ function tiebreakPanel(){
 
 function exportJson(){
   H.qDirty = false; save(); renderSetup();
-  const blob = new Blob([JSON.stringify({cats:H.cats, tiebreak:H.tiebreak, delay:H.delay, minus:H.minus, answerTime:H.answerTime}, null, 2)], {type:'application/json'});
+  const blob = new Blob([JSON.stringify({cats:H.cats, tiebreak:H.tiebreak, delay:H.delay, minus:H.minus, answerTime:H.answerTime, doubleOn:H.doubleOn, doubleN:H.doubleN}, null, 2)], {type:'application/json'});
   const a = h('a', {href:URL.createObjectURL(blob), download:'kurs-zina-jautajumi.json'});
   document.body.append(a); a.click(); a.remove();
 }
@@ -243,8 +266,11 @@ function importJson(e){
     if (Array.isArray(d.tiebreak)) H.tiebreak = d.tiebreak.slice(0, TIEBREAK_MAX).map(q => [String((q && q[0]) ?? ''), String((q && q[1]) ?? '')]);
     if (typeof d.delay === 'number') H.delay = d.delay;
     if (typeof d.minus === 'boolean') H.minus = d.minus;
+    if (typeof d.doubleOn === 'boolean') H.doubleOn = d.doubleOn;
+    if (typeof d.doubleN === 'number') H.doubleN = Math.min(MAX_DOUBLES, Math.max(1, Math.round(d.doubleN)));
     if (typeof d.answerTime === 'number') H.answerTime = Math.min(120, Math.max(0, Math.round(d.answerTime)));
-    H.used = {}; H.qDirty = false; syncScores(); save(); broadcast(); renderSetup();
+    H.used = {}; H.qDirty = false; if (H.drawn) pickDoubles(); else H.doubles = [];
+    syncScores(); save(); broadcast(); renderSetup();
   }).catch(() => alert(t('Neizdevās nolasīt failu – tam jābūt šīs spēles saglabātajam .json failam.')));
 }
 

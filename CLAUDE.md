@@ -125,6 +125,11 @@ TV taustiņi rezultātos: Esc – uz tabulu, M – mūzika pauze/turpināt.
 - **Pogu pārbaude** (`st.btnTest = {pressed:Set(id)}`, teams.js `toggleBtnTest`/`testPress`): iestatījumos un QR logā; telefoniem stāvoklī `test:[indeksi]`,
   tie rāda pogu, kamēr `!started`; spiediens → skaņa un 🔔 pie komandas. Beidzas, kad spēle sākas (`goGame`, `closeJoin`).
 - **🔊 Pārbaudīt skaņu** (dziesmas sadaļā): fanfaras.
+- **Slepenie dubultie jautājumi** (`H.doubleOn`, `H.doubleN` ≤ `MAX_DOUBLES` (3) un ≤ ierakstīto jautājumu; iestatījumos „Noteikumi” ķeksītis → skaits; arī failā):
+  `pickDoubles()` (draw.js) izvēlas nejauši izlozē (vai mainot iestatījumu spēles laikā) starp neizspēlētajiem → `H.doubles` (qKey); `remapUsed` tos pārbīda.
+  Izlozes balvas jautājums nav dubultais (`moveDouble`). Atverot: `G.double`, `G.splash` – uz TV `TIMING.doubleSplashMs` „💣 DUBULTAIS JAUTĀJUMS!” + skaņa,
+  telefoniem nekas īpašs; tad parasti. Punkti `qPoints()` ×2 (arī mīnuss, ja `H.minus`). Kur tie ir, redz tikai pults telefons
+  (`remoteState(true)` → `cats[].vals[].dbl`), ne vadītāja logs. Izspēlētais dubultais tabulā – 💣.
 - **Atbildes taimeris** (`H.answerTime` s, noklusējums 10, 0 = izslēgts; iestatījumos „Noteikumi”, arī failā): `startAnswerTimer()` game.js, kad sākas `answering`
   (spiediens vai izlozes balva; pēc „Atsaukt” – no jauna). Pēdējās 3 s tikšķ, beigās `G.timeUp` + signāls; ✗ automātiski NElieto.
   Ierīcēm stāvoklī `clock: {left, total, up}`; `countdownEl()` / `stampClock()` lib/dom.js (beigu brīdi aprēķina, saņemot stāvokli).
@@ -163,7 +168,7 @@ pip install playwright && python -m playwright install chromium
 python test/e2e.py    # 3. terminālis; ekrānšāviņi tiek saglabāti test/screens/
 # TEST_SONG=/ceļš/uz/faila.wav – pārbauda arī uzvaras dziesmu; CHROME_PATH=… – izmanto instalēto Chrome
 ```
-Gaidāmā izvade beidzas ar `tie-break OK` un `ERRORS []` (pa ceļam arī `cancel refund OK`, `languages OK`, `button test OK`, `answer timer OK`, `undo OK`, `max questions OK`, `preflight OK`).
+Gaidāmā izvade beidzas ar `tie-break OK` un `ERRORS []` (pa ceļam arī `cancel refund OK`, `languages OK`, `button test OK`, `answer timer OK`, `undo OK`, `double question OK`, `max questions OK`, `preflight OK`).
 Pēc teksta maiņas arī `python3 tools/i18n_keys.py` → `problems 0`.
 
 ## Publicēšana

@@ -87,7 +87,7 @@ export function remoteMain(hostId, key, local){
       S.cats.forEach(c=>grid.append(h('div',{class:'h',text:c.name})));
       for (let r=0;r<rows;r++) S.cats.forEach((c,ci)=>{
         const v=c.vals[r];
-        grid.append(v ? h('button',{disabled:v.used, onclick:()=>ctl('open',{c:ci,r})}, v.used?'·':String(v.v)) : h('div'));
+        grid.append(v ? h('button',{disabled:v.used, class: v.dbl && !v.used ? 'dbl' : '', title: v.dbl ? t('Slepenais dubultais jautājums (×2) – komandas to neredz') : null, onclick:()=>ctl('open',{c:ci,r})}, v.used?'·':(v.dbl ? '💣' : '')+String(v.v)) : h('div'));
       });
       body=[h('div',{class:'q',text: S.over ? '🏁 ' + t('Visi jautājumi izspēlēti') : T[S.chooser] ? t('Izvēlas: {name}', {name: T[S.chooser].name}) : t('Komandas vēl nav pieteikušās')}), grid,
         S.canUndo ? h('button',{onclick:()=>ctl('undo'), title:t('Atsaukt pēdējo ✓ / ✗ (U)')},t('↶ Atsaukt')) : null,
@@ -99,7 +99,7 @@ export function remoteMain(hostId, key, local){
       else if (S.phase==='answering') st=t(S.bonus ? 'Atbild: {name} (izlozes balva)' : 'Atbild: {name}', {name: T[S.answering].name});
       else st=t('Atbilde parādīta');
       body=[
-        h('div',{class:'muted',text: S.tbq ? '⚔️ ' + t('Izšķirošais jautājums {n}/{of}', {n: S.tbq[0], of: S.tbq[1]}) : `${S.cat} · ${S.val}`}),
+        h('div',{class:'muted',text: S.tbq ? '⚔️ ' + t('Izšķirošais jautājums {n}/{of}', {n: S.tbq[0], of: S.tbq[1]}) : `${S.cat} · ${S.val}` + (S.double ? ' ×2 💣' : '')}),
         h('div',{class:'q',text:S.q}),
         h('div',{class:'a',text:'✓ '+S.a}),
         h('div',{class:'q', style:S.phase==='answering'?'color:'+T[S.answering].color:'', text:st}),

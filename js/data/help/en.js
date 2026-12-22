@@ -44,6 +44,7 @@ export default c => [
          'The draw winners pick the first question AND answer it first – without buzzing (the draw prize). If they get it wrong, the buzzers open for the other teams.']},
   ]},
   {id:'gaita', title:'How a question works', blocks:[
+    {tip:'🎲 Secret double questions (Settings → “Rules”): when the game starts, 1–3 questions are picked at random that give ×2 points (and ×2 minus points, if those are on). When a team picks one, the TV shows “💣 DOUBLE QUESTION!”. Only the host remote phone shows in advance where they are.'},
     {tip:'Answer timer: when a team buzzes, the time counts down on the TV, on their phone and in the host window (the last 3 seconds are red and tick). When time is up, a signal sounds and “⏰ Time!” appears – the host still decides ✓ or ✗.'},
     {tip:'Pressed ✓ or ✗ by mistake? “↶ Undo” (or U) restores the points and the team answers again. It works until the next question is opened.'},
     {ol:['The team marked “Choosing” says a category and value out loud, for example “Geography for 300”. The host clicks it on the board.',

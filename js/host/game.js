@@ -1,6 +1,7 @@
 /* Jautājuma gaita: board → reading (pogas bloķētas) → open → answering → reveal → board */
-import { H, st, save, curQ, qKey, allUsed, freshQuestion, resetQuestion, bonusTeam, teamIdx, isBlank } from './state.js';
-import { buzzerBeep, countTick, timeUpBuzz } from './audio.js';
+import { H, st, save, curQ, qKey, allUsed, freshQuestion, resetQuestion, bonusTeam, teamIdx, isBlank, isDouble, isDone } from './state.js';
+import { buzzerBeep, countTick, timeUpBuzz, doubleFanfare } from './audio.js';
+import { randomInt } from '../lib/util.js';
 import { broadcast } from './network.js';
 import { refresh } from './render.js';
 import { startFinale } from './finale.js';
@@ -15,23 +16,42 @@ export function openQ(c, r){
   st.tbWinner = null;   // spēle turpinās – iepriekšējais izšķirošā jautājuma rezultāts vairs neder
   st.qid++;
   const b = bonusTeam();
+  if (b >= 0 && isDouble(c, r)) moveDouble(c, r);   // pirmais jautājums (izlozes balva) nav dubultais – ×2 pārceļ citur
   if (b >= 0){
     // izlozes balva: pirmajā jautājumā uzreiz atbild izlozes uzvarētājs, pārējām pogas atveras tikai pēc kļūdas
     Object.assign(st.G, {c, r, phase: 'answering', answering: b, bonus: true, openAt: performance.now()});
     buzzerBeep(b); startAnswerTimer();
+  } else if (isDouble(c, r)){
+    // slepenais dubultais: vispirms uz TV „💣 Dubultais jautājums!” ar skaņu, tad jautājums kā parasti
+    Object.assign(st.G, {c, r, phase: 'reading', double: true, splash: true});
+    doubleFanfare();
+    st.G.timer = setTimeout(() => {
+      st.G.splash = false; update();
+      st.G.timer = setTimeout(openBuzzers, Math.max(0, H.delay) * 1000);
+    }, TIMING.doubleSplashMs);
   } else {
     Object.assign(st.G, {c, r, phase: 'reading'});
     st.G.timer = setTimeout(openBuzzers, Math.max(0, H.delay) * 1000);
   }
   update();
 }
+/** Pārceļ dubulto (×2) uz citu neizspēlētu, vēl ne dubulto jautājumu (ja tāda nav – vienkārši noņem) */
+function moveDouble(c, r){
+  const k = qKey(c, r), free = [];
+  H.cats.forEach((cat, ci) => cat.qs.forEach((_, ri) => { const kk = qKey(ci, ri); if (kk !== k && !isDone(ci, ri) && !H.doubles.includes(kk)) free.push(kk); }));
+  H.doubles = H.doubles.filter(x => x !== k);
+  if (free.length) H.doubles.push(free[randomInt(free.length)]);
+  save();
+}
+/** Punkti par šo jautājumu: vērtība, dubultajam ×2 */
+export const qPoints = () => { const q = curQ(); return q ? q[0] * (st.G.double ? 2 : 1) : 0; };
 /** Izlozes balva izmantota (atbildēts vai atbilde parādīta) – turpmāk visiem jautājumiem parastā kārtība */
 function useBonus(){ if (st.G.bonus && H.firstAnswer){ st.G.bonusOwner = H.firstAnswer; H.firstAnswer = null; } }
 
 export function openBuzzers(){
   const G = st.G;
   if (G.phase !== 'reading') return;
-  clearTimeout(G.timer);
+  clearTimeout(G.timer); G.splash = false;
   Object.assign(G, {phase: 'open', openAt: performance.now(), order: [], answering: null});
   update();
 }
@@ -82,7 +102,7 @@ export function correct(){
   snapshot();
   const q = curQ(), i = G.answering;
   if (G.tb != null){ G.phase = 'reveal'; G.result = {team: i, ok: true}; update(); return; }   // izšķirošais: punkti nemainās
-  H.scores[i] = (H.scores[i] || 0) + q[0];
+  H.scores[i] = (H.scores[i] || 0) + qPoints();
   H.chooser = i; H.used[qKey(G.c, G.r)] = true;      // pareizi atbildējusī komanda izvēlas nākamo
   useBonus();
   G.phase = 'reveal'; G.result = {team: i, ok: true};
@@ -95,7 +115,7 @@ export function wrong(){
   stopAnswerTimer();
   snapshot();
   const q = curQ(), i = G.answering;
-  if (H.minus && G.tb == null){ H.scores[i] = (H.scores[i] || 0) - q[0]; G.penalties.push({id: H.teams[i].id, pts: q[0]}); }
+  if (H.minus && G.tb == null){ const p = qPoints(); H.scores[i] = (H.scores[i] || 0) - p; G.penalties.push({id: H.teams[i].id, pts: p}); }
   G.blocked.add(i); useBonus(); save();
   const canAnswer = j => !G.blocked.has(j) && (G.tb == null || (st.tb && st.tb.teams.includes(j)));
   if (!H.teams.some((_, j) => canAnswer(j))){ reveal(); return; }   // visas kļūdījās → atbilde automātiski

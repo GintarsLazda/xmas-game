@@ -1,6 +1,6 @@
 /* Pārbaudes pirms spēles sākuma („▶ Uz spēli”): ko vadītājs varētu būt aizmirsis.
    Atgriež sarakstu [{key, vars, block?}] – key ir latviskais teksts (tk), ko tulko, rādot. block = spēli sākt nevar. */
-import { H } from './state.js';
+import { H, playableCount } from './state.js';
 import { MAX_CATS } from '../config.js';
 import { tiebreakQuestions } from './tiebreak.js';
 import { tk } from '../lib/i18n.js';
@@ -22,6 +22,7 @@ export function preflight(){
       else if (!filled(q[1])) add(tk('„{cat}” {v}: nav jautājuma – tabulā būs pelēks.'), {cat, v: q[0]});
     });
   });
+  if (H.doubleOn && playable && H.doubleN > playableCount()) add(tk('Dubulto jautājumu ({n}) ir vairāk nekā jautājumu ({of}) – būs {of}.'), {n: H.doubleN, of: playableCount()});
   if (H.qDirty) add(tk('Jautājumi mainīti, bet nav saglabāti failā (⬇ Saglabāt failā).'));
   const tb = tiebreakQuestions();
   if (!tb.length) add(tk('Nav neviena izšķirošā jautājuma – ja 1. vietā būs neizšķirts, uzreiz būs kopīga 1. vieta.'));

@@ -18,6 +18,7 @@
 .cell:hover{filter:brightness(1.2);box-shadow:var(--cell-shadow),0 0 22px var(--glow)}
 .cell.blank:hover{filter:none;box-shadow:none}
 .cell.used{background:var(--cell-used);border-color:var(--cell-used);color:transparent;box-shadow:none;cursor:default}
+.cell.used.dbl{color:var(--text);opacity:.75}   /* izspēlēts dubultais jautājums – 💣 paliek redzams */
 
 /* ---------- punktu tabula ---------- */
 .scores{display:flex;gap:10px;justify-content:center;flex-wrap:nowrap;flex:none}   /* vienā rindā – citādi 8 komandas aizsedz tabulu */

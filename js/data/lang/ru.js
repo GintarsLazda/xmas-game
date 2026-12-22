@@ -255,4 +255,13 @@ export default {
   '⏳ līdz {date}': '⏳ до {date}',
   'Laiks atbildei (sekundes, 0 = bez taimera):': 'Время на ответ (секунды, 0 = без таймера):',
   '⏰ Laiks!': '⏰ Время!',
+  'Cik:': 'Сколько:',
+  'DUBULTAIS JAUTĀJUMS!': 'ДВОЙНОЙ ВОПРОС!',
+  'Dubulto jautājumu ({n}) ir vairāk nekā jautājumu ({of}) – būs {of}.': 'Двойных вопросов ({n}) больше, чем вопросов ({of}) – будет {of}.',
+  'Ne vairāk kā {max} (jautājumu ir {n}).': 'Не больше {max} (вопросов: {n}).',
+  'Slepenais dubultais jautājums (×2) – komandas to neredz': 'Секретный двойной вопрос (×2) – команды его не видят',
+  'Spēles sākumā tiek izvēlēti nejauši. Tos redz tikai vadītāja pults telefonā (💣).': 'Выбираются случайно в начале игры. Их видно только на пульте ведущего в телефоне (💣).',
+  'Vismaz 1.': 'Минимум 1.',
+  '×2 punkti': '×2 очка',
+  '🎲 Slepenie dubultie jautājumi (×2 punkti)': '🎲 Секретные двойные вопросы (×2 очка)',
 };

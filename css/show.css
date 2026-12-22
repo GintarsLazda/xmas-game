@@ -28,3 +28,10 @@
 .confetti{position:fixed;top:-12vh;font-size:clamp(24px,3vw,44px);animation:fall linear forwards;pointer-events:none}
 .confetti.loop{animation-iteration-count:infinite}
 @keyframes fall{to{transform:translateY(125vh) rotate(720deg)}}
+/* slepenais dubultais jautājums (tikai TV) */
+.dsplash{gap:14px}
+.dsplash .bombs{font-size:clamp(60px,10vw,140px);animation:dshake .35s ease-in-out infinite alternate}
+.dsplash .dtitle{font-size:clamp(40px,7vw,110px);font-weight:900;color:var(--accent);text-align:center;letter-spacing:.02em;animation:dpop .6s cubic-bezier(.2,1.6,.4,1) both}
+.dsplash .dsub{font-size:clamp(28px,4vw,60px);font-weight:900;color:var(--bad)}
+@keyframes dshake{from{transform:rotate(-8deg) scale(1)}to{transform:rotate(8deg) scale(1.08)}}
+@keyframes dpop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}

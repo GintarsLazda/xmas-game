@@ -45,6 +45,7 @@ export default c => [
          'Izlozes uzvarētāji izvēlas pirmo jautājumu UN uz to atbild pirmie – bez pogas spiešanas (izlozes balva). Ja viņi kļūdās, pogas atveras pārējām komandām.']},
   ]},
   {id:'gaita', title:'Kā notiek viens jautājums', blocks:[
+    {tip:'🎲 Slepenie dubultie jautājumi (Iestatījumos „Noteikumi”): spēles sākumā nejauši tiek izvēlēti 1–3 jautājumi, kas dod ×2 punktus (un ×2 mīnuspunktus, ja tie ieslēgti). Kad komanda tādu izvēlas, uz TV parādās „💣 DUBULTAIS JAUTĀJUMS!”. Kur tie ir, iepriekš redz tikai vadītāja pults telefonā.'},
     {tip:'Atbildes taimeris: kad komanda nospiež pogu, uz TV, tās telefonā un vadītāja logā skaitās laiks (pēdējās 3 sekundes – sarkans un tikšķ). Kad laiks beidzies, atskan signāls un „⏰ Laiks!” – ✓ vai ✗ joprojām izlemj vadītājs.'},
     {tip:'Nejauši nospiedi ✓ vai ✗? „↶ Atsaukt” (vai U) atgriež punktus, un komanda atkal atbild. Strādā, kamēr nav atvērts nākamais jautājums.'},
     {ol:['Komanda, kurai ir uzraksts „Izvēlas”, skaļi pasaka tēmu un vērtību, piemēram „Latvija par 300”. Vadītājs to uzklikšķina tabulā.',

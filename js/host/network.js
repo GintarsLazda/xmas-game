@@ -1,6 +1,6 @@
 /* TV tīkls: PeerJS "serveris" telefoniem un BroadcastChannel vadītāja logam tajā pašā datorā.
    Vienmēr tiek sūtīts pilns stāvoklis (nevis izmaiņas): telefoniem publicState, pultij/vadītāja logam remoteState. */
-import { H, st, teamConn, save, curQ, teamIdx, isOnline, isDone, allUsed, bonusTeam } from './state.js';
+import { H, st, teamConn, save, curQ, teamIdx, isOnline, isDone, allUsed, bonusTeam, isDouble } from './state.js';
 import { audioReady, songInfo, songPlaying } from './audio.js';
 import { joinTeam, testPress } from './teams.js';
 import { buzz, canUndo, answerClock } from './game.js';
@@ -72,19 +72,21 @@ export function publicState(conn){
     tb: st.tb ? {teams: st.tb.teams, n: st.tb.n + 1, of: tiebreakQuestions().length, intro: st.tb.intro, hug: !!st.tb.hug} : null,
   };
 }
-/** Vadītājam: + jautājums, atbilde, tabula, skaņas stāvoklis */
-export function remoteState(){
+/** Vadītājam: + jautājums, atbilde, tabula, skaņas stāvoklis.
+    secret – vadītāja pults telefonā: arī kuri jautājumi ir slepenie dubultie (vadītāja logs uz Mac to neredz) */
+export function remoteState(secret){
   const s = publicState(), q = curQ();
   return Object.assign(s, {
     t: 'host', q: q ? q[1] : null, a: q ? q[2] : null,
     canUndo: canUndo(),
     hasSong: !!songInfo().name, songOn: songPlaying(), audioOk: audioReady(),
-    cats: H.cats.map((c, ci) => ({name: c.name, vals: c.qs.map((x, ri) => ({v: x[0], used: isDone(ci, ri)}))})),
+    double: !!st.G.double,                         // atvērtais jautājums ir dubultais (×2)
+    cats: H.cats.map((c, ci) => ({name: c.name, vals: c.qs.map((x, ri) => ({v: x[0], used: isDone(ci, ri), dbl: secret && isDouble(ci, ri) || undefined}))})),
   });
 }
 export function sendTo(conn){
   if (!conn.open) return;
-  try{ conn.send(conn.isRemote ? remoteState() : publicState(conn)); }catch(e){}
+  try{ conn.send(conn.isRemote ? remoteState(true) : publicState(conn)); }catch(e){}
 }
 export function broadcast(){
   for (const c of allConns) sendTo(c);

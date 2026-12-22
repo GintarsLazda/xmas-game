@@ -55,6 +55,7 @@
 [data-theme=xmas] .cell:nth-child(3n+1)::after{content:'⭐'}
 [data-theme=xmas] .cell:nth-child(4n)::after{content:'🔔'}
 [data-theme=xmas] .cell.used::after{content:'❄️';opacity:.5}
+[data-theme=xmas] .cell.used.dbl::after{content:none}
 [data-theme=xmas] .cat::before{content:'🎄 '}
 [data-theme=xmas] .team::after{content:'🎅';position:absolute;top:-16px;right:-10px;font-size:26px;transform:rotate(18deg)}
 [data-theme=xmas] .qwrap::before,[data-theme=xmas] .overlay::before{content:'🎄 🎁 ⭐ 🔔 🎅 ⭐ 🎁 🎄';position:absolute;top:18px;left:0;right:0;text-align:center;font-size:clamp(20px,2.4vw,34px);letter-spacing:.4em}

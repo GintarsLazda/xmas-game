@@ -53,7 +53,7 @@ export function resetGame(keepTeams){
   cancelTiebreak();
   resetQuestion();
   if (!keepTeams) H.teams = [];
-  Object.assign(H, {scores: H.teams.map(() => 0), used: {}, chooser: 0, drawn: false, firstAnswer: null});
+  Object.assign(H, {scores: H.teams.map(() => 0), used: {}, chooser: 0, drawn: false, firstAnswer: null, doubles: []});
   syncScores(); save(); broadcast();
 }
 

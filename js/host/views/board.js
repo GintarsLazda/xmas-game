@@ -1,10 +1,10 @@
 /* TV spēles ekrāns: augšējā josla, jautājumu tabula, punkti un virs tā – jautājums / QR / izloze / rezultāti */
 import { h, mount, countdownEl } from '../../lib/dom.js';
 import { brandEl } from '../../lib/theme.js';
-import { H, st, qKey, curQ, isOnline, allUsed, isBlank } from '../state.js';
+import { H, st, qKey, curQ, isOnline, allUsed, isBlank, isDouble } from '../state.js';
 import { audioReady } from '../audio.js';
 import { netStatus, presenterOn } from '../network.js';
-import { openQ, openBuzzers, correct, wrong, reveal, toBoard, undo, canUndo, answerClock } from '../game.js';
+import { openQ, openBuzzers, correct, wrong, reveal, toBoard, undo, canUndo, answerClock, qPoints } from '../game.js';
 import { startFinale } from '../finale.js';
 import { openPresenter, openJoin, showSetup } from '../render.js';
 import { joinEl } from './join.js';
@@ -43,6 +43,15 @@ function topBar(){
 /** Atsauc pēdējo ✓ / ✗ (nejauši nospiests) */
 const undoBtn = () => h('button', {onclick: undo, title:t('Atsaukt pēdējo ✓ / ✗ (U)')}, t('↶ Atsaukt'));
 
+/** „💣 Dubultais jautājums!” – tikai uz TV, pirms jautājuma teksta */
+function doubleSplashEl(q){
+  return h('div', {class:'qwrap dsplash'},
+    h('div', {class:'bombs', text:'💣💣💣'}),
+    h('div', {class:'dtitle', text:t('DUBULTAIS JAUTĀJUMS!')}),
+    h('div', {class:'dsub', text:t('×2 punkti')}),
+    h('div', {class:'qmeta', text:`${H.cats[st.G.c].name} · ${q[0]} → ${q[0] * 2}`}));
+}
+
 function boardEl(){
   const cols = H.cats.length, rows = Math.max(...H.cats.map(c => c.qs.length));
   const board = h('div', {class:'board', style:`grid-template-columns:repeat(${cols},1fr);grid-template-rows:auto repeat(${rows},minmax(0,1fr))`});
@@ -51,7 +60,7 @@ function boardEl(){
     const q = c.qs[r];
     if (!q){ board.append(h('div')); return; }
     const used = !!H.used[qKey(ci, r)], blank = isBlank(q);
-    board.append(h('div', {class:'cell' + (used ? ' used' : blank ? ' blank' : ''), text:String(q[0]),
+    board.append(h('div', {class:'cell' + (used ? ' used' + (isDouble(ci, r) ? ' dbl' : '') : blank ? ' blank' : ''), text: used && isDouble(ci, r) ? '💣' : String(q[0]),
       title: blank ? t('Jautājums vēl nav ierakstīts') : null, onclick: used || blank ? null : () => openQ(ci, r)}));
   });
   return board;
@@ -68,6 +77,7 @@ function scoresEl(){
 
 function questionEl(){
   const G = st.G, q = curQ(), T = H.teams;
+  if (G.splash) return doubleSplashEl(q);
   let status;
   if (G.phase === 'reading'){
     status = [h('div', {class:'qstatus muted', text:t('Gatavojieties…')}),
@@ -83,7 +93,7 @@ function questionEl(){
   } else {
     status = [
       G.result && G.result.ok ? h('div', {class:'qstatus', style:'color:var(--ok)',
-        text: G.tb != null ? '🏆 ' + t('{name} uzvar!', {name: T[G.result.team].name}) : `✓ ${T[G.result.team].name} +${q[0]}`}) : null,
+        text: G.tb != null ? '🏆 ' + t('{name} uzvar!', {name: T[G.result.team].name}) : `✓ ${T[G.result.team].name} +${qPoints()}`}) : null,
       h('div', {class:'qanswer', text:t('Atbilde: {a}', {a: q[2]})})];
   }
   const order = h('div', {class:'order'},
@@ -103,7 +113,7 @@ function questionEl(){
   return h('div', {class:'qwrap'},
     h('div', {class:'qmeta', text: G.tb != null
       ? '⚔️ ' + t('Izšķirošais jautājums {n}/{of} · spēlē: {list}', {n: G.tb + 1, of: tiebreakQuestions().length, list: st.tb.teams.map(i => T[i].name).join(', ')})
-      : `${H.cats[G.c].name} · ${q[0]}`}),
+      : `${H.cats[G.c].name} · ${q[0]}` + (G.double ? ' ×2 💣' : '')}),
     h('div', {class:'qtext', text:q[1]}),
     ...status, order, ctrls,
     hideCtrls ? null : h('div', {class:'keys', text:t('Taustiņi: Enter = pareizi · N = nepareizi · A = atbilde · U = atsaukt · Esc = uz tabulu · Atstarpe = atvērt pogas')}));
