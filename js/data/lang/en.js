@@ -313,4 +313,8 @@ export default {
   '🔁 Melodija vēlreiz': '🔁 Tune again',
   '🖼 Attēls': '🖼 Image',
   '🖼 🎵 Attēli un melodijas glabājas tikai šajā pārlūkā – „⬇ Saglabāt failā” saglabā tikai to nosaukumus. Citā datorā tie jāpievieno vēlreiz.': '🖼 🎵 Images and tunes are kept only in this browser – “⬇ Save to file” saves only their names. On another computer add them again.',
+  'Mainīt pults kodu? Pieslēgtajai pultij būs jānoskenē jaunais QR kods.': 'Change the remote code? The connected remote will have to scan the new QR code.',
+  'Pults kods ir mainīts – noskenē jauno QR kodu spēles iestatījumos.': 'The remote code has changed – scan the new QR code in the game settings.',
+  '🔄 Mainīt pults kodu': '🔄 Change remote code',
+  'Ja kods nonācis pie citiem. Jaunai spēlei tas mainās pats.': 'If the code got to someone else. It changes by itself for a new game.',
 };

@@ -13,7 +13,7 @@ Pilna instrukcija spēlētājiem un vadītājam: `…/?help` (saite **📖 Instr
 3. Iestatījumos sagatavo jautājumus (max 6 tēmas, vienā tēmā max 5) un izšķirošos jautājumus, tad spied **▶ Uz spēli**.
    Spēle pārbauda, vai nekas nav aizmirsts (jautājumi bez atbildēm, tukšas tēmas, izšķirošie jautājumi, tikai 1 komanda), un parāda sarakstu: **← Labot** vai **Sākt tik un tā →**.
 4. Komandas noskenē QR kodu, telefonā ievada savu komandas nosaukumu un spiež **Gatavi!**. Uz ekrāna redzams, kuras komandas ir pieteikušās un gaida. Kad visi ir klāt, spied **Aiziet!** – izloze nosaka, kura komanda sāk.
-5. Vadītāja pults QR kods ir Iestatījumos (tavam telefonam).
+5. Vadītāja pults QR kods ir Iestatījumos (tavam telefonam). Katrai jaunai spēlei tas mainās; „🔄 Mainīt pults kodu” – ja kods nonācis pie citiem.
 6. Pirms sākuma: **🔔 Pārbaudīt pogas** (katra komanda nospiež pogu telefonā – uz TV iedegas 🔔) un **🔊 Pārbaudīt skaņu** (vai skaņa nāk no TV).
 7. Ja dators ir pieslēgts TV ar HDMI (paplašināts ekrāns): spied **🖥 Vadītāja logs**, spēles logu pārvelc uz TV un ieslēdz pilnekrānu, bet vadītāja logu (ar atbildēm) atstāj datora ekrānā.
 
@@ -35,10 +35,10 @@ Tehniskās detaļas un testi ir aprakstīti `CLAUDE.md`.
 
 ## Koda struktūra
 - `index.html`: tikai lapas karkass.
-- `css/`: stili (izskati, pamata, TV, šova momenti, telefons, instrukcija).
+- `css/`: stili (izskati, pamata, TV, šova momenti, telefons, instrukcija). `css/fonts/`: fonti (OFL), iebūvēti – lapa neielādē neko no Google vai citiem serveriem, izņemot PeerJS savienojumu.
 - `js/config.js`: visi iestatījumi un konstantes. `js/data/questions.js`: piemēra jautājumi.
 - `js/data/lang/`: angļu un krievu tulkojumi. `js/data/help/`: instrukcijas saturs trīs valodās.
 - `js/host/`: TV un vadītāja loģika, ekrāni ir `js/host/views/`. `js/player.js`: komandas telefons. `js/remote.js`: vadītāja pults un logs. `js/help.js`: instrukcija.
-- `tools/stamp.py`: kešatmiņas versijas (pirms publicēšanas). `tools/i18n_keys.py`: pārbauda, vai visi teksti ir iztulkoti.
+- `tools/stamp.py`: kešatmiņas versijas un drošības politika (CSP) index.html (pirms publicēšanas). `tools/i18n_keys.py`: pārbauda, vai visi teksti ir iztulkoti.
 
 Lapa jāatver caur http(s) (GitHub Pages vai `python3 test/serve.py`), nevis kā failu no diska.

@@ -6,8 +6,9 @@ Lietotāja valoda ir latviešu. UI ir 3 valodās (LV / EN / RU, sk. „Valodas�
 ## Struktūra
 Bez build soļa: pārlūks ielādē ES moduļus tieši. Tāpēc lapai vajag http(s) (GitHub Pages vai lokāls serveris), `file://` nestrādā.
 ```
-index.html              tikai HTML karkass: <div id="app">, CSS saites un skripti
+index.html              tikai HTML karkass: <div id="app">, CSP <meta>, CSS saites un skripti
 css/
+  fonts.css, fonts/      fonti (Space Grotesk, Unbounded, Archivo Black, Inter; woff2, OFL) – iebūvēti, nevis Google Fonts
   themes.css            4 izskati (`<html data-theme>`): neon (noklusējums), studio, paper, xmas – krāsu/fontu mainīgie,
                         logo stils un Ziemassvētku edition rotājumi (sniegs, emocijzīmes)
   base.css              pogas, ievades lauki, kopīgās klases (krāsas tikai caur mainīgajiem)
@@ -55,10 +56,11 @@ test/
     party.py            Party: TV + telefoni + pults kopā (start, skip_draw_prize, play)
     waits.py            wait_until – ne-DOM nosacījumiem (punkti localStorage)
     media_files.py      testa attēls (PNG) un melodija (WAV) bez ārējām bibliotēkām
-    tests/              test_landing, test_settings, test_joining, test_draw, test_question_flow, test_double, test_media, test_finale, test_tiebreak, test_devices
+    tests/              test_landing, test_settings, test_joining, test_draw, test_question_flow, test_double, test_media, test_finale, test_tiebreak, test_devices,
+                        test_host_safety, test_security (viltots telefons: pages/fake_phone.py)
   peer-server.js        lokāls PeerJS signalizācijas serveris testiem (127.0.0.1:9000)
   serve.py              statisks HTTP serveris testiem (127.0.0.1:8080)
-tools/stamp.py          kešatmiņas versijas index.html (palaist pirms publicēšanas)
+tools/stamp.py          kešatmiņas versijas un CSP (ar import map sha256) index.html (palaist pirms publicēšanas)
 tools/i18n_keys.py      pārbauda, vai katram t()/tk() tekstam ir EN un RU tulkojums (palaist pēc teksta maiņas)
 ```
 Cikliskie importi starp `host/*` moduļiem ir apzināti: funkcijas tiek sauktas tikai izpildes laikā, nevis ielādējot.
@@ -90,6 +92,10 @@ TV dators ir PeerJS "serveris" ar fiksētu ID `lvxmas-xxxxxxxx`. Telefoni ar to 
 - Izšķirošā jautājuma laikā pogu spiedienus pieņem tikai no neizšķirtajām komandām (arī ja kāda pievienojas tagad).
 - Vienmēr tiek sūtīts **pilns stāvoklis**, nevis izmaiņas. Kurš nospieda pirmais, nosaka pēc tā, kad TV saņēma ziņu.
 - Klienti katras 2,5 s pārbauda savienojumu un paši pievienojas atkārtoti (`makeClient`).
+- **Drošība**: pults kods `H.key` mainās katrai jaunai spēlei (`resetGame`) un ar „🔄 Mainīt pults kodu” (`changeRemoteKey`, network.js);
+  nepareizs kods → `{t:'err'}`, pults rāda kļūdu. Ziņu ierobežojums vienam savienojumam (`RATE` config.js: 20/s, pieteikšanās 5 / 10 s), pārējās ignorē.
+  CSP: tikai savi faili; `connect-src` – 0.peerjs.com un 127.0.0.1/localhost (testi). Jaunam ārējam resursam CSP jāpapildina tools/stamp.py.
+  PeerJS (vendor) uz ziņu `null` iemet kļūdu konsolē – apstājas tikai šīs ziņas apstrāde (tests `test_null_message_does_not_break_the_tv`).
 - Pēc TV lapas pārlādes PeerJS ID var būt vēl aizņemts, tāpēc `unavailable-id` tiek atkārtots ik 2,5 s
   (pēc 12 mēģinājumiem ģenerē jaunu ID).
 

@@ -313,4 +313,8 @@ export default {
   '🔁 Melodija vēlreiz': '🔁 Мелодия ещё раз',
   '🖼 Attēls': '🖼 Картинка',
   '🖼 🎵 Attēli un melodijas glabājas tikai šajā pārlūkā – „⬇ Saglabāt failā” saglabā tikai to nosaukumus. Citā datorā tie jāpievieno vēlreiz.': '🖼 🎵 Картинки и мелодии хранятся только в этом браузере – «⬇ Сохранить в файл» сохраняет только их названия. На другом компьютере добавьте их снова.',
+  'Mainīt pults kodu? Pieslēgtajai pultij būs jānoskenē jaunais QR kods.': 'Сменить код пульта? Подключённому пульту нужно будет сканировать новый QR-код.',
+  'Pults kods ir mainīts – noskenē jauno QR kodu spēles iestatījumos.': 'Код пульта изменён – отсканируйте новый QR-код в настройках игры.',
+  '🔄 Mainīt pults kodu': '🔄 Сменить код пульта',
+  'Ja kods nonācis pie citiem. Jaunai spēlei tas mainās pats.': 'Если код попал к другим. Для новой игры он меняется сам.',
 };

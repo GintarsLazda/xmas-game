@@ -10,7 +10,7 @@ import { refresh } from './render.js';
 import { peerOpts } from '../net/peer.js';
 import { rand, baseUrl } from '../lib/util.js';
 import { tiebreakQuestions } from './tiebreak.js';
-import { PRESENTER_CHANNEL, TIMING } from '../config.js';
+import { PRESENTER_CHANNEL, TIMING, RATE } from '../config.js';
 import { tk } from '../lib/i18n.js';
 
 let peer = null, peerOk = false, peerMsg = tk('Savienojas ar serveri…'), idRetries = 0;
@@ -100,8 +100,24 @@ export function broadcast(){
 }
 
 /* ---------- ziņas no telefoniem ---------- */
+/** Vai ziņu vēl pieņem: ne vairāk kā RATE.perSec sekundē, pieteikšanās – RATE.joinsPer10s 10 sekundēs */
+function allowed(conn, join){
+  const now = performance.now(), r = conn.rl || (conn.rl = {t: now, n: 0, jt: now, jn: 0});
+  if (now - r.t >= 1000){ r.t = now; r.n = 0; }
+  if (++r.n > RATE.perSec) return false;
+  if (!join) return true;
+  if (now - r.jt >= 10000){ r.jt = now; r.jn = 0; }
+  return ++r.jn <= RATE.joinsPer10s;
+}
+const BAD_KEY = tk('Pults kods ir mainīts – noskenē jauno QR kodu spēles iestatījumos.');
+/** Jauns pults kods: vecās saites un pieslēgtās pultis vairs nedarbojas (jaunai spēlei un pogai iestatījumos) */
+export function changeRemoteKey(){
+  H.key = rand(10); save();
+  for (const c of allConns) if (c.isRemote){ c.isRemote = false; try{ c.send({t: 'err', msg: BAD_KEY}); }catch(e){} }
+}
 function onMessage(conn, d){
-  if (!d || typeof d !== 'object') return;
+  if (!d || typeof d !== 'object' || typeof d.t !== 'string') return;
+  if (!allowed(conn, d.t === 'join')) return;
   if (d.t === 'join'){
     const res = joinTeam(d);
     if (res.status === 'invalid') return;
@@ -114,7 +130,8 @@ function onMessage(conn, d){
   } else if (d.t === 'buzz'){
     if (conn.teamId != null && teamConn.get(conn.teamId) === conn){ const i = teamIdx(conn.teamId); if (i >= 0) (st.btnTest ? testPress(i) : buzz(i)); }
   } else if (d.t === 'remote'){
-    if (d.k === H.key){ conn.isRemote = true; sendTo(conn); }
+    if (typeof d.k === 'string' && d.k === H.key){ conn.isRemote = true; sendTo(conn); }
+    else try{ conn.send({t: 'err', msg: BAD_KEY}); }catch(e){}
   } else if (d.t === 'ctl' && conn.isRemote){
     handleCtl(d);
   }

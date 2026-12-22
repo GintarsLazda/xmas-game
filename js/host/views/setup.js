@@ -11,6 +11,7 @@ import { songInfo, setSongFile, removeSong, playSong, stopSong, resumeAudio, fan
 import { broadcast } from '../network.js';
 import { removeTeams, resetGame, toggleBtnTest } from '../teams.js';
 import { joinUrl, remoteUrl } from '../links.js';
+import { changeRemoteKey } from '../network.js';
 import { startGame, goGame, openPresenter } from '../render.js';
 import { TIEBREAK_MAX } from '../tiebreak.js';
 import { brandEl, applyTheme, effectiveTheme, appName } from '../../lib/theme.js';
@@ -196,7 +197,9 @@ function remotePanel(){
           h('div', {style:'flex:1;min-width:240px;display:flex;flex-direction:column;gap:8px'},
             h('p', {text:t('Noskenē ar savu telefonu: tur redzēsi pareizo atbildi un varēsi spiest ✓ / ✗ un izvēlēties jautājumus, nestaigājot pie datora.')}),
             h('p', {class:'muted', text:t('Nerādi šo kodu citiem – ar to var vadīt spēli.')}),
-            h('div', {class:'url', text:url}))));
+            h('div', {class:'url', text:url}),
+            h('div', {class:'row'}, h('button', {onclick: () => { if (confirm(t('Mainīt pults kodu? Pieslēgtajai pultij būs jānoskenē jaunais QR kods.'))){ changeRemoteKey(); renderSetup(); } }}, t('🔄 Mainīt pults kodu'))),
+            h('div', {class:'muted', text:t('Ja kods nonācis pie citiem. Jaunai spēlei tas mainās pats.')}))));
 }
 
 /* ---------- jautājumi ---------- */

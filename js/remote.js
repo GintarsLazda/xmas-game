@@ -9,7 +9,7 @@ import { PRESENTER_CHANNEL, TIMING } from './config.js';
 import { t, tk, onLangChange, langSwitch } from './lib/i18n.js';
 
 export function remoteMain(hostId, key, local){
-  let S=null, online=false, status=tk('Savienojas…'), client;
+  let S=null, online=false, status=tk('Savienojas…'), denied=null, client;
   if (local){
     // vadītāja logs tajā pašā datorā: bez interneta, caur BroadcastChannel
     status = tk('Gaida spēles logu… (atver spēli citā logā vai cilnē)');
@@ -46,7 +46,8 @@ export function remoteMain(hostId, key, local){
     }
   } else client = makeClient(hostId,
     c => { online=true; c.send({t:'remote', k:key}); render(); },
-    d => { if (d && d.t==='host'){ S=d; stampClock(S); applyTheme(S.theme); render(); } },
+    d => { if (d && d.t==='host'){ S=d; denied=null; stampClock(S); applyTheme(S.theme); render(); }
+           else if (d && d.t==='err'){ S=null; denied=String(d.msg||''); render(); } },
     s => { if (s){ online=false; status=s; } render(); });
   const title = () => h('div',{class:'row'}, h('h2',{style:'flex:1;margin:0',text: local ? t('🖥 Vadītāja logs') : t('🎛 Vadītāja pults')}), langSwitch());
   // telefona pultij: skaidri pasaka, ka tā ir tikai vadītājam, un piedāvā ceļu komandām, kas noskenējušas nepareizo kodu
@@ -58,6 +59,10 @@ export function remoteMain(hostId, key, local){
   const ctl = (a, extra) => client.send(Object.assign({t:'ctl', a}, extra||{}));
 
   function render(){
+    if (denied && !S){
+      mount(h('div',{class:cls}, title(), intro(), h('div',{class:'err',text:t(denied)})));
+      return;
+    }
     if (!online || !S){
       mount(h('div',{class:cls}, title(), intro(), h('div',{class:'spin'}), h('div',{class:'muted',text: online?t('Gaida atļauju…'):t(status)})));
       return;

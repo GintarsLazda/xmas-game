@@ -79,7 +79,7 @@ export default c => [
   {id:'vaditajs', title:'Vadītāja logs un pults', blocks:[
     {p:'Pareizās atbildes uz TV parādās tikai tad, kad vadītājs tās atklāj. Lai vadītājs atbildi redzētu iepriekš, ir divas iespējas:'},
     {ul:['Vadītāja logs (datoram ar TV): Iestatījumos „🖥 Atvērt vadītāja logu”. Datora displejam jābūt iestatītam kā paplašinātam (nevis spoguļotam). Spēles logu pārvelc uz TV un ieslēdz pilnekrānu, bet vadītāja logu atstāj datora ekrānā. Tajā redzams jautājums, pareizā atbilde, pogu secība un visas vadības pogas. Kamēr vadītāja logs ir atvērts, uz TV vadības pogas netiek rādītas.',
-         'Vadītāja pults (telefonam): Iestatījumos sadaļā „Vadītāja pults” spied „📱 Rādīt QR kodu” un noskenē ar savu telefonu, kamēr citi neredz ekrānu. Telefonā redzama atbilde un pogas ✓ / ✗, var izvēlēties jautājumus.']},
+         'Vadītāja pults (telefonam): Iestatījumos sadaļā „Vadītāja pults” spied „📱 Rādīt QR kodu” un noskenē ar savu telefonu, kamēr citi neredz ekrānu. Telefonā redzama atbilde un pogas ✓ / ✗, var izvēlēties jautājumus. Katrai jaunai spēlei pults kods mainās (jānoskenē vēlreiz); ja kods nonācis pie citiem, spied „🔄 Mainīt pults kodu”.']},
   ]},
   {id:'taustini', title:'Taustiņi (spēles logā un vadītāja logā)', blocks:[
     {keys:[['Enter vai P', 'Pareizi'], ['N vai Backspace', 'Nepareizi'], ['A', 'Rādīt atbildi'], ['U', 'Atsaukt pēdējo ✓ / ✗ (nejauši nospiests)'], ['R', 'Melodijas jautājumā – atskaņot fragmentu vēlreiz no sākuma'], ['Esc', 'Uz tabulu / atcelt jautājumu'],

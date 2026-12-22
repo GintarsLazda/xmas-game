@@ -1,7 +1,7 @@
 /* Komandu pieteikšanās no telefoniem, noņemšana un jauna spēle */
 import { H, st, save, teamIdx, freeColor, syncScores, resetQuestion } from './state.js';
 import { buzzerBeep } from './audio.js';
-import { broadcast } from './network.js';
+import { broadcast, changeRemoteKey } from './network.js';
 import { refresh } from './render.js';
 import { endDraw } from './draw.js';
 import { endFinale } from './finale.js';
@@ -55,6 +55,7 @@ export function resetGame(keepTeams){
   resetQuestion();
   st.finUndo = [];
   if (!keepTeams) H.teams = [];
+  changeRemoteKey();   // jaunai spēlei jauns pults kods – vecā QR saite vairs nevada spēli
   Object.assign(H, {scores: H.teams.map(() => 0), used: {}, chooser: 0, drawn: false, firstAnswer: null, doubles: [], stats: {}});
   syncScores(); save(); broadcast();
 }

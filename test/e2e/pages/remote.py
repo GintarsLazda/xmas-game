@@ -13,6 +13,10 @@ class RemotePage(BasePage):
         return self
 
     @property
+    def error(self):
+        return self.page.locator('.rm .err')
+
+    @property
     def grid_buttons(self):
         return self.page.locator('.rgrid button')
 

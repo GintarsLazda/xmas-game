@@ -178,8 +178,16 @@ class SetupView(BasePage):
         return self.page.get_by_text('Turpināt iepriekšējo spēli')
 
     def new_game_same_teams(self) -> None:
-        self.page.get_by_text('↺ Jauna spēle').click()
-        self.page.get_by_text('tās pašas komandas').click()
+        same = self.page.get_by_text('tās pašas komandas')
+        if not same.count():                  # jautājums vēl nav atvērts (pēc pārlādes tas parādās pats)
+            self.page.get_by_text('↺ Jauna spēle', exact=True).click()
+        same.click()
+
+    def change_remote_key(self) -> None:
+        """Vadītāja pults sadaļā: parāda QR kodu un nomaina pults kodu (apstiprinājuma logu apstiprina)."""
+        self.page.once('dialog', lambda d: d.accept())
+        self.page.get_by_text('📱 Rādīt QR kodu').click()
+        self.page.get_by_text('🔄 Mainīt pults kodu').click()
 
     def start_button_test(self) -> None:
         self.page.get_by_text('🔔 Pārbaudīt pogas').click()
