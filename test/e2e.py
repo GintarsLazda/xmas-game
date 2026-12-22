@@ -183,6 +183,16 @@ async def main():
         await host.click('.cell:not(.used) >> nth=0')
         await host.keyboard.press('Space'); await players[0].wait_for_selector('.buzz.go')
         await players[0].dispatch_event('.buzz','pointerdown'); await players[0].wait_for_selector('.buzz.win')
+        # buzz order: the first sees their time, the second the gap (+x,xx s) on the TV, host window and their phone
+        await players[1].dispatch_event('.buzz','pointerdown')
+        await host.wait_for_selector('.order span:has-text("2. Brieži +")', timeout=3000)
+        import re
+        order = await host.inner_text('.order'); print('buzz order:', order.replace('\n', ' | '))
+        assert re.search(r'1\. Rūķi \d,\d\d s', order) and re.search(r'2\. Brieži \+\d,\d\d s', order), order
+        await players[1].wait_for_selector('.msg:has-text("jūs: +")', timeout=3000)
+        await rm.wait_for_selector('text=2. Brieži +', timeout=3000)
+        await host.screenshot(path='test/screens/s_order.png'); await players[1].screenshot(path='test/screens/p_order.png'); await rm.screenshot(path='test/screens/r_order.png')
+        print('buzz order OK')
         await rm.click('text=✗ Nepareizi'); await asyncio.sleep(0.4)
         assert await host.eval_on_selector_all('.team .s','e=>e.map(x=>x.textContent)') != scores, 'penalty applied'
         await rm.click('text=Atcelt jautājumu'); await asyncio.sleep(0.5)

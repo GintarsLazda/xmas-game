@@ -130,6 +130,8 @@ TV taustiņi rezultātos: Esc – uz tabulu, M – mūzika pauze/turpināt.
   Izlozes balvas jautājums nav dubultais (`moveDouble`). Atverot: `G.double`, `G.splash` – uz TV `TIMING.doubleSplashMs` „💣 DUBULTAIS JAUTĀJUMS!” + skaņa,
   telefoniem nekas īpašs; tad parasti. Punkti `qPoints()` ×2 (arī mīnuss, ja `H.minus`). Kur tie ir, redz tikai pults telefons
   (`remoteState(true)` → `cats[].vals[].dbl`), ne vadītāja logs. Izspēlētais dubultais tabulā – 💣.
+- **Spiešanas secība**: `buzzTime(order, n)` (lib/util.js) – pirmajam laiks („0,42 s”), pārējiem starpība („+0,09 s”, ⚡ ja < 0,1 s); `fmtSec` – komats LV/RU, punkts EN.
+  TV `.order`, vadītāja logs / pults, telefonā „jūs: +…”.
 - **Atbildes taimeris** (`H.answerTime` s, noklusējums 10, 0 = izslēgts; iestatījumos „Noteikumi”, arī failā): `startAnswerTimer()` game.js, kad sākas `answering`
   (spiediens vai izlozes balva; pēc „Atsaukt” – no jauna). Pēdējās 3 s tikšķ, beigās `G.timeUp` + signāls; ✗ automātiski NElieto.
   Ierīcēm stāvoklī `clock: {left, total, up}`; `countdownEl()` / `stampClock()` lib/dom.js (beigu brīdi aprēķina, saņemot stāvokli).
@@ -168,7 +170,7 @@ pip install playwright && python -m playwright install chromium
 python test/e2e.py    # 3. terminālis; ekrānšāviņi tiek saglabāti test/screens/
 # TEST_SONG=/ceļš/uz/faila.wav – pārbauda arī uzvaras dziesmu; CHROME_PATH=… – izmanto instalēto Chrome
 ```
-Gaidāmā izvade beidzas ar `tie-break OK` un `ERRORS []` (pa ceļam arī `cancel refund OK`, `languages OK`, `button test OK`, `answer timer OK`, `undo OK`, `double question OK`, `max questions OK`, `preflight OK`).
+Gaidāmā izvade beidzas ar `tie-break OK` un `ERRORS []` (pa ceļam arī `cancel refund OK`, `languages OK`, `button test OK`, `answer timer OK`, `undo OK`, `double question OK`, `buzz order OK`, `max questions OK`, `preflight OK`).
 Pēc teksta maiņas arī `python3 tools/i18n_keys.py` → `problems 0`.
 
 ## Publicēšana

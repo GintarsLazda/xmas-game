@@ -1,7 +1,7 @@
 /* Komandas telefons (?join=<peerId>): nosaukums → „Gatavi!” → gaida sākumu → liela poga */
 import { h, mount, countdownEl, stampClock } from './lib/dom.js';
 import { lsGet, lsSet } from './lib/storage.js';
-import { rand, medal, cleanName, vibrate, helpUrl } from './lib/util.js';
+import { rand, medal, cleanName, vibrate, helpUrl, buzzTime } from './lib/util.js';
 import { makeClient } from './net/peer.js';
 import { applyTheme, brandEl, isXmas } from './lib/theme.js';
 import { STORAGE, MAX_NAME, TIMING } from './config.js';
@@ -209,6 +209,7 @@ export function playerMain(hostId){
         const pos = S.order.findIndex(o=>o.team===me);
         cls = S.bonus ? 'locked' : ''; label = S.bonus ? '🔒' : pos>0 ? (pos+1)+'.' : '…';
         msg = t(S.bonus ? 'Atbild: {name} (izlozes balva)' : 'Atbild: {name}', {name: S.teams[S.answering].name});
+        if (pos > 0) msg += ' · ' + t('jūs: {gap}', {gap: buzzTime(S.order, pos)});
       }
     }
     else if (S.phase==='reveal'){ cls=''; label='⏳'; msg=t('Atbilde ir uz ekrāna'); }

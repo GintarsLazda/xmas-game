@@ -11,6 +11,7 @@ import { joinEl } from './join.js';
 import { drawEl, finaleEl, tiebreakEl } from './show.js';
 import { tiebreakQuestions } from '../tiebreak.js';
 import { t } from '../../lib/i18n.js';
+import { buzzTime } from '../../lib/util.js';
 
 export function renderGame(){
   const G = st.G;
@@ -100,7 +101,7 @@ function questionEl(){
   const order = h('div', {class:'order'},
     [...G.blocked].filter(i => !G.order.some(o => o.team === i)).map(i => h('span', {class:'x', style:'--c:' + T[i].color, text:T[i].name})),
     G.order.map((o, n) => h('span', {class: n === 0 && G.phase === 'answering' ? 'first' : '', style:'--c:' + T[o.team].color,
-      text:`${n + 1}. ${T[o.team].name} (${(o.ms / 1000).toFixed(2)} s)`})));
+      text:`${n + 1}. ${T[o.team].name} ${buzzTime(G.order, n)}`})));
   // ja vadītāja logs atvērts, vadības pogas skatītājiem nerāda
   const hideCtrls = presenterOn();
   const ctrls = hideCtrls ? null : h('div', {class:'ctrls'},

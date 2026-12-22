@@ -264,4 +264,5 @@ export default {
   'Vismaz 1.': 'At least 1.',
   '×2 punkti': '×2 points',
   '🎲 Slepenie dubultie jautājumi (×2 punkti)': '🎲 Secret double questions (×2 points)',
+  'jūs: {gap}': 'you: {gap}',
 };

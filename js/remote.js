@@ -1,7 +1,7 @@
 /* Vadītāja pults: telefonā (?join=<peerId>&k=<key>, caur PeerJS) vai vadītāja logs šajā datorā (?presenter=1, caur BroadcastChannel).
    Redz jautājumu ar pareizo atbildi, punktus un var vadīt spēli. */
 import { h, mount, isTyping, countdownEl, stampClock } from './lib/dom.js';
-import { baseUrl, withTestServer, medal } from './lib/util.js';
+import { baseUrl, withTestServer, medal, buzzTime } from './lib/util.js';
 import { makeClient } from './net/peer.js';
 import { applyTheme, appName } from './lib/theme.js';
 import { PRESENTER_CHANNEL, TIMING } from './config.js';
@@ -104,7 +104,7 @@ export function remoteMain(hostId, key, local){
         h('div',{class:'a',text:'✓ '+S.a}),
         h('div',{class:'q', style:S.phase==='answering'?'color:'+T[S.answering].color:'', text:st}),
         S.phase==='answering' && S.clock ? countdownEl(S.clock.end - Date.now(), S.clock.total, t('⏰ Laiks!')) : null,
-        S.order.length ? h('div',{class:'muted',text:S.order.map((o,n)=>`${n+1}. ${T[o.team].name}`).join('  ·  ')}) : null,
+        S.order.length ? h('div',{class:'muted',text:S.order.map((o,n)=>`${n+1}. ${T[o.team].name} ${buzzTime(S.order, n)}`).join('  ·  ')}) : null,
         h('div',{class:'big'},
           h('button',{class:'ok', disabled:S.phase!=='answering', onclick:()=>ctl('ok')},t('✓ Pareizi')),
           h('button',{class:'bad', disabled:S.phase!=='answering', onclick:()=>ctl('bad')},t('✗ Nepareizi'))),

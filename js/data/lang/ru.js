@@ -264,4 +264,5 @@ export default {
   'Vismaz 1.': 'Минимум 1.',
   '×2 punkti': '×2 очка',
   '🎲 Slepenie dubultie jautājumi (×2 punkti)': '🎲 Секретные двойные вопросы (×2 очка)',
+  'jūs: {gap}': 'вы: {gap}',
 };

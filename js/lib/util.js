@@ -1,5 +1,7 @@
 /* Sīkas vispārīgas palīgfunkcijas */
 
+import { getLang } from './i18n.js';
+
 export const params = new URLSearchParams(location.search);
 
 /** Lapas adrese bez parametriem */
@@ -37,3 +39,13 @@ export function fmtTime(sec){
 export const cleanName = (v, max) => String(v ?? '').trim().replace(/\s+/g, ' ').slice(0, max);
 
 export function vibrate(pattern){ try{ navigator.vibrate && navigator.vibrate(pattern); }catch(e){} }
+
+/** Sekundes ar 2 cipariem aiz komata (latviski / krieviski komats, angliski punkts) */
+export const fmtSec = ms => { const s = (Math.max(0, ms) / 1000).toFixed(2); return getLang() === 'en' ? s : s.replace('.', ','); };
+/** Spiešanas secība: pirmajam viņa laiks („0,42 s”), pārējiem starpība no pirmā („+0,09 s”, ⚡ ja ātrāk par 0,1 s) */
+export function buzzTime(order, n){
+  const o = order[n]; if (!o) return '';
+  if (n === 0) return fmtSec(o.ms) + ' s';
+  const d = o.ms - order[0].ms;
+  return '+' + fmtSec(d) + ' s' + (d < 100 ? ' ⚡' : '');
+}
