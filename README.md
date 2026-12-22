@@ -15,7 +15,7 @@ Pilna instrukcija spēlētājiem un vadītājam: `…/?help` (saite **📖 Instr
 4. Komandas noskenē QR kodu, telefonā ievada savu komandas nosaukumu un spiež **Gatavi!**. Uz ekrāna redzams, kuras komandas ir pieteikušās un gaida. Kad visi ir klāt, spied **Aiziet!** – izloze nosaka, kura komanda sāk.
 5. Vadītāja pults QR kods ir Iestatījumos (tavam telefonam).
 6. Pirms sākuma: **🔔 Pārbaudīt pogas** (katra komanda nospiež pogu telefonā – uz TV iedegas 🔔) un **🔊 Pārbaudīt skaņu** (vai skaņa nāk no TV).
-7. Ja Mac ir pieslēgts TV ar HDMI (paplašināts ekrāns): spied **🖥 Vadītāja logs**, spēles logu pārvelc uz TV un ieslēdz pilnekrānu, bet vadītāja logu (ar atbildēm) atstāj Mac ekrānā.
+7. Ja dators ir pieslēgts TV ar HDMI (paplašināts ekrāns): spied **🖥 Vadītāja logs**, spēles logu pārvelc uz TV un ieslēdz pilnekrānu, bet vadītāja logu (ar atbildēm) atstāj datora ekrānā.
 
 ## Spēles laikā
 - **Atbildes taimeris**: pēc pogas nospiešanas skaitās laiks (Iestatījumos „Noteikumi”, noklusējums 10 s, 0 = bez taimera). Kad laiks beidzies – signāls un „⏰ Laiks!”; ✓ / ✗ izlemj vadītājs.
@@ -24,7 +24,7 @@ Pilna instrukcija spēlētājiem un vadītājam: `…/?help` (saite **📖 Instr
 - **🎖 Apbalvojumi** pēc čempiona (~7 s, pa vienam): Ātrākie pirksti, Snaiperi, Drosmīgākie, Karstā sērija, Sapieri, Mierīgie prāti, Laika ķērāji – katram viena teikuma paskaidrojums.
 - **↶ Atsaukt**: atgriež nejauši nospiestu ✓ / ✗ (punkti atpakaļ, komanda atbild vēlreiz), kamēr nav atvērts nākamais jautājums.
 - **Atcelt** jautājumu pirms atbildes: atņemtie punkti tiek atdoti, jautājums paliek tabulā.
-- Mac ekrāns spēles laikā neaizmieg. Ja jautājumi mainīti, Iestatījumos atgādina tos **⬇ Saglabāt failā** (tie glabājas tikai pārlūkā).
+- Datora ekrāns spēles laikā neaizmieg. Ja jautājumi mainīti, Iestatījumos atgādina tos **⬇ Saglabāt failā** (tie glabājas tikai pārlūkā).
 
 ## Taustiņi (spēles logā un vadītāja logā)
 Enter / P: pareizi · N / Backspace: nepareizi · A: rādīt atbildi · U: atsaukt pēdējo ✓/✗ · Esc: uz tabulu / atcelt jautājumu · Atstarpe: atvērt pogas uzreiz

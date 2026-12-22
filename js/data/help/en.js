@@ -8,7 +8,7 @@ export default c => [
          'Duration: usually 45–90 minutes, depending on the number of questions.']},
   ]},
   {id:'vajag', title:'What you need', blocks:[
-    {ul:['A computer (for example a Mac) with internet – the game’s “main machine”.',
+    {ul:['A computer (Windows or Mac) with internet – the game’s “main machine”.',
          'A TV or projector connected to the computer (for example via HDMI) so everyone can see the board. You can also play on the computer screen alone.',
          'Speakers (the TV sound is fine) – for the drumroll, buzzer sounds and the victory song.',
          'One phone per team with internet and a camera to scan the QR code. Nothing to install – the game opens in the browser.',
@@ -38,7 +38,7 @@ export default c => [
     {tip:'Don’t scan the QR code in the “Host remote” section – it is only for the host and shows the correct answers. The teams’ code is next to “📱 Teams: scan this QR code”.'},
   ]},
   {id:'sakums', title:'Start of the game and the draw', blocks:[
-    {tip:'Before the start: in Settings or the QR window press “🔔 Test buttons” – the phones show a button, and every team that presses it gets a 🔔 on the TV. Use “🔊 Test sound” (under “🏆 Victory song”) to check the sound comes from the TV. During the game the Mac screen does not go to sleep.'},
+    {tip:'Before the start: in Settings or the QR window press “🔔 Test buttons” – the phones show a button, and every team that presses it gets a 🔔 on the TV. Use “🔊 Test sound” (under “🏆 Victory song”) to check the sound comes from the TV. During the game the computer screen does not go to sleep.'},
     {ol:['The host presses “▶ To the game”. If not all teams have joined yet, the QR window appears; when everyone is in, press “Let\'s go! →”.',
          'The draw begins: on the screen and all phones “And the team that starts the game tonight iiiiiiis…” with a countdown 5, 4, 3, 2, 1.',
          'The draw winners pick the first question AND answer it first – without buzzing (the draw prize). If they get it wrong, the buzzers open for the other teams.']},
@@ -97,6 +97,6 @@ export default c => [
          'The phone shows “Waiting for the game computer…”: check that the game is open on the computer and there is internet. Wait 10–20 seconds or reload the phone page.',
          'A team shows “not connected”: the phone went to sleep or lost internet – unlock it or reload the page; the team comes back with its points.',
          'The victory song doesn’t play: check that the file was chosen in this same browser and that you clicked in the game window. “▶ Listen from here” lets you test it beforehand.',
-         'An old version shows after an update: reload the page (Cmd + Shift + R or Ctrl + Shift + R).']},
+         'An old version shows after an update: reload the page (Ctrl + Shift + R, on a Mac Cmd + Shift + R).']},
   ]},
 ];

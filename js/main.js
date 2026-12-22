@@ -29,7 +29,7 @@ async function main(){
     if (params.get('k')) (await import('./remote.js')).remoteMain(params.get('join'), params.get('k'));
     else (await import('./player.js')).playerMain(params.get('join'));
   } else if (params.has('host') || localStorage.getItem(STORAGE.host) != null){
-    // vadītāja režīms: ar ?host vai pārlūkā, kur spēle jau ir iestatīta (Mac)
+    // vadītāja režīms: ar ?host vai pārlūkā, kur spēle jau ir iestatīta (vadītāja dators)
     (await import('./host/index.js')).hostMain();
   } else {
     (await import('./landing.js')).landingMain();

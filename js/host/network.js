@@ -75,7 +75,7 @@ export function publicState(conn){
   };
 }
 /** Vadītājam: + jautājums, atbilde, tabula, skaņas stāvoklis.
-    secret – vadītāja pults telefonā: arī kuri jautājumi ir slepenie dubultie (vadītāja logs uz Mac to neredz) */
+    secret – vadītāja pults telefonā: arī kuri jautājumi ir slepenie dubultie (vadītāja logs datorā to neredz) */
 export function remoteState(secret){
   const s = publicState(), q = curQ();
   return Object.assign(s, {

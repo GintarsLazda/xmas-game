@@ -9,7 +9,7 @@ import { renderSetup } from './views/setup.js';
 import { renderGame } from './views/board.js';
 import { onLangChange } from '../lib/i18n.js';
 
-/** Mac (TV) ekrāns neaizmieg spēles laikā – citādi telefoni atvienojas. Pēc cilnes paslēpšanas pārlūks to atlaiž, tāpēc pieprasa atkal. */
+/** Datora (TV) ekrāns neaizmieg spēles laikā – citādi telefoni atvienojas. Pēc cilnes paslēpšanas pārlūks to atlaiž, tāpēc pieprasa atkal. */
 function keepScreenOn(){
   let lock = null;
   const ask = async () => {

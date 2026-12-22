@@ -63,7 +63,7 @@ Cikliskie importi starp `host/*` moduļiem ir apzināti: funkcijas tiek sauktas 
 
 ## Režīmi (pēc URL)
 - `index.html` bez parametriem → **sākumlapa** („noskenē QR kodu”, `landingMain`), lai telefoni neredzētu jautājumus.
-  Izņēmums: pārlūkā, kurā jau ir `xmasHost_v1` (vadītāja Mac), atveras vadītāja režīms.
+  Izņēmums: pārlūkā, kurā jau ir `xmasHost_v1` (vadītāja dators), atveras vadītāja režīms.
 - `index.html?host` → **TV / vadītājs** (`hostMain`). Glabā stāvokli `localStorage` atslēgā `xmasHost_v1`
   (komandas `{id, name, color}`, punkti, jautājumi, izspēlētie jautājumi, `peerId`, pults `key`).
   Komandas netiek iestatītas iepriekš: tās izveidojas, kad telefons piesakās ar nosaukumu (max 8, nosaukumi unikāli).
@@ -129,7 +129,7 @@ TV taustiņi rezultātos: Esc – uz tabulu, M – mūzika pauze/turpināt.
 - **„↶ Atsaukt”** (U, pults `ctl 'undo'`): pirms katra ✓/✗ `snapshot()` (game.js) saglabā `st.G`, punktus, `used`, `chooser`, `firstAnswer` → `st.undo`.
   `undo()` atjauno pēdējo (komanda atkal atbild), arī pēc „Uz tabulu”. `st.undo` notīra `resetQuestion()` (nākamais jautājums, rezultāti, komandu noņemšana)
   un izšķirošā jautājuma aizvēršana. Pultij stāvoklī `canUndo`.
-- **Mac neaizmieg**: `keepScreenOn()` host/index.js (Wake Lock, atkārto pēc cilnes paslēpšanas / klikšķa).
+- **Dators neaizmieg**: `keepScreenOn()` host/index.js (Wake Lock, atkārto pēc cilnes paslēpšanas / klikšķa).
 - **Pogu pārbaude** (`st.btnTest = {pressed:Set(id)}`, teams.js `toggleBtnTest`/`testPress`): iestatījumos un QR logā; telefoniem stāvoklī `test:[indeksi]`,
   tie rāda pogu, kamēr `!started`; spiediens → skaņa un 🔔 pie komandas. Beidzas, kad spēle sākas (`goGame`, `closeJoin`).
 - **🔊 Pārbaudīt skaņu** (dziesmas sadaļā): fanfaras.
@@ -188,7 +188,7 @@ Pēc teksta maiņas arī `python3 tools/i18n_keys.py` → `problems 0`.
 
 ## Publicēšana
 **Pirms katra commit, kas maina `js/` vai `css/`: `python3 tools/stamp.py`.** Tas index.html ieraksta versijas (`?v=<hash>`, import map),
-citādi pārlūki līdz 10 min rāda vecos moduļus (dinamiski ielādētos JS neatjauno pat Cmd+Shift+R).
+citādi pārlūki līdz 10 min rāda vecos moduļus (dinamiski ielādētos JS neatjauno pat Ctrl/Cmd+Shift+R).
 GitHub Pages: repo Settings → Pages → Deploy from branch `main` / root.
 Telefoniem lapa jāatver caur https (nevis `file://`).
 

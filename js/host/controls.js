@@ -41,7 +41,7 @@ export function handleCtl(d){
    Izlozē: Enter/Atstarpe/Esc – aizvērt · Rezultātos: Esc – uz tabulu, M – mūzika */
 export function installKeyboard(){
   document.addEventListener('keydown', e => {
-    if (st.view !== 'game' || isTyping(e) || e.metaKey || e.ctrlKey || e.altKey) return;   // Cmd+P u.c. nav spēles taustiņi
+    if (st.view !== 'game' || isTyping(e) || e.metaKey || e.ctrlKey || e.altKey) return;   // Ctrl/Cmd+P u.c. nav spēles taustiņi
     if (st.showJoin){ if (e.key === 'Escape') backFromJoin(); return; }
     const k = e.key.toLowerCase();
     if (st.tb && (st.tb.intro || st.tb.hug)){ if (k === 'enter' || k === ' '){ e.preventDefault(); st.tb.hug ? endHug() : startTiebreakQuestion(); } return; }

@@ -9,7 +9,7 @@ export default c => [
          'Ilgums: parasti 45–90 minūtes atkarībā no jautājumu skaita.']},
   ]},
   {id:'vajag', title:'Kas vajadzīgs', blocks:[
-    {ul:['Dators (piemēram, Mac) ar interneta pieslēgumu – tas ir spēles „galvenā mašīna”.',
+    {ul:['Dators (Windows vai Mac) ar interneta pieslēgumu – tas ir spēles „galvenā mašīna”.',
          'TV vai projektors, pieslēgts datoram (piemēram, ar HDMI), lai visi redz tabulu. Var spēlēt arī tikai uz datora ekrāna.',
          'Skaļruņi (TV skaņa der) – bungu rīboņai, pogu skaņām un uzvaras dziesmai.',
          'Katrai komandai viens telefons ar internetu un kameru QR koda skenēšanai. Nekas nav jāinstalē – spēle atveras pārlūkā.',
@@ -39,7 +39,7 @@ export default c => [
     {tip:'Neskenējiet QR kodu sadaļā „Vadītāja pults” – tas ir tikai vadītājam un rāda pareizās atbildes. Komandu kods ir pie uzraksta „📱 Komandām: noskenējiet šo QR kodu”.'},
   ]},
   {id:'sakums', title:'Spēles sākums un izloze', blocks:[
-    {tip:'Pirms sākuma: iestatījumos vai QR logā spied „🔔 Pārbaudīt pogas” – telefonos parādās poga, un katrai komandai, kas to nospiež, uz TV iedegas 🔔. Ar „🔊 Pārbaudīt skaņu” (sadaļā „🏆 Uzvaras dziesma”) pārbaudi, ka skaņa nāk no TV. Spēles laikā Mac ekrāns neaizmieg pats.'},
+    {tip:'Pirms sākuma: iestatījumos vai QR logā spied „🔔 Pārbaudīt pogas” – telefonos parādās poga, un katrai komandai, kas to nospiež, uz TV iedegas 🔔. Ar „🔊 Pārbaudīt skaņu” (sadaļā „🏆 Uzvaras dziesma”) pārbaudi, ka skaņa nāk no TV. Spēles laikā datora ekrāns neaizmieg pats.'},
     {ol:['Vadītājs nospiež „▶ Uz spēli”. Ja vēl ne visas komandas ir pievienojušās, parādās QR logs; kad visi klāt, spiež „Aiziet! →”.',
          'Sākas izloze: uz ekrāna un visos telefonos „Un komanda, kura uzsāks spēli šovakar, būūūūsss…” un atskaite 5, 4, 3, 2, 1.',
          'Izlozes uzvarētāji izvēlas pirmo jautājumu UN uz to atbild pirmie – bez pogas spiešanas (izlozes balva). Ja viņi kļūdās, pogas atveras pārējām komandām.']},
@@ -98,6 +98,6 @@ export default c => [
          'Telefons rāda „Gaida spēles datoru…”: pārbaudi, vai spēle datorā ir atvērta un vai ir internets. Pagaidi 10–20 sekundes vai pārlādē telefona lapu.',
          'Pie komandas ir „nav savienojuma”: telefons ir aizmidzis vai zaudējis internetu – atbloķē to vai pārlādē lapu; komanda atgriezīsies ar saviem punktiem.',
          'Uzvaras dziesma neskan: pārbaudi, vai fails ir izvēlēts šajā pašā pārlūkā, un ka spēles logā ir noklikšķināts. Ar „▶ Klausīties no šī brīža” to var pārbaudīt iepriekš.',
-         'Pēc atjauninājuma redzama vecā versija: pārlādē lapu (Cmd + Shift + R vai Ctrl + Shift + R).']},
+         'Pēc atjauninājuma redzama vecā versija: pārlādē lapu (Ctrl + Shift + R, Mac – Cmd + Shift + R).']},
   ]},
 ];

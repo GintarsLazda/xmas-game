@@ -241,7 +241,7 @@ export default {
   '← Labot': '← Исправить',
   'Atsaukt pēdējo ✓ / ✗ (U)': 'Отменить последнее ✓ / ✗ (U)',
   'Jautājumi mainīti, bet nav saglabāti failā (⬇ Saglabāt failā).': 'Вопросы изменены, но не сохранены в файл (⬇ Сохранить в файл).',
-  'Jāskan no TV. Ja skan no datora – Mac izvēlnē Skaņa (Sound) izvēlies TV / HDMI kā izvadi.': 'Звук должен идти из ТВ. Если он идёт из компьютера – в настройках звука Mac (Sound) выберите ТВ / HDMI как выход.',
+  'Jāskan no TV. Ja skan no datora – datora skaņas iestatījumos izvēlies TV / HDMI kā izvadi.': 'Звук должен идти из ТВ. Если он идёт из компьютера – в настройках звука компьютера выберите ТВ / HDMI как выход.',
   'Lai katra komanda nospiež pogu telefonā. Nospiedušas: {n}/{of}': 'Пусть каждая команда нажмёт кнопку на телефоне. Нажали: {n}/{of}',
   'Pirms spēles pārliecinies, ka katra telefona poga strādā.': 'Перед игрой убедитесь, что кнопка на каждом телефоне работает.',
   'Poga strādā! 👍 Gaidiet spēles sākumu…': 'Кнопка работает! 👍 Ждите начала игры…',

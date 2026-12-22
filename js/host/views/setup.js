@@ -177,7 +177,7 @@ function songPanel(){
       h('button', {onclick: () => stopSong()}, t('⏹ Apturēt'))) : null,
     h('div', {class:'row'},
       h('button', {onclick: () => { resumeAudio(); setTimeout(fanfare, 150); }}, t('🔊 Pārbaudīt skaņu')),
-      h('span', {class:'muted', text:t('Jāskan no TV. Ja skan no datora – Mac izvēlnē Skaņa (Sound) izvēlies TV / HDMI kā izvadi.')})));
+      h('span', {class:'muted', text:t('Jāskan no TV. Ja skan no datora – datora skaņas iestatījumos izvēlies TV / HDMI kā izvadi.')})));
   return panel;
 }
 
