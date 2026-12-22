@@ -83,11 +83,16 @@ function el(){
   if (clip.el) return clip.el;
   const a = clip.el = new Audio();
   a.preload = 'auto';
-  a.addEventListener('timeupdate', () => { if (a.currentTime >= clip.end - 0.05 && !a.paused){ a.pause(); st.G.replay = false; } });
+  a.addEventListener('timeupdate', () => { if (a.currentTime >= endOf(a) - 0.05 && !a.paused){ a.pause(); st.G.replay = false; } });
+  a.addEventListener('ended', () => { st.G.replay = false; changed(); });   // fails īsāks par fragmentu – nospēlēts, pa apli neskan
   a.addEventListener('play', changed);
   a.addEventListener('pause', changed);
   return a;
 }
+/** Fragmenta beigas, bet ne tālāk par faila beigām */
+const endOf = a => Math.min(clip.end, Number.isFinite(a.duration) ? a.duration : Infinity);
+/** Fragmenta sākums; ja tas ir aiz faila beigām – no faila sākuma */
+const startOf = a => Number.isFinite(a.duration) && clip.start >= a.duration ? 0 : clip.start;
 function seek(a, sec){
   if (a.readyState >= 1) a.currentTime = sec;
   else a.addEventListener('loadedmetadata', () => { a.currentTime = sec; }, {once: true});
@@ -106,16 +111,17 @@ export function syncClip(){
     const r = clipRange(m);
     clip.token = G.clip; clip.preview = false; clip.start = r.start; clip.end = r.end;
     a.src = url; seek(a, r.start);
+    a.addEventListener('loadedmetadata', () => { if (clip.start >= a.duration) a.currentTime = 0; }, {once: true});
   }
   const want = !G.splash && (G.phase === 'open' || (G.phase === 'answering' && G.bonus) || G.replay);
-  if (want && a.currentTime < clip.end - 0.05) play(a); else if (!a.paused) a.pause();
+  if (want && !a.ended && a.currentTime < endOf(a) - 0.05) play(a); else if (!a.paused) a.pause();
 }
 /** „🔁 Vēlreiz” (R): fragments no sākuma, arī kamēr komanda atbild vai atbilde parādīta */
 export function replayClip(){
   const G = st.G, m = mediaOf(curQ());
   if (!m || m.type !== 'audio' || G.phase === 'board' || G.tb != null || !clip.el || clip.token !== G.clip) return false;
   G.replay = true;
-  seek(clip.el, clip.start);
+  seek(clip.el, startOf(clip.el));
   play(clip.el);
   return true;
 }

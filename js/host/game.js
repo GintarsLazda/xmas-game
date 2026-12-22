@@ -155,7 +155,8 @@ export function reveal(){
 function snapshot(){
   const G = st.G;
   st.undo.push({
-    G: {...G, timer: null, ansTimer: null, order: G.order.map(o => ({...o})), blocked: new Set(G.blocked), early: new Set(G.early),
+    G: {...G, timer: null, ansTimer: null, replay: false,   // pēc „Atsaukt” melodija neskan, kamēr komanda atbild
+        order: G.order.map(o => ({...o})), blocked: new Set(G.blocked), early: new Set(G.early),
         penalties: G.penalties.map(p => ({...p})), result: G.result && {...G.result}},
     scores: [...H.scores], used: {...H.used}, chooser: H.chooser, firstAnswer: H.firstAnswer, stats: JSON.stringify(H.stats)});
 }

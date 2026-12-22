@@ -115,9 +115,10 @@ def devices(browser, request):
 # ---------- testa faili (attēls, melodija) ----------
 @pytest.fixture(scope='session')
 def media_files(tmp_path_factory):
-    """Mazs PNG attēls un 30 s WAV melodija jautājumiem."""
+    """Mazs PNG attēls, 30 s WAV melodija un 3 s melodija (īsāka par fragmentu) jautājumiem."""
     folder = tmp_path_factory.mktemp('media')
-    return {'image': make_png(folder / 'bilde.png'), 'tune': make_wav(folder / 'melodija.wav', seconds=30)}
+    return {'image': make_png(folder / 'bilde.png'), 'tune': make_wav(folder / 'melodija.wav', seconds=30),
+            'short_tune': make_wav(folder / 'isa.wav', seconds=3)}
 
 
 # ---------- lapas ----------

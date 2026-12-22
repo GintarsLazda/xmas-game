@@ -233,7 +233,7 @@ function questionsPanel(){
           if (c.qs.length >= MAX_QUESTIONS){ err.textContent = t('Vienā tēmā var būt ne vairāk kā {max} jautājumi.', {max: MAX_QUESTIONS}); return; }
           edit(() => c.qs.push([(c.qs.length + 1) * 100, '', '']))();
         }}, t('+ Jautājums')),
-        h('button', {class:'bad', disabled: H.cats.length <= 1, onclick: () => { if (confirm(t('Dzēst tēmu "{name}"?', {name: c.name}))) edit(() => { dropMediaOf(H.cats[ci].qs); H.cats.splice(ci, 1); remapUsed((c, r) => c === ci ? null : [c > ci ? c - 1 : c, r]); })(); }}, t('Dzēst tēmu'))),
+        h('button', {class:'bad', disabled: H.cats.length <= 1, onclick: () => { if (confirm(t('Dzēst tēmu "{name}"?', {name: c.name}))) edit(() => { dropMediaOf(H.cats.splice(ci, 1)[0].qs); remapUsed((c, r) => c === ci ? null : [c > ci ? c - 1 : c, r]); })(); }}, t('Dzēst tēmu'))),
       c.qs.flatMap((q, ri) => [h('div', {class:'qrow'},
         h('input', {type:'number', value:q[0], min:0, step:100, oninput: e => { q[0] = Math.max(0, +e.target.value || 0); saveQ(); }, onchange: e => { e.target.value = q[0]; }}),
         h('textarea', {rows:2, placeholder:t('Jautājums'), value:q[1], oninput: e => { q[1] = e.target.value; saveQ(); e.target.parentNode.querySelector('.ans').classList.toggle('invalid', noAns(q)); }}),

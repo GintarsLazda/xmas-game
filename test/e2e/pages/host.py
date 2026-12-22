@@ -49,6 +49,10 @@ class HostPage(BasePage):
             .then(n => { n.broadcast(); return import('./js/host/render.js'); })
             .then(r => r.refresh())""", values)
 
+    def media_file_stored(self, media_id: str) -> bool:
+        """Vai attēla / melodijas fails vēl ir pārlūka IndexedDB."""
+        return self.page.evaluate("id => import('./js/lib/storage.js').then(m => m.idbGet('media:' + id)).then(v => !!v)", media_id)
+
     def clip_playing(self) -> bool:
         """Melodijas jautājuma fragments pašlaik skan uz TV."""
         return self.page.evaluate("import('./js/host/media.js').then(m => m.clipPlaying())")
@@ -211,6 +215,11 @@ class CategoryBox:
 
     def add_question(self) -> None:
         self.root.get_by_text('+ Jautājums').click()
+
+    def delete(self) -> None:
+        """„Dzēst tēmu” (apstiprinājuma logu apstiprina)."""
+        self.root.page.once('dialog', lambda d: d.accept())
+        self.root.get_by_text('Dzēst tēmu').click()
 
 
 class JoinView(BasePage):
