@@ -60,8 +60,9 @@ function boardEl(){
     const q = c.qs[r];
     if (!q){ board.append(h('div')); return; }
     const used = !!H.used[qKey(ci, r)], blank = isBlank(q);
-    board.append(h('div', {class:'cell' + (used ? ' used' + (isDouble(ci, r) ? ' dbl' : '') : blank ? ' blank' : ''), text: used && isDouble(ci, r) ? '💣' : String(q[0]),
-      title: blank ? t('Jautājums vēl nav ierakstīts') : null, onclick: used || blank ? null : () => openQ(ci, r)}));
+    const dbl = used && isDouble(ci, r);
+    board.append(h('div', {class:'cell' + (used ? ' used' + (dbl ? ' dbl' : '') : blank ? ' blank' : ''), text: dbl ? null : String(q[0]),
+      title: blank ? t('Jautājums vēl nav ierakstīts') : null, onclick: used || blank ? null : () => openQ(ci, r)}, dbl ? h('span', {text:'💣'}) : null));
   });
   return board;
 }

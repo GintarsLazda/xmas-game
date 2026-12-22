@@ -18,7 +18,9 @@
 .cell:hover{filter:brightness(1.2);box-shadow:var(--cell-shadow),0 0 22px var(--glow)}
 .cell.blank:hover{filter:none;box-shadow:none}
 .cell.used{background:var(--cell-used);border-color:var(--cell-used);color:transparent;box-shadow:none;cursor:default}
-.cell.used.dbl{color:var(--text);opacity:.75}   /* izspēlēts dubultais jautājums – 💣 paliek redzams */
+.cell.used.dbl{color:var(--text);   /* izspēlēts dubultais jautājums – 💣 redzams uz jebkura fona: tēmas krāsas spīdums aiz bumbas */
+  background:radial-gradient(circle, color-mix(in srgb, var(--accent) 70%, transparent) 0 26%, var(--cell-used) 62%)}
+.cell.used.dbl span{font-size:1.15em;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 6px var(--accent))}
 
 /* ---------- punktu tabula ---------- */
 .scores{display:flex;gap:10px;justify-content:center;flex-wrap:nowrap;flex:none}   /* vienā rindā – citādi 8 komandas aizsedz tabulu */
