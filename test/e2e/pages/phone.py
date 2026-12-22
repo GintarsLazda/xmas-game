@@ -1,0 +1,54 @@
+"""Komandas telefons (?join=<peerId>): pieteikšanās un poga."""
+from playwright.sync_api import expect
+
+from pages.base import BasePage
+from settings import CONNECT_MS
+
+
+class PhonePage(BasePage):
+    def open(self, peer_id: str) -> 'PhonePage':
+        self.page.goto(self.url(f'join={peer_id}'))
+        expect(self.name_input).to_be_visible(timeout=CONNECT_MS)
+        return self
+
+    # pieteikšanās
+    @property
+    def name_input(self):
+        return self.page.locator('.joinform input')
+
+    def submit_name(self, name: str) -> None:
+        self.name_input.fill(name)
+        self.page.get_by_text('Gatavi!').click()
+
+    def join(self, name: str) -> 'PhonePage':
+        self.submit_name(name)
+        expect(self.text('Jūs esat pieteikušies')).to_be_visible()
+        self.name = name
+        return self
+
+    # poga
+    @property
+    def button(self):
+        return self.page.locator('.buzz')
+
+    @property
+    def message(self):
+        return self.page.locator('.msg')
+
+    def press(self) -> None:
+        self.button.dispatch_event('pointerdown')
+
+    def expect_can_press(self, timeout: int = 8000) -> None:
+        expect(self.page.locator('.buzz.go')).to_be_visible(timeout=timeout)
+
+    def expect_answering(self) -> None:
+        expect(self.page.locator('.buzz.win')).to_be_visible()
+
+    def expect_not_answering(self) -> None:
+        expect(self.page.locator('.buzz.win')).to_have_count(0)
+
+    def buzz_in(self) -> None:
+        """Gaida, kad poga atveras, nospiež un kļūst par atbildētāju."""
+        self.expect_can_press()
+        self.press()
+        self.expect_answering()

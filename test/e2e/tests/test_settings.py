@@ -1,0 +1,86 @@
+"""Iestatījumi (tikai TV): QR kodi, noteikumi, jautājumu limiti, pārbaudes pirms spēles, izskats."""
+import datetime
+import re
+
+import pytest
+from playwright.sync_api import expect
+
+from settings import SCREENS, TEST_SONG
+
+XMAS_LAST_DAY = datetime.date(2027, 1, 7)
+
+
+def test_settings_show_team_qr_but_hide_remote_qr(host):
+    expect(host.body).to_contain_text('Komandām: noskenējiet šo QR kodu')
+    expect(host.body).not_to_contain_text('Nerādi šo kodu')
+    expect(host.setup.teams_panel).not_to_contain_text('null')
+    host.shot('s_setup')
+
+
+def test_answer_time_is_saved(host):
+    host.setup.set_answer_time(2)
+
+    assert host.stored()['answerTime'] == 2
+
+
+def test_double_questions_count_is_limited(host):
+    host.setup.enable_doubles()
+
+    host.setup.doubles_count.fill('99')
+    expect(host.page.locator('.err', has_text='Ne vairāk kā 3')).to_be_visible()
+
+    host.setup.set_doubles_count(1)
+    stored = host.stored()
+    assert stored['doubleOn'] is True and stored['doubleN'] == 1
+
+
+def test_category_accepts_at_most_five_questions(host):
+    category = host.setup.category(0)
+    expect(category.questions).to_have_count(5)
+
+    category.add_question()
+
+    expect(category.error).to_contain_text('ne vairāk kā 5')
+    expect(category.questions).to_have_count(5)
+    category.root.screenshot(path=str(SCREENS / 's_max_questions.png'))
+
+
+def test_preflight_lists_missing_answer_and_unsaved_questions(host):
+    answer = host.setup.category(0).answers.first
+    original = answer.input_value()
+
+    answer.fill('')
+    expect(answer).to_have_class(re.compile('invalid'))        # lauks bez atbildes – sarkans
+    host.setup.go_to_game()
+    expect(host.setup.preflight_items.filter(has_text='nav atbildes')).to_be_visible()
+    expect(host.text('Sākt tik un tā →')).to_have_count(1)
+    host.shot('s_preflight')
+
+    host.setup.fix_problems()
+    host.setup.category(0).answers.first.fill(original)
+    expect(host.setup.preflight_items).to_have_count(0)
+    expect(host.setup.unsaved_warning).to_have_count(1)     # jautājumi laboti → atgādinājums saglabāt failā
+
+    host.setup.go_to_game()
+    expect(host.setup.preflight_items.filter(has_text='nav saglabāti failā')).to_be_visible()
+    host.setup.start_anyway()
+    host.join.expect_visible()
+
+
+def test_christmas_edition_offered_only_until_jan_7(host):
+    xmas_on = datetime.date.today() <= XMAS_LAST_DAY
+    host.expect_theme('neon')
+
+    expect(host.setup.theme_options).to_have_count(4 if xmas_on else 3)
+    if xmas_on:
+        host.setup.pick_theme('xmas')
+        host.expect_theme('xmas')
+        expect(host.setup.snow).to_have_count(1)
+        host.shot('s_theme_xmas_setup')
+
+
+@pytest.mark.skipif(not TEST_SONG, reason='TEST_SONG nav norādīts')
+def test_victory_song_start_time_is_saved(host):
+    host.setup.set_song(TEST_SONG, '0:02')
+
+    assert host.stored()['songStart'] == 2

@@ -20,9 +20,9 @@ export const TIMING = {
   earlyPenaltyMs: 1000,      // sods par spiešanu, kamēr pogas vēl bloķētas
   drawCountdown: 5,          // izlozes atskaite
   drawAutoCloseMs: 6000,     // izlozes uzvarētāja ekrāns aizveras pats
-  doubleSplashMs: 3000,
+  doubleSplashMs: 3000,      // „💣 Dubultais jautājums!” uz TV pirms jautājuma
   awardsDelayMs: 7000,       // pēc čempiona – apbalvojumi sākas paši
-  awardStepMs: 3500,         // katrs nākamais apbalvojums      // „💣 Dubultais jautājums!” uz TV pirms jautājuma
+  awardStepMs: 3500,         // katrs nākamais apbalvojums
   clientTickMs: 2500,        // telefons pārbauda savienojumu
   presenterPingMs: 1500,     // vadītāja logs ziņo, ka ir atvērts
   presenterTimeoutMs: 5000,

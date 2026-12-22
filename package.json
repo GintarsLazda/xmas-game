@@ -5,7 +5,7 @@
   "scripts": {
     "peer": "node test/peer-server.js",
     "serve": "npx http-server -p 8080 -c-1 .",
-    "test": "python test/e2e.py"
+    "test": "python -m pytest test"
   },
   "devDependencies": {
     "peer": "1.0.2"

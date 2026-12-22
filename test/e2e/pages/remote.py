@@ -1,0 +1,36 @@
+"""Vadītāja pults telefonā (?join=<peerId>&k=<key>): redz atbildes un vada spēli."""
+from playwright.sync_api import expect
+
+from pages.base import BasePage
+from settings import CONNECT_MS
+
+
+class RemotePage(BasePage):
+    def open(self, peer_id: str, key: str) -> 'RemotePage':
+        self.page.on('dialog', lambda d: d.accept())      # „Beigt spēli un rādīt rezultātus?”
+        self.page.goto(self.url(f'join={peer_id}&k={key}'))
+        expect(self.grid_buttons.first).to_be_visible(timeout=CONNECT_MS)
+        return self
+
+    @property
+    def grid_buttons(self):
+        return self.page.locator('.rgrid button')
+
+    @property
+    def double_buttons(self):
+        return self.page.locator('.rgrid button.dbl')
+
+    def open_question(self, index: int) -> None:
+        self.grid_buttons.nth(index).click()
+
+    def _click(self, label: str) -> None:
+        self.page.get_by_text(label).click()
+
+    def correct(self):         self._click('✓ Pareizi')
+    def wrong(self):           self._click('✗ Nepareizi')
+    def undo(self):            self._click('↶ Atsaukt')
+    def cancel(self):          self._click('Atcelt jautājumu')
+    def to_board(self):        self._click('Uz tabulu →')
+    def next(self):            self._click('Tālāk →')
+    def start_question(self):  self._click('Sākt jautājumu →')
+    def show_results(self):    self._click('🏆 Rādīt rezultātus')

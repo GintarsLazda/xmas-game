@@ -1,0 +1,330 @@
+"""TV / vadītāja lapa (?host). Viena lapa ar vairākiem ekrāniem – katram savs komponents:
+host.setup (iestatījumi), host.join (QR logs), host.board (tabula un jautājums), host.show (izloze, rezultāti, izšķirošais)."""
+import json
+
+from playwright.sync_api import Page, expect
+
+from pages.base import BasePage
+
+
+class HostPage(BasePage):
+    STORAGE_KEY = 'xmasHost_v1'
+
+    def __init__(self, page: Page):
+        super().__init__(page)
+        self.setup = SetupView(page)
+        self.join = JoinView(page)
+        self.board = BoardView(page)
+        self.show = ShowView(page)
+
+    def open(self) -> 'HostPage':
+        self.page.goto(self.url('host'))
+        expect(self.text('Gaida komandas')).to_be_visible(timeout=15_000)
+        return self
+
+    def reload(self) -> None:
+        self.page.reload()
+
+    # saglabātais stāvoklis (localStorage)
+    def stored(self) -> dict:
+        return self.page.evaluate(f"JSON.parse(localStorage.getItem('{self.STORAGE_KEY}'))")
+
+    @property
+    def peer_id(self) -> str:
+        return self.stored()['peerId']
+
+    @property
+    def remote_key(self) -> str:
+        return self.stored()['key']
+
+    @property
+    def scores(self) -> list:
+        return self.stored()['scores']
+
+    # sagatavošana testiem: tieši maina spēles stāvokli (H) un izsūta to ierīcēm
+    def set_state(self, **values) -> None:
+        """Piemēram set_state(scores=[500, 500]) – saglabā un izsūta visiem."""
+        self.page.evaluate("""v => import('./js/host/state.js')
+            .then(m => { Object.assign(m.H, v); m.save(); return import('./js/host/network.js'); })
+            .then(n => n.broadcast())""", values)
+
+    def set_timing(self, **values) -> None:
+        """Paātrina laikus testam, piemēram set_timing(awardsDelayMs=500)."""
+        self.page.evaluate("v => import('./js/config.js').then(m => Object.assign(m.TIMING, v))", values)
+
+    def press(self, key: str) -> None:
+        self.page.keyboard.press(key)
+
+
+class SetupView(BasePage):
+    """Iestatījumi: komandas, noteikumi, jautājumi, izskats, dziesma."""
+
+    @property
+    def teams_panel(self):
+        return self.page.locator('#teamsPanel')
+
+    @property
+    def team_names(self) -> list:
+        return self.teams_panel.locator('.teamrow input[maxlength]').evaluate_all('e => e.map(x => x.value)')
+
+    def go_to_game(self) -> None:
+        self.page.get_by_text('▶ Uz spēli').first.click()
+
+    # noteikumi
+    def _field(self, label: str):
+        return self.page.locator(f'label:has-text("{label}") input')
+
+    def set_answer_time(self, seconds: int) -> None:
+        self._field('Laiks atbildei').fill(str(seconds))
+        self.press_tab()
+
+    def enable_doubles(self) -> None:
+        self._field('Slepenie dubultie').check()
+        expect(self.doubles_count).to_be_visible()
+
+    @property
+    def doubles_count(self):
+        return self._field('Cik:')
+
+    def set_doubles_count(self, n: int) -> None:
+        self.doubles_count.fill(str(n))
+        self.press_tab()
+
+    def press_tab(self) -> None:
+        self.page.keyboard.press('Tab')
+
+    # jautājumi
+    def category(self, index: int = 0) -> 'CategoryBox':
+        return CategoryBox(self.page.locator('.catbox').nth(index))
+
+    @property
+    def unsaved_warning(self):
+        return self.page.locator('#qDirty .warn')
+
+    # pārbaudes pirms spēles
+    @property
+    def preflight_items(self):
+        return self.page.locator('.ask .checks li')
+
+    def fix_problems(self) -> None:
+        self.page.get_by_text('← Labot').click()
+
+    def start_anyway(self) -> None:
+        self.page.get_by_text('Sākt tik un tā →').click()
+
+    # izskats
+    @property
+    def theme_options(self):
+        return self.page.locator('.theme-opt')
+
+    def pick_theme(self, theme: str) -> None:
+        self.page.locator(f'.theme-opt[data-theme={theme}]').click()
+
+    @property
+    def snow(self):
+        return self.page.locator('#snow')
+
+    # dziesma
+    def set_song(self, path: str, start: str) -> None:
+        self.page.set_input_files('input[accept="audio/*"]', path)
+        self.page.locator('#songStart').fill(start)
+        self.press_tab()
+
+    # jauna spēle / turpināt
+    def resume(self) -> None:
+        self.page.get_by_text('Turpināt iepriekšējo spēli').click()
+
+    @property
+    def resume_prompt(self):
+        return self.page.get_by_text('Turpināt iepriekšējo spēli')
+
+    def new_game_same_teams(self) -> None:
+        self.page.get_by_text('↺ Jauna spēle').click()
+        self.page.get_by_text('tās pašas komandas').click()
+
+    def start_button_test(self) -> None:
+        self.page.get_by_text('🔔 Pārbaudīt pogas').click()
+
+
+class CategoryBox:
+    def __init__(self, root):
+        self.root = root
+
+    @property
+    def questions(self):
+        return self.root.locator('.qrow')
+
+    @property
+    def answers(self):
+        return self.root.locator('.ans')
+
+    @property
+    def error(self):
+        return self.root.locator('.err')
+
+    def add_question(self) -> None:
+        self.root.get_by_text('+ Jautājums').click()
+
+
+class JoinView(BasePage):
+    """QR logs: komandas pievienojas un gaida."""
+
+    @property
+    def box(self):
+        return self.page.locator('.joinbox')
+
+    def expect_visible(self) -> None:
+        expect(self.box).to_be_visible()
+
+    def expect_ready(self, *names: str) -> None:
+        for name in names:
+            expect(self.text(f'✅ {name}')).to_be_visible()
+        expect(self.text('gatavi, gaida')).to_have_count(len(names))   # katrai komandai
+
+    def start(self) -> None:
+        self.page.get_by_text('Aiziet!').click()
+
+    def back(self) -> None:
+        self.page.keyboard.press('Escape')
+
+
+class BoardView(BasePage):
+    """Spēles tabula, atvērtais jautājums un vadības pogas uz TV."""
+
+    @property
+    def grid(self):
+        return self.page.locator('.board')
+
+    @property
+    def cells(self):
+        return self.page.locator('.cell')
+
+    @property
+    def used_cells(self):
+        return self.page.locator('.cell.used')
+
+    def open_cell(self, index: int) -> None:
+        self.cells.nth(index).click()
+
+    def open_next_unused(self) -> None:
+        self.page.locator('.cell:not(.used):not(.blank)').first.click()
+
+    def open_buzzers(self) -> None:
+        """Space: atver pogas uzreiz (nav jāgaida lasīšanas laiks)."""
+        self.page.keyboard.press('Space')
+
+    @property
+    def online(self):
+        return self.text('Komandas tiešsaistē')
+
+    def expect_online(self, n: int, of: int) -> None:
+        expect(self.text(f'Komandas tiešsaistē: {n}/{of}')).to_be_visible(timeout=40_000)
+
+    @property
+    def status(self):
+        return self.page.locator('.qstatus')
+
+    @property
+    def meta(self):
+        return self.page.locator('.qmeta')
+
+    @property
+    def answer(self):
+        return self.page.locator('.qanswer')
+
+    @property
+    def order(self):
+        return self.page.locator('.order')
+
+    @property
+    def order_rows(self):
+        return self.page.locator('.order span')
+
+    @property
+    def timer(self):
+        return self.page.locator('.atimer')
+
+    @property
+    def timer_up(self):
+        return self.page.locator('.atimer.up')
+
+    @property
+    def correct_button(self):
+        return self.page.locator('.ctrls .ok:not([disabled])')
+
+    @property
+    def to_board_button(self):
+        return self.page.get_by_text('Uz tabulu →')
+
+    def to_board(self) -> None:
+        self.to_board_button.click()
+
+    @property
+    def double_splash(self):
+        return self.page.locator('.dsplash')
+
+    @property
+    def chooser(self):
+        return self.page.locator('.team.chooser .n')
+
+
+class ShowView(BasePage):
+    """Izloze, rezultāti, apbalvojumi, izšķirošais jautājums."""
+
+    # izloze
+    @property
+    def draw(self):
+        return self.page.locator('.draw')
+
+    @property
+    def draw_count(self):
+        return self.page.locator('.draw .count')
+
+    @property
+    def draw_winner(self):
+        return self.page.locator('.drawwin .wname')
+
+    def wait_draw_winner(self) -> str:
+        expect(self.draw_winner).to_be_visible(timeout=12_000)
+        return self.draw_winner.inner_text()
+
+    def close_draw(self) -> None:
+        self.page.keyboard.press('Enter')
+
+    # rezultāti
+    @property
+    def finale(self):
+        return self.page.locator('.fin')
+
+    @property
+    def drumroll(self):
+        return self.page.locator('.fin .drum')
+
+    @property
+    def champions(self):
+        return self.page.locator('.fin .wname')
+
+    @property
+    def other_places(self):
+        return self.page.locator('.finrow')
+
+    @property
+    def awards(self):
+        return self.page.locator('.award')
+
+    @property
+    def award_descriptions(self):
+        return self.page.locator('.award .adesc')
+
+    def close_finale(self) -> None:
+        self.page.keyboard.press('Escape')
+
+    # izšķirošais jautājums
+    def expect_tiebreak_intro(self) -> None:
+        expect(self.text('⚔️ Neizšķirts!')).to_be_visible()
+
+    def expect_tiebreak_question(self, n: int, of: int = 3) -> None:
+        expect(self.text(f'Izšķirošais jautājums {n}/{of}')).to_be_visible()
+
+    def start_tiebreak(self) -> None:
+        self.page.keyboard.press('Enter')

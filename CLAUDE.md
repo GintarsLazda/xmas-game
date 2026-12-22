@@ -45,7 +45,15 @@ js/
     render.js           kurš ekrāns redzams, pārejas starp tiem
     views/              board.js (spēles ekrāns), join.js (QR), show.js (izloze, rezultāti), setup.js (iestatījumi)
 test/
-  e2e.py                Playwright E2E tests (TV + 2 telefoni + pults)
+  pytest.ini, requirements.txt   pytest + Playwright E2E testi (`python -m pytest test`)
+  e2e/
+    settings.py         adreses, porti, ierīču izmēri, gaidīšanas laiki
+    conftest.py         fiksatori: serveri (palaiž paši), pārlūks, ierīces (devices), host, party, game; JS kļūdas → tests krīt;
+                        ja tests krīt – ekrānšāviņi no visām ierīcēm test/screens/failures/
+    pages/              Page Objects: host.py (HostPage: .setup, .join, .board, .show), phone.py, remote.py, landing.py (+ HelpPage), base.py
+    party.py            Party: TV + telefoni + pults kopā (start, skip_draw_prize, play)
+    waits.py            wait_until – ne-DOM nosacījumiem (punkti localStorage)
+    tests/              test_landing, test_settings, test_joining, test_draw, test_question_flow, test_double, test_finale, test_tiebreak, test_devices
   peer-server.js        lokāls PeerJS signalizācijas serveris testiem (127.0.0.1:9000)
   serve.py              statisks HTTP serveris testiem (127.0.0.1:8080)
 tools/stamp.py          kešatmiņas versijas index.html (palaist pirms publicēšanas)
@@ -167,14 +175,15 @@ un šajā jautājumā iztērētā izlozes balva (`G.bonusOwner`) tiek atdoti. P�
 
 ## Testēšana
 ```bash
-npm install
-npm run peer          # 1. terminālis: PeerJS serveris uz 127.0.0.1:9000
-python3 test/serve.py  # 2. terminālis: statisks serveris uz 127.0.0.1:8080
-pip install playwright && python -m playwright install chromium
-python test/e2e.py    # 3. terminālis; ekrānšāviņi tiek saglabāti test/screens/
+npm install                                   # PeerJS serveris testiem
+pip install -r test/requirements.txt && python -m playwright install chromium
+python -m pytest test                         # serverus (9000, 8080) palaiž pats; ekrānšāviņi – test/screens/
+python -m pytest test -k tiebreak             # viens tests / tēma
 # TEST_SONG=/ceļš/uz/faila.wav – pārbauda arī uzvaras dziesmu; CHROME_PATH=… – izmanto instalēto Chrome
 ```
-Gaidāmā izvade beidzas ar `tie-break OK` un `ERRORS []` (pa ceļam arī `cancel refund OK`, `languages OK`, `button test OK`, `answer timer OK`, `undo OK`, `double question OK`, `buzz order OK`, `awards OK`, `max questions OK`, `preflight OK`).
+Visiem testiem jābūt `passed` (dziesmas testi `skipped` bez TEST_SONG).
+Jauns tests: selektori tikai lapu objektos (`pages/`), testā – darbības un `expect()`; katrs tests neatkarīgs (fiksators `game` = sākta spēle).
+Stāvokli sagatavo ar `host.set_state(...)` / `host.set_timing(...)`, nevis spēlējot garu ceļu.
 Pēc teksta maiņas arī `python3 tools/i18n_keys.py` → `problems 0`.
 
 ## Publicēšana
