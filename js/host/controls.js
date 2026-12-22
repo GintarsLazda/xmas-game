@@ -46,6 +46,7 @@ export function installKeyboard(){
     if (st.view !== 'game' || isTyping(e) || e.metaKey || e.ctrlKey || e.altKey) return;   // Ctrl/Cmd+P u.c. nav spēles taustiņi
     if (st.showJoin){ if (e.key === 'Escape') backFromJoin(); return; }
     const k = e.key.toLowerCase();
+    if (k === 'enter' || k === ' ') e.preventDefault();   // fokusā palikusi poga netiek nospiesta (piem., „🏆 Rezultāti” atkal)
     if (st.tb && (st.tb.intro || st.tb.hug)){ if (k === 'enter' || k === ' '){ e.preventDefault(); st.tb.hug ? endHug() : startTiebreakQuestion(); } return; }
     if (st.fin){ if (k === 'escape') endFinale(); else if (k === 'm') music(); return; }
     if (st.draw){ if (st.draw.winner != null && ['enter', ' ', 'escape'].includes(k)){ e.preventDefault(); endDraw(); } return; }

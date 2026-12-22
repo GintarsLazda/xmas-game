@@ -30,8 +30,11 @@ export function remoteMain(hostId, key, local){
       document.addEventListener('keydown', e=>{
         if (!S || isTyping(e) || e.metaKey || e.ctrlKey || e.altKey) return;
         const k = e.key.toLowerCase();
-        const screen = S.draw || S.final || (S.tb && (S.tb.intro || S.tb.hug));   // izloze / rezultāti / neizšķirtā ekrāni – kā uz TV
-        if (screen){ if (k==='enter' || k===' ' || k==='escape'){ e.preventDefault(); if (!(S.final && k!=='escape')) ctl('board'); } return; }
+        if (k==='enter' || k===' ') e.preventDefault();   // fokusā palikusi poga netiek nospiesta
+        // izloze / rezultāti / neizšķirtā ekrāni – tieši kā uz TV
+        if (S.final){ if (k==='escape') ctl('board'); else if (k==='m') ctl('music'); return; }
+        if (S.tb && (S.tb.intro || S.tb.hug)){ if (k==='enter' || k===' ') ctl('board'); return; }
+        if (S.draw){ if (k==='enter' || k===' ' || k==='escape') ctl('board'); return; }
         if (k==='enter' || k==='p') ctl('ok');
         else if (k==='n' || k==='backspace') ctl('bad');
         else if (k==='a') ctl('reveal');

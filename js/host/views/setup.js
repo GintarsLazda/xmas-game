@@ -4,7 +4,7 @@ import { H, st, save, clone, syncScores, isOnline, gameInProgress, remapUsed, pl
 import { fileKind, fileProblem, setMedia, removeMedia, dropMediaOf, mediaUrl, mediaMissing, previewClip, stopClip, clipPlaying, clipRange, loadMedia } from '../media.js';
 import { CLIP_MAX_SEC } from '../../config.js';
 import { DEFAULT_CATEGORIES } from '../../data/questions.js';
-import { MAX_NAME, MAX_SONG_BYTES, MAX_QUESTIONS, MAX_CATS, MAX_DOUBLES } from '../../config.js';
+import { MAX_NAME, MAX_SONG_BYTES, MAX_QUESTIONS, MAX_CATS, MAX_DOUBLES, MAX_DELAY } from '../../config.js';
 import { pickDoubles } from '../draw.js';
 import { fmtTime, parseTime, helpUrl, cleanName } from '../../lib/util.js';
 import { songInfo, setSongFile, removeSong, playSong, stopSong, resumeAudio, fanfare } from '../audio.js';
@@ -135,12 +135,13 @@ function doublesRow(){
 }
 
 /* ---------- noteikumi ---------- */
+const clampDelay = v => Math.min(MAX_DELAY, Math.max(0, Math.round((+v || 0) * 2) / 2));   // 0–20 s, solis 0,5
 function rulesPanel(){
   return h('div', {class:'panel'},
     h('h2', {text:t('Noteikumi')}),
     h('label', {class:'row'}, t('Sekundes, kamēr pogas bloķētas pēc jautājuma parādīšanās (laiks izlasīt):'),
-      h('input', {type:'number', min:0, max:20, step:0.5, value:H.delay, style:'width:90px',
-        oninput: e => { H.delay = Math.max(0, +e.target.value || 0); save(); }})),
+      h('input', {type:'number', min:0, max:MAX_DELAY, step:0.5, value:H.delay, style:'width:90px',
+        oninput: e => { H.delay = clampDelay(e.target.value); save(); }, onchange: e => { e.target.value = H.delay; }})),
     h('label', {class:'row'}, t('Laiks atbildei (sekundes, 0 = bez taimera):'),
       h('input', {type:'number', min:0, max:120, step:1, value:H.answerTime, style:'width:90px',
         oninput: e => { H.answerTime = Math.min(120, Math.max(0, Math.round(+e.target.value || 0))); save(); },
@@ -277,7 +278,7 @@ function importJson(e){
     H.cats = d.cats.slice(0, MAX_CATS).map(c => ({name:String(c.name), qs:c.qs.slice(0, MAX_QUESTIONS).map(q => { const x = [Math.max(0, +q[0] || 0), String(q[1] ?? ''), String(q[2] ?? '')], m = cleanMedia(q[3]); if (m) x.push(m); return x; })}));
     if (cut.length) setTimeout(() => alert(t('Vienā tēmā var būt ne vairāk kā {max} jautājumi. Lieko neielādēja tēmās: {list}', {max: MAX_QUESTIONS, list: cut.join(', ')})), 0);
     if (Array.isArray(d.tiebreak)) H.tiebreak = d.tiebreak.slice(0, TIEBREAK_MAX).map(q => [String((q && q[0]) ?? ''), String((q && q[1]) ?? '')]);
-    if (typeof d.delay === 'number') H.delay = d.delay;
+    if (typeof d.delay === 'number') H.delay = clampDelay(d.delay);
     if (typeof d.minus === 'boolean') H.minus = d.minus;
     if (typeof d.doubleOn === 'boolean') H.doubleOn = d.doubleOn;
     if (typeof d.doubleN === 'number') H.doubleN = Math.min(MAX_DOUBLES, Math.max(1, Math.round(d.doubleN)));

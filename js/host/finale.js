@@ -16,6 +16,7 @@ export function startFinale(){
   if (!H.teams.length || st.fin || st.tb) return;   // jau notiek – nesākt no jauna
   clearTimeout(timer); stopSong();
   if (st.draw) endDraw();
+  if (st.undo.length) st.finUndo = st.undo;   // pēdējais ✓ / ✗ – atsaucams pēc rezultātiem
   resetQuestion();
   if (maybeTiebreak()) return;              // 1. vietā neizšķirts → vispirms izšķirošais jautājums
   const rows = ranking(st.tbWinner);
@@ -49,5 +50,6 @@ function startAwards(){
 
 export function endFinale(){
   clearTimeout(timer);
+  st.undo = st.finUndo; st.finUndo = [];
   st.fin = null; stopSong(); update();
 }

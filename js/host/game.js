@@ -168,6 +168,7 @@ export function undo(){
   clearTimeout(st.G.timer);
   stopAnswerTimer();
   st.G = u.G;
+  if (st.G.tb == null) st.tbWinner = null;           // punkti mainās – iepriekšējais izšķirošā rezultāts vairs neder
   if (st.G.phase === 'answering') startAnswerTimer();   // komanda atbild vēlreiz – laiks no jauna
   H.scores = H.scores.map((s, i) => i < u.scores.length ? u.scores[i] : s);   // tikmēr pievienojušās komandas paliek
   H.used = u.used; H.chooser = u.chooser; H.firstAnswer = u.firstAnswer; H.stats = JSON.parse(u.stats);

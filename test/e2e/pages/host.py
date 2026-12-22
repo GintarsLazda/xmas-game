@@ -46,7 +46,8 @@ class HostPage(BasePage):
         """Piemēram set_state(scores=[500, 500]) – saglabā un izsūta visiem."""
         self.page.evaluate("""v => import('./js/host/state.js')
             .then(m => { Object.assign(m.H, v); m.save(); return import('./js/host/network.js'); })
-            .then(n => n.broadcast())""", values)
+            .then(n => { n.broadcast(); return import('./js/host/render.js'); })
+            .then(r => r.refresh())""", values)
 
     def clip_playing(self) -> bool:
         """Melodijas jautājuma fragments pašlaik skan uz TV."""
@@ -59,6 +60,21 @@ class HostPage(BasePage):
     def press(self, key: str) -> None:
         self.page.keyboard.press(key)
 
+    def answer_next_dialog(self, accept: bool) -> list:
+        """Nākamo pārlūka logu (confirm) apstiprina vai atceļ. Atgriež sarakstu, kurā pieraksta visus logus."""
+        seen = []
+        def handle(d):
+            seen.append(d.message)
+            d.accept() if accept and len(seen) == 1 else d.dismiss()
+        self.page.on('dialog', handle)
+        return seen
+
+    def open_settings(self) -> None:
+        self.page.get_by_text('⚙ Iestatījumi').click()
+
+    def click_results(self) -> None:
+        self.page.locator('.topbar').get_by_text('🏆 Rezultāti').click()
+
 
 class SetupView(BasePage):
     """Iestatījumi: komandas, noteikumi, jautājumi, izskats, dziesma."""
@@ -66,6 +82,14 @@ class SetupView(BasePage):
     @property
     def teams_panel(self):
         return self.page.locator('#teamsPanel')
+
+    def remove_team(self, index: int) -> None:
+        self.teams_panel.locator('.teamrow:not(.muted)').nth(index).locator('button.bad').click()
+
+    def set_delay(self, seconds) -> None:
+        field = self._field('Sekundes, kamēr pogas bloķētas')
+        field.fill(str(seconds))
+        self.press_tab()
 
     @property
     def team_names(self) -> list:

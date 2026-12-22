@@ -2,7 +2,7 @@
    H        – saglabājamie dati (localStorage): komandas, punkti, jautājumi, iestatījumi
    st       – īslaicīgais stāvoklis: ekrāns, pašreizējais jautājums (st.G), izloze, rezultāti
    teamConn – team.id → PeerJS savienojums */
-import { STORAGE, TEAM_COLORS } from '../config.js';
+import { STORAGE, TEAM_COLORS, MAX_DELAY } from '../config.js';
 import { DEFAULT_CATEGORIES, DEFAULT_TIEBREAK } from '../data/questions.js';
 import { lsGet, lsSet } from '../lib/storage.js';
 import { rand } from '../lib/util.js';
@@ -17,6 +17,7 @@ export const st = {
   preflight: null,       // pārbaužu saraksts pirms spēles (checks.js), kamēr logs atvērts
   askNew: null,
   undo: [],               // šī jautājuma ✓/✗ iepriekšējie stāvokļi („↶ Atsaukt”); notīra, atverot nākamo jautājumu
+  finUndo: [],            // pēdējā jautājuma „Atsaukt”, kamēr rāda rezultātus – atgriežoties uz tabulu, to atkal var atsaukt
   btnTest: null,          // pogu pārbaude pirms spēles: {pressed: Set(team.id)} vai null           // null | 'resume' (lapa atvērta ar nepabeigtu spēli) | 'new'
   G: freshQuestion(),     // pašreizējais jautājums
   qid: 0,                 // palielinās katru reizi, kad pogas atveras no jauna
@@ -36,7 +37,8 @@ function loadHost(){
   };
   if (!Array.isArray(H.teams) || H.teams.some(t => !t || !t.id)){ H.teams = []; H.scores = []; H.chooser = 0; }  // vecais formāts
   if (!Array.isArray(H.tiebreak)) H.tiebreak = clone(DEFAULT_TIEBREAK);
-  if (typeof H.answerTime !== 'number') H.answerTime = 10;   // atbildes taimeris (s), 0 = izslēgts
+  if (typeof H.answerTime !== 'number') H.answerTime = 10;
+  H.delay = Math.min(MAX_DELAY, Math.max(0, +H.delay || 0));   // vecos datos varēja palikt, piem., 999   // atbildes taimeris (s), 0 = izslēgts
   if (typeof H.doubleOn !== 'boolean'){ H.doubleOn = false; H.doubleN = 1; }   // slepenie dubultie jautājumi (×2)
   if (!Array.isArray(H.doubles)) H.doubles = [];
   if (!H.stats || typeof H.stats !== 'object') H.stats = {};   // statistika apbalvojumiem: team.id → {first, ok, bad, run, best, dbl, timeUp}             // izlozētie: qKey saraksts (zina tikai TV un pults)

@@ -38,6 +38,7 @@ export function joinTeam(d){
 export function removeTeams(idxs){
   cancelTiebreak();   // komandu indeksi mainās
   if (st.G.phase !== 'board') resetQuestion();
+  st.undo = []; st.finUndo = [];   // „Atsaukt” glabā vecos komandu indeksus – pēc noņemšanas tas sabojātu punktus
   for (const i of [...idxs].sort((a, b) => b - a)){
     H.teams.splice(i, 1); H.scores.splice(i, 1);
     if (H.chooser > i) H.chooser--;
@@ -52,6 +53,7 @@ export function resetGame(keepTeams){
   if (st.draw) endDraw();
   cancelTiebreak();
   resetQuestion();
+  st.finUndo = [];
   if (!keepTeams) H.teams = [];
   Object.assign(H, {scores: H.teams.map(() => 0), used: {}, chooser: 0, drawn: false, firstAnswer: null, doubles: [], stats: {}});
   syncScores(); save(); broadcast();

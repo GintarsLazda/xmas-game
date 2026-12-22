@@ -104,13 +104,13 @@ export function playerMain(hostId){
     e.preventDefault(); keepAwake();
     if (!S || myTeam==null) return;
     if (S.phase==='answering' && (S.bonus || S.answering===myTeam)) return;   // poga bloķēta – nekas nav jāspiež
-    client.send({t:'buzz'});
+    if (!client.send({t:'buzz'})){ online = false; render(); return; }   // nav savienojuma – „Nospiests!” nerāda; savienojas no jauna
     vibrate(40);
     if (S.phase==='reading'){ earlyUntil = Date.now()+TIMING.earlyPenaltyMs; earlyQid = S.qid; render(); setTimeout(render, TIMING.earlyPenaltyMs+50); }
     else if (S.phase==='open' && !inPenalty()){ pressedKey = S.qid; render(); }
   }
 
-  function testPress(e){ e.preventDefault(); keepAwake(); client.send({t:'buzz'}); vibrate(40); }
+  function testPress(e){ e.preventDefault(); keepAwake(); if (!client.send({t:'buzz'})){ online = false; render(); return; } vibrate(40); }
 
   function render(){
     if (!online || !S){

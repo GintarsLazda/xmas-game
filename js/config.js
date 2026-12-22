@@ -13,6 +13,7 @@ export const TEAM_COLORS = ['#e53935','#1e88e5','#43a047','#fdd835','#8e24aa','#
 export const MAX_TEAMS = TEAM_COLORS.length;
 export const MAX_NAME = 24;
 export const MAX_QUESTIONS = 5;   // jautājumi vienā tēmā (vairāk tabulā neizskatās labi)
+export const MAX_DELAY = 20;        // pogu bloķēšanas laiks (s) pēc jautājuma parādīšanās – ne vairāk
 export const MAX_DOUBLES = 3;       // dubultie jautājumi (×2) – ne vairāk
 export const MAX_CATS = 6;        // tēmas (vairāk – kolonnas uz TV pārāk šauras)
 
