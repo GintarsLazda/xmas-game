@@ -1,6 +1,6 @@
 # „Kurš zina?” – projekta konteksts
 
-Jeopardy / "Savā spēle" stila viktorīna ģimenes saietam (agrāk „Ziemassvētku spēle”; repo un adrese joprojām `xmas-game`). Telefoni kalpo kā komandu pogas.
+Jeopardy / "Savā spēle" stila viktorīna ģimenes saietam (agrāk „Ziemassvētku spēle”; repo joprojām `xmas-game`). Adrese: **https://kurszina.lv**. Telefoni kalpo kā komandu pogas.
 Lietotāja valoda ir latviešu. UI ir 3 valodās (LV / EN / RU, sk. „Valodas”): kodā teksti raksta latviski un ietin `t()`.
 
 ## Struktūra
@@ -211,7 +211,10 @@ Pēc teksta maiņas arī `python3 tools/i18n_keys.py` → `problems 0`.
 ## Publicēšana
 **Pirms katra commit, kas maina `js/` vai `css/`: `python3 tools/stamp.py`.** Tas index.html ieraksta versijas (`?v=<hash>`, import map),
 citādi pārlūki līdz 10 min rāda vecos moduļus (dinamiski ielādētos JS neatjauno pat Ctrl/Cmd+Shift+R).
-GitHub Pages: repo Settings → Pages → Deploy from branch `main` / root.
+GitHub Pages: repo Settings → Pages → Deploy from branch `main` / root. Savs domēns **kurszina.lv** (fails `CNAME` – nedzēst):
+DNS – Cloudflare (nameserveri NIC.lv), 4 A ieraksti uz GitHub Pages IP + `www` CNAME → `gintarslazda.github.io`, visi „DNS only” (pelēks mākonis,
+citādi GitHub neizsniedz HTTPS sertifikātu); „Enforce HTTPS” ieslēgts. Vecā adrese gintarslazda.github.io/xmas-game pārsūta uz kurszina.lv.
+Pārlūka dati (`localStorage`, IndexedDB) ir katrai adresei atsevišķi.
 Telefoniem lapa jāatver caur https (nevis `file://`).
 
 ## Konvencijas

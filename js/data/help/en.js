@@ -17,7 +17,7 @@ export default c => [
   ]},
   {id:'sagatavot', title:'Preparation (before the guests arrive)', blocks:[
     {tip:'🖼 🎵 Image and tune questions: under a question press “🖼 Image” or “🎵 Tune” (or drop a file on the question row). The image is shown large on the TV with the question. For a tune set where it starts and how many seconds it plays (▶ Listen – to check). When a tune question opens, it plays from the TV and the buttons open right away; when a team presses its button the music stops, after ✗ it continues for the others. “🔁 Tune again” (R) – from the start. The files stay only in this browser: “⬇ Save to file” saves only their names, on another computer add them again. Phones do not show the image or play the tune – everyone watches and listens to the TV.'},
-    {ol:['On the computer, open the game address with “?host” at the end, for example gintarslazda.github.io/xmas-game/?host. Next time, in the same browser, the address without “?host” is enough.',
+    {ol:['On the computer, open the game address with “?host” at the end, for example kurszina.lv/?host. Next time, in the same browser, the address without “?host” is enough.',
          'Settings open. Under “Appearance” pick a style: Neon, Studio, Paper or 🎄 Christmas edition (available until ' + c.xmasDate + ').',
          'Under “Questions” type your categories, questions, values and answers. There are sample questions you can use or replace. “+ Category” and “+ Question” add new ones (at most 6 categories and 5 questions per category). If a question has no answer, its answer field is red. Questions without text are greyed out on the board and are not played.',
          'Under “⚔️ Tie-break questions” enter up to 3 questions in case 1st place ends in a tie.',
