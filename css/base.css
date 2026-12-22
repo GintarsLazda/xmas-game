@@ -7,7 +7,8 @@ h1,h2,h3{margin:.2em 0}
 
 button,a.btn{font:inherit;cursor:pointer;border:0;border-radius:min(var(--radius),10px);padding:10px 16px;background:var(--card);color:var(--text)}
 a.btn{display:inline-block;text-decoration:none}
-button:hover,a.btn:hover{filter:brightness(1.15)}
+/* tikai ar peli: telefonā pēc pieskāriena :hover „pielīp” un poga paliek gaišāka */
+@media (hover:hover){ button:hover,a.btn:hover{filter:brightness(1.15)} }
 button:disabled{opacity:.35;cursor:default;filter:none}
 button.gold{background:var(--accent);color:var(--accent-ink);font-weight:700}
 button.ok{background:var(--ok);color:#00230e;font-weight:700}

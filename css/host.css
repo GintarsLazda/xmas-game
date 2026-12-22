@@ -15,12 +15,14 @@
 .cat span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .cell{min-height:0;overflow:hidden}
 .cell.blank{opacity:.35;cursor:not-allowed;border-style:dashed;box-shadow:none}
-.cell:hover{filter:brightness(1.2);box-shadow:var(--cell-shadow),0 0 22px var(--glow)}
-.cell.blank:hover{filter:none;box-shadow:none}
-.cell.used{background:var(--cell-used);border-color:var(--cell-used);color:transparent;box-shadow:none;cursor:default}
+@media (hover:hover){ .cell:not(.used):not(.blank):hover{filter:brightness(1.2);box-shadow:var(--cell-shadow),0 0 22px var(--glow)} }
+/* izspēlēts: bloķēts, aptumšots, cena pārsvītrota (redzams, kas jau bija) */
+.cell.used{background:var(--cell-used);border:2px dashed color-mix(in srgb, var(--muted) 45%, transparent);box-shadow:none;cursor:not-allowed;
+  color:color-mix(in srgb, var(--muted) 75%, transparent);gap:.25em;position:relative}
+.cell.used::before{content:'';position:absolute;left:24%;right:24%;top:50%;height:.11em;border-radius:1em;background:currentColor;transform:translateY(-50%) rotate(-6deg);pointer-events:none}
 .cell.used.dbl{color:var(--text);   /* izspēlēts dubultais jautājums – 💣 redzams uz jebkura fona: tēmas krāsas spīdums aiz bumbas */
   background:radial-gradient(circle, color-mix(in srgb, var(--accent) 70%, transparent) 0 26%, var(--cell-used) 62%)}
-.cell.used.dbl span{font-size:1.15em;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 6px var(--accent))}
+.cell.used.dbl span{font-size:.8em;text-decoration:none;display:inline-block;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 6px var(--accent))}
 
 /* ---------- punktu tabula ---------- */
 .scores{display:flex;gap:10px;justify-content:center;flex-wrap:nowrap;flex:none}   /* vienā rindā – citādi 8 komandas aizsedz tabulu */

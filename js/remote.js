@@ -90,7 +90,7 @@ export function remoteMain(hostId, key, local){
       S.cats.forEach(c=>grid.append(h('div',{class:'h',text:c.name})));
       for (let r=0;r<rows;r++) S.cats.forEach((c,ci)=>{
         const v=c.vals[r];
-        grid.append(v ? h('button',{disabled:v.used, class: v.dbl && !v.used ? 'dbl' : '', title: v.dbl ? t('Slepenais dubultais jautājums (×2) – komandas to neredz') : null, onclick:()=>ctl('open',{c:ci,r})}, v.used?'·':(v.dbl ? '💣' : '')+String(v.v)) : h('div'));
+        grid.append(v ? h('button',{disabled:v.used, class: v.used ? 'used' : v.dbl ? 'dbl' : '', title: v.dbl ? t('Slepenais dubultais jautājums (×2) – komandas to neredz') : null, onclick:()=>ctl('open',{c:ci,r})}, (v.dbl ? '💣' : '')+String(v.v)) : h('div'));
       });
       body=[h('div',{class:'q',text: S.over ? '🏁 ' + t('Visi jautājumi izspēlēti') : T[S.chooser] ? t('Izvēlas: {name}', {name: T[S.chooser].name}) : t('Komandas vēl nav pieteikušās')}), grid,
         S.canUndo ? h('button',{onclick:()=>ctl('undo'), title:t('Atsaukt pēdējo ✓ / ✗ (U)')},t('↶ Atsaukt')) : null,
