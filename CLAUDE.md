@@ -19,7 +19,8 @@ css/
 js/
   main.js               ieejas punkts: izvēlas režīmu pēc URL un ielādē tikai tā kodu (dynamic import)
   config.js             visas konstantes: glabātuves atslēgas, krāsas, limiti, laiki (TIMING)
-  data/questions.js     piemēra jautājumi (DEFAULT_CATEGORIES)
+  data/library.js       jautājumu bibliotēka (📚): 6 tēmas × 15 jautājumi, teksts šifrēts (XOR + base64) – ĢENERĒ tools/library.py, nelabo ar roku
+  data/questions.js     jaunas spēles tukšā veidne (DEFAULT_CATEGORIES: 1 tukša tēma; DEFAULT_TIEBREAK: []) – repo ir publisks, tāpēc īstu jautājumu ar atbildēm kodā nav
   data/lang/en.js, ru.js  UI tulkojumi: atslēga = latviskais teksts
   data/help/lv|en|ru.js instrukcijas saturs katrā valodā (tāda pati uzbūve)
   lib/                  dom.js (h, mount, qrSvg, confetti, countdownEl), storage.js (localStorage, IndexedDB), util.js,
@@ -58,11 +59,12 @@ test/
     party.py            Party: TV + telefoni + pults kopā (start, skip_draw_prize, play)
     waits.py            wait_until – ne-DOM nosacījumiem (punkti localStorage)
     media_files.py      testa attēls (PNG) un melodija (WAV) bez ārējām bibliotēkām
-    tests/              test_rounds, test_landing, test_settings, test_joining, test_draw, test_question_flow, test_double, test_media, test_finale, test_tiebreak, test_devices,
+    tests/              test_rounds, test_library, test_landing, test_settings, test_joining, test_draw, test_question_flow, test_double, test_media, test_finale, test_tiebreak, test_devices,
                         test_host_safety, test_security (viltots telefons: pages/fake_phone.py)
   peer-server.js        lokāls PeerJS signalizācijas serveris testiem (127.0.0.1:9000)
   serve.py              statisks HTTP serveris testiem (127.0.0.1:8080)
 tools/stamp.py          kešatmiņas versijas un CSP (ar import map sha256) index.html (palaist pirms publicēšanas)
+tools/library.py        bibliotēka: `decode > fails ārpus repo` → labo → `encode fails` (atšifrētu failu repo nelikt)
 tools/i18n_keys.py      pārbauda, vai katram t()/tk() tekstam ir EN un RU tulkojums (palaist pēc teksta maiņas)
 ```
 Cikliskie importi starp `host/*` moduļiem ir apzināti: funkcijas tiek sauktas tikai izpildes laikā, nevis ielādējot.
@@ -71,7 +73,7 @@ Cikliskie importi starp `host/*` moduļiem ir apzināti: funkcijas tiek sauktas 
 - `index.html` bez parametriem → **sākumlapa** (`landingMain`): apraksts, poga „▶ Sākt spēli” un (tikai datorā) „Komanda? Noskenē QR kodu”.
   Datorā poga uzreiz atver `?host`; skārienierīcē (`pointer: coarse`) – izvēle „📷 Esmu dalībnieks” (kamera lapā, `scan.js`) vai „🎮 Vadīšu spēli šajā telefonā”.
   Telefona kameras lietotni no lapas atvērt nevar, tāpēc QR kodu lasa pati lapa (`getUserMedia` + jsQR).
-  Poga ir droša: jautājumi glabājas vadītāja pārlūkā, cita ierīce redz tikai savus piemēra jautājumus.
+  Poga ir droša: jautājumi glabājas vadītāja pārlūkā, cita ierīce redz tikai savu tukšo spēli.
   Izņēmums: datorā, kura pārlūkā jau ir `xmasHost_v1` (vadītāja dators), atveras vadītāja režīms. Telefonā / planšetē (`pointer: coarse`)
   tukšā adrese vienmēr rāda sākumlapu – vienreiz izvēlēts „Vadīšu spēli šajā telefonā” neiesprūst (spēle saglabājas, „Vadīšu” to turpina).
 - `index.html?host` → **TV / vadītājs** (`hostMain`). Glabā stāvokli `localStorage` atslēgā `xmasHost_v1`
@@ -170,6 +172,8 @@ spēli, vadītājam jautā: turpināt / jauna spēle ar tām pašām komandām /
 ## Jautājumi
 Vienā tēmā max `MAX_QUESTIONS` (5) jautājumi: „+ Jautājums” 6. reizē rāda kļūdu tēmā; ielādējot no faila, liekos nogriež (ar paziņojumu).
 Tēmas max `MAX_CATS` (6) **vienā raundā**: „+ Tēma” 7. reizē – kļūda.
+**📚 Bibliotēka** (setup.js `libraryEl`, `addFromLibrary`): tēma pašreizējam raundam, katrai vērtībai nejauši 1 no 3 (vispirms vēl neizmantotie);
+ja raundā ir tikai tukšā veidne – aizstāj to; tā pati tēma raundā otrreiz – kļūda. Atbildes kodā šifrētas – tas nav īsts slepenums, tikai pret meklēšanu.
 **Raundi** (līdz `MAX_ROUNDS` (3)): katrai tēmai `cat.round` (0…); `fixRounds()` (state.js) sakārto (trūkstošs – pa 6 tēmām, tukšie raundi izlaisti); `H.round` paliek pie tā paša raunda, mainās tikai numurs – pēc katra labojuma iestatījumos un ielādējot.
 Iestatījumos cilnes „1. raunds (n)”, „+ Raunds”, pie tēmas izvēle „Raunds”; `H.roundMult` (noklusējums ieslēgts) – n. raundā vērtība ×n (`qValue`, `curQ()` jau atgriež reizināto).
 Spēlē `H.round` – tabula, pults (`cats[].ci`) un `ctl 'open'` tikai šī raunda tēmām. Raunda pēdējais jautājums aizvērts → `startRoundBreak()` (rounds.js, `st.rb = {round, starter}`,
@@ -187,7 +191,7 @@ Jautājuma / tēmas dzēšana spēles laikā izspēlētos nezaudē: `H.used` ats
 
 **Attēlu / melodiju jautājumi** (`host/media.js`): jautājumā `q[3] = {type:'img'|'audio', id, name, start?, dur?}` (`mediaOf`, `hasQuestion` state.js – jautājums ar failu bez teksta arī ir derīgs).
 Fails – tikai pārlūka IndexedDB (`media:<id>` → `{name, blob}`), failā (⬇ Saglabāt) tikai apraksts; ja faila nav (`mediaMissing`) – sarkans iestatījumos un pārbaudēs pirms spēles.
-Dzēšot jautājumu / tēmu / failu – `dropMediaOf` / `removeMedia` izdzēš failu; „↺ Piemēra jautājumi” un ielāde no faila failus NEdzēš (atkārtota ielāde tos atgūst).
+Dzēšot jautājumu / tēmu / failu – `dropMediaOf` / `removeMedia` izdzēš failu; ielāde no faila failus NEdzēš (atkārtota ielāde tos atgūst).
 Attēls: uz TV liels (`.qimg`), lasīšanas laiks kā parasti. Melodija: pogas atveras uzreiz (`openQ` → `openBuzzers`), `syncClip()` (render.js `refresh`) skan, kamēr `open`
 (vai izlozes balva / `G.replay`), apstājas pie spiediena, pēc ✗ turpinās; `G.clip` – atskaņojuma nr. (jauns jautājums = no sākuma); „🔁 Melodija vēlreiz” (R, `ctl 'replay'`).
 Atskaņo ar `HTMLAudioElement` (lieli faili netiek atkodēti atmiņā). Telefoni attēlu / melodiju nesaņem; pultij `media`, `clipOn`, tabulā `md`.

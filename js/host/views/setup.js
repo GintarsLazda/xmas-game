@@ -1,12 +1,11 @@
 /* Iestatījumi (redz tikai vadītājs, pirms spēles): komandas, noteikumi, uzvaras dziesma, pults, jautājumi */
 import { h, mount, qrSvg } from '../../lib/dom.js';
-import { H, st, save, clone, syncScores, isOnline, gameInProgress, remapUsed, playableCount, mediaOf, hasQuestion, roundCount, roundCats, fixRounds } from '../state.js';
+import { H, st, save, syncScores, isOnline, gameInProgress, remapUsed, playableCount, mediaOf, hasQuestion, roundCount, roundCats, fixRounds } from '../state.js';
 import { fileKind, fileProblem, setMedia, removeMedia, dropMediaOf, mediaUrl, mediaMissing, previewClip, stopClip, clipPlaying, clipRange, loadMedia } from '../media.js';
 import { CLIP_MAX_SEC } from '../../config.js';
-import { DEFAULT_CATEGORIES } from '../../data/questions.js';
 import { MAX_NAME, MAX_SONG_BYTES, MAX_QUESTIONS, MAX_CATS, MAX_DOUBLES, MAX_DELAY, MAX_ROUNDS } from '../../config.js';
 import { pickDoubles } from '../draw.js';
-import { fmtTime, parseTime, helpUrl, cleanName } from '../../lib/util.js';
+import { fmtTime, parseTime, helpUrl, cleanName, randomInt } from '../../lib/util.js';
 import { songInfo, setSongFile, removeSong, playSong, stopSong, resumeAudio, fanfare } from '../audio.js';
 import { broadcast } from '../network.js';
 import { removeTeams, resetGame, toggleBtnTest } from '../teams.js';
@@ -211,6 +210,34 @@ function saveQ(){
 const dirtyWarn = () => H.qDirty ? h('div', {class:'warn', text:t('⚠ Jautājumi mainīti, bet nav saglabāti failā. Spied „⬇ Saglabāt failā” – ja pārlūka dati pazūd, pazudīs arī jautājumi.')}) : null;
 
 const newCat = round => ({name:t('Jauna tēma'), round, qs:[100, 200, 300, 400, 500].map(v => [v, '', ''])});
+const tooManyCats = () => alert(roundCount() > 1 ? t('Vienā raundā var būt ne vairāk kā {max} tēmas.', {max: MAX_CATS}) : t('Var būt ne vairāk kā {max} tēmas.', {max: MAX_CATS}));
+
+/* ---------- jautājumu bibliotēka (js/data/library.js – ielādē tikai, kad atver) ---------- */
+let libMod = null;
+function libraryEl(cur, edit){
+  if (!st.libOpen) return null;
+  if (!libMod){ import('../../data/library.js').then(m => { libMod = m; renderSetup(); }); return h('div', {class:'library muted', text:'…'}); }
+  return h('div', {class:'library'},
+    h('div', {class:'muted', text:t('Pievienojot tēmu, katrai vērtībai (100–500) nejauši tiek izvēlēts viens no 3 jautājumiem. Bibliotēkas jautājumi ir latviski.')}),
+    h('div', {class:'libgrid'}, libMod.LIBRARY.map(tp => h('button', {class:'libtopic', onclick: () => addFromLibrary(tp, cur, edit)},
+      h('span', {class:'ic', text:tp.icon}), h('b', {text:tp.name}),
+      h('small', {text: roundCount() > 1 ? t('+ Pievienot {n}. raundam', {n: cur + 1}) : t('+ Pievienot')})))));
+}
+/** Tēma no bibliotēkas pašreizējam raundam: katrai vērtībai nejauši viens jautājums (vispirms tie, kuru spēlē vēl nav).
+    Ja raundā ir tikai tukšā veidne (jaunas spēles sākums) – aizstāj to. */
+function addFromLibrary(tp, cur, edit){
+  const cis = roundCats(cur);
+  if (cis.some(ci => H.cats[ci].name.trim().toLowerCase() === tp.name.toLowerCase())){ alert(t('Tēma „{name}” jau ir šajā raundā.', {name: tp.name})); return; }
+  const blank = ci => !H.cats[ci].name.trim() && H.cats[ci].qs.every(q => !hasQuestion(q) && !String(q[2] ?? '').trim());
+  const replace = cis.length === 1 && blank(cis[0]) ? cis[0] : -1;
+  if (replace < 0 && cis.length >= MAX_CATS){ tooManyCats(); return; }
+  const all = libMod.unpack(tp.data), have = new Set(H.cats.flatMap(c => c.qs.map(q => q[1])));
+  const qs = [100, 200, 300, 400, 500].map(v => {
+    const opts = all.filter(q => q[0] === v), fresh = opts.filter(q => !have.has(q[1])), from = fresh.length ? fresh : opts;
+    return from[randomInt(from.length)].slice(0, 3);
+  });
+  edit(() => { const cat = {name: tp.name, round: cur, qs}; if (replace >= 0) H.cats[replace] = cat; else H.cats.push(cat); })();
+}
 
 function questionsPanel(){
   const edit = fn => () => { fn(); fixRounds(); st.setupRound = Math.min(st.setupRound, roundCount() - 1); saveQ(); renderSetup(); };
@@ -221,19 +248,21 @@ function questionsPanel(){
     h('div', {class:'muted', text:t('Jautājumam var pievienot attēlu (🖼) vai melodiju (🎵) – ievelc failu jautājuma rindā vai spied pogu. Melodija skan no TV, un pogas atveras uzreiz.')}),
     h('div', {class:'row'}, h('h2', {style:'flex:1', text:t('Jautājumi')}),
       h('button', {onclick: () => {
-        if (cis.length >= MAX_CATS){ alert(rc > 1 ? t('Vienā raundā var būt ne vairāk kā {max} tēmas.', {max: MAX_CATS}) : t('Var būt ne vairāk kā {max} tēmas.', {max: MAX_CATS})); return; }
+        if (cis.length >= MAX_CATS){ tooManyCats(); return; }
         edit(() => H.cats.push(newCat(cur)))();
       }}, t('+ Tēma')),
+      h('button', {class: st.libOpen ? 'gold' : null, 'aria-pressed': st.libOpen ? 'true' : 'false',
+        onclick: () => { st.libOpen = !st.libOpen; renderSetup(); }}, t('📚 Bibliotēka')),
       h('button', {onclick: exportJson}, t('⬇ Saglabāt failā')),
       h('label', {class:'row', style:'cursor:pointer'}, h('span', {class:'muted', text:t('⬆ Ielādēt no faila')}),
-        h('input', {type:'file', accept:'.json,application/json', style:'width:180px', onchange: importJson})),
-      h('button', {onclick: () => { if (confirm(t('Atjaunot piemēra jautājumus? Tavi jautājumi tiks aizstāti.'))) edit(() => { H.cats = clone(DEFAULT_CATEGORIES); H.used = {}; H.round = 0; st.setupRound = 0; if (H.drawn) pickDoubles(); else H.doubles = []; })(); }}, t('↺ Piemēra jautājumi'))),
+        h('input', {type:'file', accept:'.json,application/json', style:'width:180px', onchange: importJson}))),
     // raundi: cilnes; katrā raundā līdz MAX_CATS tēmām
     h('div', {class:'rtabs'},
       Array.from({length: rc}, (_, rd) => h('button', {class:'rtab' + (rd === cur ? ' sel' : ''), 'aria-pressed': rd === cur ? 'true' : 'false',
         onclick: () => { st.setupRound = rd; renderSetup(); }}, roundName(rd) + ` (${roundCats(rd).length})`)),
       rc < MAX_ROUNDS ? h('button', {title:t('Vēl viens raunds ar savām tēmām (līdz {max} raundiem)', {max: MAX_ROUNDS}),
         onclick: edit(() => { H.cats.push(newCat(rc)); st.setupRound = rc; })}, t('+ Raunds')) : null),
+    libraryEl(cur, edit),
     rc > 1 ? h('div', {class:'row'},
       h('label', {class:'row'}, h('input', {type:'checkbox', checked:H.roundMult, onchange: e => { H.roundMult = e.target.checked; saveQ(); broadcast(); renderSetup(); }}),
         t('Nākamajos raundos punkti ×2 / ×3')),

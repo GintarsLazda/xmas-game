@@ -1,6 +1,6 @@
 /* Sākumlapa (adrese bez parametriem): apraksts un „▶ Sākt spēli”.
    Datorā poga uzreiz atver spēli (?host). Telefonā / planšetē – izvēle: dalībnieks (skenē QR ar kameru lapā) vai vadītājs.
-   Jautājumi glabājas vadītāja pārlūkā, tāpēc ierīce, kas atver ?host, redz tikai savus piemēra jautājumus. */
+   Jautājumi glabājas vadītāja pārlūkā, tāpēc ierīce, kas atver ?host, redz tikai savu tukšo spēli. */
 import { h, mount } from './lib/dom.js';
 import { brandEl } from './lib/theme.js';
 import { helpUrl, baseUrl, withTestServer } from './lib/util.js';

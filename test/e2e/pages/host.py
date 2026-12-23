@@ -5,6 +5,7 @@ import json
 from playwright.sync_api import Page, expect
 
 from pages.base import BasePage
+from sample_questions import CATEGORIES, TIEBREAK
 
 
 class HostPage(BasePage):
@@ -17,10 +18,19 @@ class HostPage(BasePage):
         self.board = BoardView(page)
         self.show = ShowView(page)
 
-    def open(self) -> 'HostPage':
+    def open(self, questions: bool = True) -> 'HostPage':
+        """Jauna spēle. Spēlē ir tikai tukša veidne, tāpēc ielādē testu jautājumus (questions=False – atstāj veidni)."""
         self.page.goto(self.url('host'))
         expect(self.text('Gaida komandas')).to_be_visible(timeout=15_000)
+        if questions:
+            self.load_questions(CATEGORIES, TIEBREAK)
         return self
+
+    def load_questions(self, cats: list, tiebreak: list) -> None:
+        """Kā ielāde no faila: jautājumi + izšķirošie, raundi sakārtoti, iestatījumi pārzīmēti."""
+        self.page.evaluate("""v => Promise.all([import('./js/host/state.js'), import('./js/host/views/setup.js')])
+            .then(([m, s]) => { Object.assign(m.H, v); m.fixRounds(m.H); m.save(); if (m.st.view !== 'game') s.renderSetup(); })""",
+            {'cats': cats, 'tiebreak': tiebreak})
 
     def reload(self) -> None:
         self.page.reload()
@@ -130,6 +140,10 @@ class SetupView(BasePage):
         self.page.keyboard.press('Tab')
 
     # jautājumi
+    @property
+    def categories(self):
+        return self.page.locator('.catbox')
+
     def category(self, index: int = 0) -> 'CategoryBox':
         return CategoryBox(self.page.locator('.catbox').nth(index))
 
@@ -199,6 +213,27 @@ class SetupView(BasePage):
     def add_round(self) -> None:
         self.page.get_by_text('+ Raunds').click()
 
+    # jautājumu bibliotēka
+    def open_library(self) -> None:
+        self.page.get_by_role('button', name='📚 Bibliotēka').click()
+        expect(self.library_topics.first).to_be_visible()
+
+    @property
+    def library_topics(self):
+        return self.page.locator('.libtopic')
+
+    def add_from_library(self, name: str) -> None:
+        self.library_topics.filter(has_text=name).click()
+
+    def library_source(self) -> str:
+        """js/data/library.js teksts, kā to saņem pārlūks."""
+        return self.page.evaluate("fetch('js/data/library.js').then(r => r.text())")
+
+    def library_decoded(self) -> list:
+        """Visu tēmu jautājumi atšifrēti: [{name, qs: [[punkti, jautājums, atbilde], …]}]."""
+        return self.page.evaluate("""import('./js/data/library.js')
+            .then(m => m.LIBRARY.map(tp => ({name: tp.name, qs: m.unpack(tp.data)})))""")
+
     def load_questions_file(self, path: str) -> None:
         """„⬆ Ielādēt no faila”."""
         self.page.set_input_files('input[accept=".json,application/json"]', path)
@@ -224,6 +259,11 @@ class CategoryBox:
     @property
     def answers(self):
         return self.root.locator('.ans')
+
+    @property
+    def question_texts(self):
+        """Jautājuma teksta lauki (bez atbildes un vērtības)."""
+        return self.root.locator('.qrow textarea')
 
     @property
     def error(self):

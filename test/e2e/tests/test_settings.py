@@ -99,3 +99,17 @@ def test_settings_fit_on_a_phone_screen(devices, theme):
     expect(host.text('Gaida komandas')).to_be_visible()
     assert host.horizontal_overflow() == 0
     host.shot(f'p_host_settings_{theme}')
+
+
+def test_new_game_starts_with_an_empty_template(devices):
+    """Kodā (publiskā repo) nav jautājumu ar atbildēm: jauna spēle sākas ar vienu tukšu tēmu, 5 tukšiem jautājumiem."""
+    host = HostPage(devices.open('tv')).open(questions=False)
+
+    expect(host.setup.categories).to_have_count(1)
+    category = host.setup.category(0)
+    expect(category.questions).to_have_count(5)
+    for i in range(5):
+        expect(category.question_texts.nth(i)).to_have_value('')
+        expect(category.answers.nth(i)).to_have_value('')
+    expect(host.body).not_to_contain_text('Piemēra jautājumi')
+    assert host.stored()['tiebreak'] in ([], [['', '']] * 3)

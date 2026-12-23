@@ -8,9 +8,9 @@ Valodas: latviešu, angļu, krievu – katra ierīce izvēlas savu (pārslēgs L
 Pilna instrukcija spēlētājiem un vadītājam: `…/?help` (saite **📖 Instrukcija** sākumlapā, telefonā un Iestatījumos).
 
 ## Palaišana
-1. Datorā, kas pieslēgts TV, atver `https://kurszina.lv` un spied **▶ Sākt spēli** (tas pats, kas `…/?host`). Nākamreiz tajā pašā pārlūkā spēle atveras uzreiz. Jautājumi glabājas tikai šī datora pārlūkā – cita ierīce, kas nospiež pogu, redz tikai savus piemēra jautājumus.
+1. Datorā, kas pieslēgts TV, atver `https://kurszina.lv` un spied **▶ Sākt spēli** (tas pats, kas `…/?host`). Nākamreiz tajā pašā pārlūkā spēle atveras uzreiz. Jautājumi glabājas tikai šī datora pārlūkā – cita ierīce, kas nospiež pogu, redz tikai savu tukšo spēli.
    Telefonā / planšetē „▶ Sākt spēli” piedāvā izvēli: **📷 Esmu dalībnieks** (QR kodu skenē kamera lapā) vai **🎮 Vadīšu spēli šajā telefonā**; tur sākumlapa rādās vienmēr.
-2. Iestatījumos sagatavo jautājumus (max 6 tēmas raundā, vienā tēmā max 5) un izšķirošos jautājumus, tad spied **▶ Uz spēli**.
+2. Iestatījumos sagatavo jautājumus (max 6 tēmas raundā, vienā tēmā max 5; gatavas tēmas – **📚 Bibliotēka**) un izšķirošos jautājumus, tad spied **▶ Uz spēli**.
    Spēle pārbauda, vai nekas nav aizmirsts (jautājumi bez atbildēm, tukšas tēmas, izšķirošie jautājumi, tikai 1 komanda), un parāda sarakstu: **← Labot** vai **Sākt tik un tā →**.
 3. Komandas noskenē QR kodu (ar telefona kameru vai kurszina.lv → **▶ Sākt spēli** → **📷 Esmu dalībnieks**), telefonā ievada savu komandas nosaukumu un spiež **Gatavi!**. Uz ekrāna redzams, kuras komandas ir pieteikušās un gaida. Kad visi ir klāt, spied **Aiziet!** – izloze nosaka, kura komanda sāk.
 4. Vadītāja pults QR kods ir Iestatījumos (tavam telefonam). Katrai jaunai spēlei tas mainās; „🔄 Mainīt pults kodu” – ja kods nonācis pie citiem.
@@ -37,7 +37,7 @@ Tehniskās detaļas un testi ir aprakstīti `CLAUDE.md`.
 ## Koda struktūra
 - `index.html`: tikai lapas karkass.
 - `css/`: stili (izskati, pamata, TV, šova momenti, telefons, instrukcija). `css/fonts/`: fonti (OFL), iebūvēti – lapa neielādē neko no Google vai citiem serveriem, izņemot PeerJS savienojumu.
-- `js/config.js`: visi iestatījumi un konstantes. `js/data/questions.js`: piemēra jautājumi.
+- `js/config.js`: visi iestatījumi un konstantes. `js/data/questions.js`: jaunas spēles tukšā veidne. `js/data/library.js`: jautājumu bibliotēka (šifrēta, labo ar `tools/library.py`).
 - `js/data/lang/`: angļu un krievu tulkojumi. `js/data/help/`: instrukcijas saturs trīs valodās.
 - `js/host/`: TV un vadītāja loģika, ekrāni ir `js/host/views/`. `js/player.js`: komandas telefons. `js/remote.js`: vadītāja pults un logs. `js/help.js`: instrukcija.
 - `js/landing.js`: sākumlapa (telefonā – dalībnieks / vadītājs). `js/scan.js`: QR skenēšana ar kameru lapā.

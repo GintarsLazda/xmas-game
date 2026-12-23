@@ -98,3 +98,9 @@ select.rsel{width:auto;flex:none}
 .qmedia button{padding:6px 10px}
 .qmedia.drop{outline:2px dashed var(--accent);outline-offset:4px;border-radius:8px}
 @media (max-width:800px){.qmedia{margin-left:0}}
+/* jautājumu bibliotēka iestatījumos */
+.library{display:flex;flex-direction:column;gap:10px;padding:12px;border:1px dashed var(--line);border-radius:12px}
+.libgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.libtopic{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 10px}
+.libtopic .ic{font-size:30px;line-height:1}
+.libtopic small{color:var(--muted)}

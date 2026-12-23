@@ -28,6 +28,7 @@ export const st = {
   rb: null,               // starpekrāns starp raundiem: {round: nākamais raunds, starter: komanda ar vismazāk punktiem}
   rbUndo: [],             // pēdējā jautājuma „Atsaukt”, kamēr rāda starpekrānu (Esc → atpakaļ uz tabulu)
   setupRound: 0,          // iestatījumos atvērtā raunda cilne
+  libOpen: false,         // iestatījumos atvērta jautājumu bibliotēka
 };
 
 function loadHost(){
