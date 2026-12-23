@@ -351,10 +351,14 @@ class BoardView(BasePage):
     def round_tag(self):
         return self.page.locator('.topbar .roundtag')
 
+    @property
+    def next_round_button(self):
+        return self.page.get_by_text('⏭ Nākamais raunds')
+
     def next_round(self) -> None:
         """„⏭ Nākamais raunds” (apstiprinājuma logu, ja tāds ir, apstiprina)."""
         self.page.once('dialog', lambda d: d.accept())
-        self.page.get_by_text('⏭ Nākamais raunds').click()
+        self.next_round_button.click()
 
 
 class ShowView(BasePage):

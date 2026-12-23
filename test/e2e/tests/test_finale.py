@@ -40,9 +40,7 @@ def test_awards_appear_one_by_one_with_explanations(game):
     expect(host.show.awards).to_have_count(1)                  # pirmais – viens pats
     host.shot('s_award1')
     expect(game.remote.page.get_by_text('Apbalvojumi')).to_be_visible()
-    game.remote.page.wait_for_function(
-        "() => { const m = document.body.innerText.match(/Apbalvojumi (\\d+)\\/(\\d+)/); return m && m[1] === m[2]; }",
-        timeout=20_000)
+    expect(game.remote.all_awards_shown).to_be_visible(timeout=20_000)
     count = host.show.awards.count()
     assert count >= 2
     expect(host.show.award_descriptions).to_have_count(count)   # katram – viena teikuma paskaidrojums

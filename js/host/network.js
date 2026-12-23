@@ -143,7 +143,7 @@ function onMessage(conn, d){
 }
 
 /* ---------- vadītāja logs (?presenter=1) tajā pašā pārlūkā ---------- */
-let presenterSeen = 0, presenterWas = false;
+let presenterSeen = -Infinity, presenterWas = false;   // -Infinity: pēc ielādes vadītāja logs nav redzēts
 
 export const presenterAvailable = () => !!channel;
 /** Vai vadītāja logs ir atvērts (tad TV nerāda vadības pogas skatītājiem) */
@@ -158,7 +158,7 @@ export function initPresenterChannel(){
     if (d.t === 'hostHere'){ location.replace(baseUrl() + '?inactive'); return; }
     if (d.t === 'hello' || d.t === 'ping' || d.t === 'ctl') presenterSeen = performance.now();
     if (d.t === 'ping') channel.postMessage({t: 'alive'});   // vadītāja logs zina, ka spēles logs vēl atvērts
-    if (d.t === 'bye') presenterSeen = 0;
+    if (d.t === 'bye') presenterSeen = -Infinity;
     if (d.t === 'hello') channel.postMessage(remoteState());
     else if (d.t === 'ctl') handleCtl(d);
     check();

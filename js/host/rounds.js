@@ -31,6 +31,7 @@ export function startRound(){
   if (!st.rb) return;
   H.round = st.rb.round;
   if (st.rb.starter < H.teams.length) H.chooser = st.rb.starter;
+  H.firstAnswer = null;                      // izlozes balva – tikai 1. raundā: jaunu raundu sāk un pirmā atbild viena komanda
   st.rb = null; st.rbUndo = []; st.undo = [];
   save(); update();
 }

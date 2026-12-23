@@ -89,3 +89,54 @@ def test_old_file_with_many_topics_is_split_into_rounds(host, tmp_path):
 
     wait_until(lambda: [c['round'] for c in host.stored()['cats']] == [0] * 6 + [1] * 2, '8 tēmas → 6 + 2')
     expect(host.setup.round_tabs).to_have_text(['1. raunds (6)', '2. raunds (2)'])
+
+
+def three_rounds(host):
+    """Pa vienai tēmai katrā raundā; spēlē 2. raundu (Latvija)."""
+    host.set_state(cats=[
+        {'name': 'Tradīcijas', 'round': 0, 'qs': [[100, 'Jautājums 1', 'A1']]},
+        {'name': 'Latvija', 'round': 1, 'qs': [[100, 'Jautājums 2', 'A2']]},
+        {'name': 'Filmas', 'round': 2, 'qs': [[100, 'Jautājums 3', 'A3']]},
+    ], used={'0-0': True}, round=1, doubles=[])
+
+
+def test_deleting_earlier_round_topic_keeps_current_round(game):
+    """BUG-10: dzēšot 1. raunda tēmu, spēle paliek pie Latvijas (tagad tā ir 1. raunds), nevis pārlec uz Filmām."""
+    host = game.host
+    three_rounds(host)
+    expect(host.board.grid).to_contain_text('Latvija')
+
+    host.open_settings()
+    host.setup.category(0).delete()                        # 1. raunda cilne – Tradīcijas
+    host.setup.go_to_game()
+
+    expect(host.board.grid).to_contain_text('Latvija')
+    expect(host.board.grid).not_to_contain_text('Filmas')
+    wait_until(lambda: host.stored()['round'] == 0, 'raunds pārnumurēts, bet tas pats')
+
+
+def test_draw_prize_does_not_carry_into_next_round(game):
+    """BUG-11: izlozes balva ir tikai 1. raundā – nākamo raundu sāk un pirmā atbild viena komanda."""
+    host = game.host
+    two_rounds(host)
+    host.set_state(firstAnswer=host.stored()['teams'][0]['id'])    # Rūķiem vēl neizmantota izlozes balva
+
+    host.board.next_round()
+    host.press('Enter')
+
+    wait_until(lambda: host.stored()['firstAnswer'] is None, 'izlozes balva beigusies')
+    host.board.open_cell(0)
+    expect(host.board.correct_button).to_have_count(0)     # neviens neatbild, kamēr nav nospiests
+
+
+def test_controls_visible_right_after_tv_reload(host):
+    """BUG-12: pēc TV pārlādes vadības pogas redzamas uzreiz (nevis pēc 5 s)."""
+    host.set_state(teams=[{'id': 'a', 'name': 'Rūķi', 'color': '#e33'}, {'id': 'b', 'name': 'Brieži', 'color': '#3e3'}],
+                   scores=[0, 0], drawn=True)              # komandas bezsaistē – TV vienmēr parāda QR logu
+    two_rounds(host, used={'0-0': True})
+    host.reload()
+    host.setup.resume()
+    host.setup.go_to_game()
+    host.join.back()                                       # Esc – uz tabulu
+
+    expect(host.board.next_round_button).to_be_visible(timeout=2_000)

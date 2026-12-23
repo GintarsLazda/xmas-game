@@ -79,7 +79,11 @@ export function fixRounds(h = H){
   h.cats.forEach((c, i) => { if (!Number.isInteger(c.round) || c.round < 0 || c.round >= MAX_ROUNDS) c.round = Math.min(MAX_ROUNDS - 1, Math.floor(i / MAX_CATS)); });
   const order = [...new Set(h.cats.map(c => c.round))].sort((a, b) => a - b);
   h.cats.forEach(c => { c.round = order.indexOf(c.round); });
-  h.round = Math.min(Math.max(0, Number.isInteger(h.round) ? h.round : 0), Math.max(0, order.length - 1));
+  // spēle paliek pie tā paša raunda, mainās tikai tā numurs; ja tas iztukšots – nākamais esošais (vai pēdējais)
+  const cur = Number.isInteger(h.round) ? h.round : 0;
+  let idx = order.indexOf(cur);
+  if (idx < 0){ idx = order.findIndex(rd => rd > cur); if (idx < 0) idx = order.length - 1; }
+  h.round = Math.max(0, idx);
 }
 export const roundOf = ci => (H.cats[ci] && H.cats[ci].round) || 0;
 export const roundCount = () => 1 + Math.max(0, ...H.cats.map(c => c.round || 0));

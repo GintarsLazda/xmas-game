@@ -165,10 +165,10 @@ spēli, vadītājam jautā: turpināt / jauna spēle ar tām pašām komandām /
 ## Jautājumi
 Vienā tēmā max `MAX_QUESTIONS` (5) jautājumi: „+ Jautājums” 6. reizē rāda kļūdu tēmā; ielādējot no faila, liekos nogriež (ar paziņojumu).
 Tēmas max `MAX_CATS` (6) **vienā raundā**: „+ Tēma” 7. reizē – kļūda.
-**Raundi** (līdz `MAX_ROUNDS` (3)): katrai tēmai `cat.round` (0…); `fixRounds()` (state.js) sakārto (trūkstošs – pa 6 tēmām, tukšie raundi izlaisti) – pēc katra labojuma iestatījumos un ielādējot.
+**Raundi** (līdz `MAX_ROUNDS` (3)): katrai tēmai `cat.round` (0…); `fixRounds()` (state.js) sakārto (trūkstošs – pa 6 tēmām, tukšie raundi izlaisti); `H.round` paliek pie tā paša raunda, mainās tikai numurs – pēc katra labojuma iestatījumos un ielādējot.
 Iestatījumos cilnes „1. raunds (n)”, „+ Raunds”, pie tēmas izvēle „Raunds”; `H.roundMult` (noklusējums ieslēgts) – n. raundā vērtība ×n (`qValue`, `curQ()` jau atgriež reizināto).
 Spēlē `H.round` – tabula, pults (`cats[].ci`) un `ctl 'open'` tikai šī raunda tēmām. Raunda pēdējais jautājums aizvērts → `startRoundBreak()` (rounds.js, `st.rb = {round, starter}`,
-sāk komanda ar vismazāk punktiem, vienādi – nejauši) → Enter / pults „Sākt raundu →” (`ctl 'board'`) → `startRound()`; Esc / `ctl 'back'` → atpakaļ (`st.rbUndo` – „Atsaukt” strādā).
+sāk komanda ar vismazāk punktiem, vienādi – nejauši) → Enter / pults „Sākt raundu →” (`ctl 'board'`) → `startRound()` (neizmantotā izlozes balva `H.firstAnswer` beidzas); Esc / `ctl 'back'` → atpakaļ (`st.rbUndo` – „Atsaukt” strādā).
 „⏭ Nākamais raunds” (`ctl 'next'`, `canNextRound()`) – agrāk. Pēdējā raundā → rezultāti. `allUsed()` = pašreizējais raunds izspēlēts un nākamā nav. Dubultie – `H.doubleN` katrā raundā.
 Ielādējot no faila: līdz 6 tēmām katrā raundā (lieko nogriež ar paziņojumu); vecs fails bez raundiem – automātiski pa 6.
 **Pārbaudes pirms spēles** (`host/checks.js`, `preflight()`): „▶ Uz spēli”, kamēr `!H.drawn`, vispirms pārbauda – jautājums bez atbildes, tēma bez nosaukuma / jautājumiem,
