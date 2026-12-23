@@ -5,6 +5,7 @@ import re
 import pytest
 from playwright.sync_api import expect
 
+from pages.host import HostPage
 from settings import SCREENS, TEST_SONG
 
 XMAS_LAST_DAY = datetime.date(2027, 1, 7)
@@ -84,3 +85,17 @@ def test_victory_song_start_time_is_saved(host):
     host.setup.set_song(TEST_SONG, '0:02')
 
     assert host.stored()['songStart'] == 2
+
+
+@pytest.mark.parametrize('theme', ['neon', 'xmas'])
+def test_settings_fit_on_a_phone_screen(devices, theme):
+    """Vadītājs telefonā (iPhone 375 px): iestatījumi nav platāki par ekrānu, arī ar „🎄 Ziemassvētku edition” logo."""
+    page = devices.open('phone', phone=True)
+    page.set_viewport_size({'width': 375, 'height': 812})
+    host = HostPage(page).open()
+    host.set_state(theme=theme)
+    host.reload()
+
+    expect(host.text('Gaida komandas')).to_be_visible()
+    assert host.horizontal_overflow() == 0
+    host.shot(f'p_host_settings_{theme}')

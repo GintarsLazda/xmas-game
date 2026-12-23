@@ -15,6 +15,7 @@ def test_plain_address_shows_only_landing_page(devices):
 
     expect(landing.body).not_to_contain_text(ANSWER_FROM_SAMPLES)
     expect(landing.body).not_to_contain_text('Iestatījumi')
+    expect(landing.body).not_to_contain_text('Noskenē QR kodu')     # telefonā to dara „Sākt spēli” → „Esmu dalībnieks”
     landing.shot('p_landing')
 
 

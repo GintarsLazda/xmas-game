@@ -48,3 +48,5 @@ input.invalid{border-color:var(--bad);box-shadow:0 0 0 2px var(--bad)}
 .atimer .abar i{display:block;height:100%;background:var(--accent);transition:width .1s linear}
 .atimer.low b{color:var(--bad)} .atimer.low .abar i{background:var(--bad)}
 .atimer.up b{color:var(--bad);animation:pulse .6s ease-in-out infinite alternate}
+/* faila izvēle nesaraujas pati – telefonā tā izstiepa lapu platāku par ekrānu */
+input[type=file]{max-width:100%;min-width:0}

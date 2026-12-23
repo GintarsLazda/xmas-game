@@ -18,9 +18,9 @@ export function landingMain(){
   function home(){
     return [
       brandEl('72px'),
-      h('p', {class:'tagline', text:t('Viktorīna draugiem un ģimenei – telefoni kļūst par pogām.')}),
+      h('p', {class:'tagline', text:t('Viktorīna draugiem un ģimenei – telefoni kļūst par pogām.').replace(' – ', '\u00a0– ')}),
       h('button', {class:'gold hostbtn', onclick: () => touch() ? show('choose') : goHost()}, '▶ ' + t('Sākt spēli')),
-      h('div', {class:'msg', text:t('Komanda? Noskenē QR kodu uz lielā ekrāna.')}),
+      touch() ? null : h('div', {class:'msg', text:t('Komanda? Noskenē QR kodu uz lielā ekrāna.')}),   // telefonā – „Sākt spēli” → „Esmu dalībnieks”
     ];
   }
 

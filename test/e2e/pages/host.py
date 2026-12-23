@@ -49,6 +49,10 @@ class HostPage(BasePage):
             .then(n => { n.broadcast(); return import('./js/host/render.js'); })
             .then(r => r.refresh())""", values)
 
+    def horizontal_overflow(self) -> int:
+        """Par cik pikseļiem lapa ir platāka par ekrānu (0 – nekas neiziet ārpus)."""
+        return self.page.evaluate('document.documentElement.scrollWidth - innerWidth')
+
     def media_file_stored(self, media_id: str) -> bool:
         """Vai attēla / melodijas fails vēl ir pārlūka IndexedDB."""
         return self.page.evaluate("id => import('./js/lib/storage.js').then(m => m.idbGet('media:' + id)).then(v => !!v)", media_id)

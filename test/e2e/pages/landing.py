@@ -9,7 +9,7 @@ from pages.base import BasePage
 class LandingPage(BasePage):
     def open(self) -> 'LandingPage':
         self.page.goto(self.url())
-        expect(self.text('noskenē QR kodu')).to_be_visible()
+        expect(self.host_button).to_be_visible()
         return self
 
     @property

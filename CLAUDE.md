@@ -68,7 +68,7 @@ tools/i18n_keys.py      pārbauda, vai katram t()/tk() tekstam ir EN un RU tulko
 Cikliskie importi starp `host/*` moduļiem ir apzināti: funkcijas tiek sauktas tikai izpildes laikā, nevis ielādējot.
 
 ## Režīmi (pēc URL)
-- `index.html` bez parametriem → **sākumlapa** (`landingMain`): apraksts, poga „▶ Sākt spēli” un „Komanda? Noskenē QR kodu”.
+- `index.html` bez parametriem → **sākumlapa** (`landingMain`): apraksts, poga „▶ Sākt spēli” un (tikai datorā) „Komanda? Noskenē QR kodu”.
   Datorā poga uzreiz atver `?host`; skārienierīcē (`pointer: coarse`) – izvēle „📷 Esmu dalībnieks” (kamera lapā, `scan.js`) vai „🎮 Vadīšu spēli šajā telefonā”.
   Telefona kameras lietotni no lapas atvērt nevar, tāpēc QR kodu lasa pati lapa (`getUserMedia` + jsQR).
   Poga ir droša: jautājumi glabājas vadītāja pārlūkā, cita ierīce redz tikai savus piemēra jautājumus.

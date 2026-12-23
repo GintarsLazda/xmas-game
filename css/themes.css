@@ -42,7 +42,9 @@
 .brand svg{width:var(--bs,40px);height:var(--bs,40px);flex:none}
 .brand .b{stroke:var(--accent2)} .brand .m{stroke:var(--text)} .brand .d{fill:var(--text)}
 .brand .q{color:var(--accent2)}
-.brand .ed{display:none;font-family:var(--font);font-size:.5em;font-weight:700;color:var(--accent);margin-left:.3em}
+.brand .ed{display:none;font-family:var(--font);font-size:.5em;font-weight:700;color:var(--accent);margin-left:.3em;white-space:nowrap}
+/* šaurā ekrānā (telefons) logo nedrīkst būt platāks par ekrānu: „Ziemassvētku edition” pāriet nākamajā rindā */
+.brand{flex-wrap:wrap;row-gap:.25em;max-width:100%}
 
 /* ---------- 🎄 Ziemassvētku edition: daudz emocijzīmju ---------- */
 [data-theme=xmas] .brand .ed{display:inline}
