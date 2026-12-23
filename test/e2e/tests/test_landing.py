@@ -42,6 +42,30 @@ def test_phone_start_asks_player_or_host(devices):
     expect(page).to_have_url(re.compile(r'\?host'))
 
 
+def test_phone_that_hosted_once_still_gets_landing_page(devices):
+    """Telefons, kas reiz izvēlējās „Vadīšu spēli”, pēc atkārtotas atvēršanas atkal redz sākumlapu, nevis vadītāja lapu."""
+    page = devices.open('phone', phone=True)
+    landing = LandingPage(page).open()
+    landing.choose_host()
+    expect(landing.text('Gaida komandas')).to_be_visible(timeout=15_000)
+
+    landing.open()
+
+    expect(landing.host_button).to_be_visible()
+    expect(landing.body).not_to_contain_text(ANSWER_FROM_SAMPLES)
+
+
+def test_computer_that_hosted_opens_the_game_straight_away(devices):
+    page = devices.open('tv')
+    landing = LandingPage(page).open()
+    landing.start()
+    expect(landing.text('Gaida komandas')).to_be_visible(timeout=15_000)
+
+    page.goto(landing.url())
+
+    expect(landing.text('Gaida komandas')).to_be_visible(timeout=15_000)
+
+
 def test_player_scans_qr_with_camera_and_joins(host, devices):
     host.setup.go_to_game()
     host.join.expect_visible()

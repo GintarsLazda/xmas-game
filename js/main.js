@@ -28,8 +28,9 @@ async function main(){
   } else if (params.get('join')){
     if (params.get('k')) (await import('./remote.js')).remoteMain(params.get('join'), params.get('k'));
     else (await import('./player.js')).playerMain(params.get('join'));
-  } else if (params.has('host') || localStorage.getItem(STORAGE.host) != null){
-    // vadītāja režīms: ar ?host vai pārlūkā, kur spēle jau ir iestatīta (vadītāja dators)
+  } else if (params.has('host') || (localStorage.getItem(STORAGE.host) != null && !matchMedia('(pointer: coarse)').matches)){
+    // vadītāja režīms: ar ?host vai datorā, kur spēle jau ir iestatīta (vadītāja dators).
+    // Telefonā / planšetē tukšā adrese vienmēr rāda sākumlapu – nejauša „Vadīšu spēli” neieslēdz to uz visiem laikiem
     (await import('./host/index.js')).hostMain();
   } else {
     (await import('./landing.js')).landingMain();

@@ -72,7 +72,8 @@ Cikliskie importi starp `host/*` moduļiem ir apzināti: funkcijas tiek sauktas 
   Datorā poga uzreiz atver `?host`; skārienierīcē (`pointer: coarse`) – izvēle „📷 Esmu dalībnieks” (kamera lapā, `scan.js`) vai „🎮 Vadīšu spēli šajā telefonā”.
   Telefona kameras lietotni no lapas atvērt nevar, tāpēc QR kodu lasa pati lapa (`getUserMedia` + jsQR).
   Poga ir droša: jautājumi glabājas vadītāja pārlūkā, cita ierīce redz tikai savus piemēra jautājumus.
-  Izņēmums: pārlūkā, kurā jau ir `xmasHost_v1` (vadītāja dators), atveras vadītāja režīms.
+  Izņēmums: datorā, kura pārlūkā jau ir `xmasHost_v1` (vadītāja dators), atveras vadītāja režīms. Telefonā / planšetē (`pointer: coarse`)
+  tukšā adrese vienmēr rāda sākumlapu – vienreiz izvēlēts „Vadīšu spēli šajā telefonā” neiesprūst (spēle saglabājas, „Vadīšu” to turpina).
 - `index.html?host` → **TV / vadītājs** (`hostMain`). Glabā stāvokli `localStorage` atslēgā `xmasHost_v1`
   (komandas `{id, name, color}`, punkti, jautājumi, izspēlētie jautājumi, `peerId`, pults `key`).
   Komandas netiek iestatītas iepriekš: tās izveidojas, kad telefons piesakās ar nosaukumu (max 8, nosaukumi unikāli).
