@@ -228,6 +228,10 @@ class CategoryBox:
     def add_question(self) -> None:
         self.root.get_by_text('+ Jautājums').click()
 
+    def move_to_round(self, number: int) -> None:
+        """Izvēle „Raunds”: pārceļ tēmu uz n. raundu (1…)."""
+        self.root.locator('select.rsel').select_option(str(number - 1))
+
     def delete(self) -> None:
         """„Dzēst tēmu” (apstiprinājuma logu apstiprina)."""
         self.root.page.once('dialog', lambda d: d.accept())

@@ -115,6 +115,22 @@ def test_deleting_earlier_round_topic_keeps_current_round(game):
     wait_until(lambda: host.stored()['round'] == 0, 'raunds pārnumurēts, bet tas pats')
 
 
+def test_moving_earlier_round_topic_away_keeps_current_round(game):
+    """BUG-10: pārceļot vienīgo 1. raunda tēmu uz 3. raundu, spēle paliek pie Latvijas, un tabulā nav pārceltās tēmas."""
+    host = game.host
+    three_rounds(host)
+
+    host.open_settings()
+    host.setup.category(0).move_to_round(3)                # Tradīcijas → pie Filmām
+    host.setup.go_to_game()
+
+    expect(host.board.grid).to_contain_text('Latvija')
+    expect(host.board.grid).not_to_contain_text('Tradīcijas')
+    expect(host.board.round_tag).to_have_text('1. raunds')
+    wait_until(lambda: [c['round'] for c in host.stored()['cats']] == [1, 0, 1] and host.stored()['round'] == 0,
+               'tukšais 1. raunds izlaists: Latvija – 1. raunds, Tradīcijas un Filmas – 2.')
+
+
 def test_draw_prize_does_not_carry_into_next_round(game):
     """BUG-11: izlozes balva ir tikai 1. raundā – nākamo raundu sāk un pirmā atbild viena komanda."""
     host = game.host
