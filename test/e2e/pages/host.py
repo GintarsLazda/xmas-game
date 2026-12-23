@@ -1,6 +1,7 @@
 """TV / vadītāja lapa (?host). Viena lapa ar vairākiem ekrāniem – katram savs komponents:
 host.setup (iestatījumi), host.join (QR logs), host.board (tabula un jautājums), host.show (izloze, rezultāti, izšķirošais)."""
 import json
+import re
 
 from playwright.sync_api import Page, expect
 
@@ -289,8 +290,8 @@ class JoinView(BasePage):
         expect(self.box).to_be_visible()
 
     def expect_ready(self, *names: str) -> None:
-        for name in names:
-            expect(self.text(f'✅ {name}')).to_be_visible()
+        for name in names:                                       # „✅ 🦊 Rūķi” – emocijzīme pirms nosaukuma
+            expect(self.page.get_by_text(re.compile(r'✅ (\S+ )?' + re.escape(name)))).to_be_visible()
         expect(self.text('gatavi, gaida')).to_have_count(len(names))   # katrai komandai
 
     def start(self) -> None:
@@ -448,8 +449,9 @@ class ShowView(BasePage):
         return self.page.locator('.drawwin .wname')
 
     def wait_draw_winner(self) -> str:
+        """Izlozes uzvarētāja nosaukums (bez emocijzīmes: „🐻 Brieži” → „Brieži”)."""
         expect(self.draw_winner).to_be_visible(timeout=12_000)
-        return self.draw_winner.inner_text()
+        return re.sub(r'^[^\w\s]+\s', '', self.draw_winner.inner_text())
 
     # starpekrāns starp raundiem
     @property

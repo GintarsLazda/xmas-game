@@ -103,7 +103,7 @@ export default {
   'Sākt spēli': 'Start the game',
   'Komanda? Noskenē QR kodu uz lielā ekrāna.': 'On a team? Scan the QR code on the big screen.',
   'Lasiet jautājumu': 'Read the question',
-  'Mainīt nosaukumu': 'Change name',
+  'Mainīt nosaukumu vai emocijzīmi': 'Change name or emoji',
   'Nav interneta savienojuma…': 'No internet connection…',
   'Nav pievienots': 'Not connected',
   'Nav savienojuma ar serveri – mēģina vēlreiz…': 'No connection to the server – retrying…',
@@ -351,4 +351,6 @@ export default {
   '⏭ Nākamais raunds': '⏭ Next round',
   '🎬 {n}. RAUNDS!': '🎬 ROUND {n}!',
   '🎯 Jūs sākat – izvēlieties pirmo jautājumu!': '🎯 You start – pick the first question!',
+  'Šī emocijzīme jau ir citai komandai – izvēlieties citu': 'Another team already has this emoji – pick another',
+  'Jūsu emocijzīme:': 'Your emoji:',
 };

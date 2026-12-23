@@ -6,9 +6,9 @@ from pages.host import HostPage
 from pages.landing import HelpPage
 from sample_questions import CATEGORIES, TIEBREAK
 
-TEAMS = [{'id': 'a', 'name': 'Ziemassvētku vecīši', 'color': '#e33'},
-         {'id': 'b', 'name': 'Brieži', 'color': '#3e3'},
-         {'id': 'c', 'name': 'Rūķi', 'color': '#33e'}]
+TEAMS = [{'id': 'a', 'name': 'Ziemassvētku vecīši', 'color': '#e33', 'emoji': '🦄'},
+         {'id': 'b', 'name': 'Brieži', 'color': '#3e3', 'emoji': '🐻'},
+         {'id': 'c', 'name': 'Rūķi', 'color': '#33e', 'emoji': '🦊'}]
 
 
 def host_with_teams(page) -> HostPage:
@@ -124,5 +124,5 @@ def test_tv_long_team_name_is_not_cut_with_few_teams(devices):
     to_board(host)
 
     name = host.board.team_names.first
-    expect(name).to_have_text('Ziemassvētku vecīši')
+    expect(name).to_have_text('🦄 Ziemassvētku vecīši')
     assert name.evaluate('e => e.scrollWidth <= e.clientWidth'), 'nosaukums nogriezts ar „…”'

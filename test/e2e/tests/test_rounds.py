@@ -23,7 +23,7 @@ def test_round_break_after_last_question_then_points_doubled(game):
 
     expect(host.show.round_break).to_contain_text('2. RAUNDS!')
     expect(host.show.round_break).to_contain_text('Punkti tagad ×2')
-    expect(host.show.round_break).to_contain_text('Sāk: Brieži')   # vismazāk punktu
+    expect(host.show.round_break).to_contain_text('Sāk: 🐻 Brieži')   # vismazāk punktu
     expect(game.phone('Brieži').text('Jūs sākat')).to_be_visible()
     host.shot('s_round_break')
 

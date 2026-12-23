@@ -16,11 +16,37 @@ class PhonePage(BasePage):
     def name_input(self):
         return self.page.locator('.joinform input')
 
+    @property
+    def team_title(self):
+        """Gaidīšanas ekrānā – komandas nosaukums ar emocijzīmi."""
+        return self.page.locator('h1')
+
+    # emocijzīme
+    @property
+    def emoji_buttons(self):
+        return self.page.locator('.emogrid button.emo')
+
+    def emoji_button(self, emoji: str):
+        return self.emoji_buttons.filter(has_text=emoji)
+
+    @property
+    def chosen_emoji(self):
+        return self.page.locator('.emogrid button.emo.sel')
+
+    def choose_emoji(self, emoji: str) -> None:
+        self.emoji_button(emoji).click()
+
+    def start_change(self) -> None:
+        """Gaidīšanas ekrānā „Mainīt nosaukumu vai emocijzīmi”."""
+        self.page.get_by_text('Mainīt nosaukumu vai emocijzīmi').click()
+
     def submit_name(self, name: str) -> None:
         self.name_input.fill(name)
         self.page.get_by_text('Gatavi!').click()
 
-    def join(self, name: str) -> 'PhonePage':
+    def join(self, name: str, emoji: str = None) -> 'PhonePage':
+        if emoji:
+            self.choose_emoji(emoji)
         self.submit_name(name)
         expect(self.text('Jūs esat pieteikušies')).to_be_visible()
         self.name = name

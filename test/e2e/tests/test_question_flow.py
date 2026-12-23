@@ -32,7 +32,7 @@ def test_wrong_answers_reopen_buttons_and_reveal_when_everyone_missed(game):
     briezi.press()                                   # soda laikā – neskaitās
     rukis.press()
     rukis.expect_answering()
-    expect(host.board.status).to_contain_text('Atbild: Rūķi')
+    expect(host.board.status).to_contain_text('Atbild: 🦊 Rūķi')
     host.shot('s_answering')
 
     game.remote.wrong()
@@ -53,12 +53,12 @@ def test_buzz_order_shows_first_time_and_gaps(game):
     rukis.buzz_in()
     briezi.press()
 
-    expect(host.board.order_rows.filter(has_text='2. Brieži +')).to_be_visible()
+    expect(host.board.order_rows.filter(has_text='2. 🐻 Brieži +')).to_be_visible()
     order = host.board.order.inner_text()
-    assert re.search(r'1\. Rūķi \d,\d\d s', order), order
-    assert re.search(r'2\. Brieži \+\d,\d\d s', order), order
+    assert re.search(r'1\. 🦊 Rūķi \d,\d\d s', order), order
+    assert re.search(r'2\. 🐻 Brieži \+\d,\d\d s', order), order
     expect(briezi.message).to_contain_text('jūs: +')
-    expect(game.remote.text('2. Brieži +')).to_be_visible()
+    expect(game.remote.text('2. 🐻 Brieži +')).to_be_visible()
     host.shot('s_order')
 
 

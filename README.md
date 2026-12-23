@@ -12,7 +12,7 @@ Pilna instrukcija spēlētājiem un vadītājam: `…/?help` (saite **📖 Instr
    Telefonā / planšetē „▶ Sākt spēli” piedāvā izvēli: **📷 Esmu dalībnieks** (QR kodu skenē kamera lapā) vai **🎮 Vadīšu spēli šajā telefonā**; tur sākumlapa rādās vienmēr.
 2. Iestatījumos sagatavo jautājumus (max 6 tēmas raundā, vienā tēmā max 5; gatavas tēmas – **📚 Bibliotēka**) un izšķirošos jautājumus, tad spied **▶ Uz spēli**.
    Spēle pārbauda, vai nekas nav aizmirsts (jautājumi bez atbildēm, tukšas tēmas, izšķirošie jautājumi, tikai 1 komanda), un parāda sarakstu: **← Labot** vai **Sākt tik un tā →**.
-3. Komandas noskenē QR kodu (ar telefona kameru vai kurszina.lv → **▶ Sākt spēli** → **📷 Esmu dalībnieks**), telefonā ievada savu komandas nosaukumu un spiež **Gatavi!**. Uz ekrāna redzams, kuras komandas ir pieteikušās un gaida. Kad visi ir klāt, spied **Aiziet!** – izloze nosaka, kura komanda sāk.
+3. Komandas noskenē QR kodu (ar telefona kameru vai kurszina.lv → **▶ Sākt spēli** → **📷 Esmu dalībnieks**), telefonā ievada savu komandas nosaukumu, izvēlas emocijzīmi (🦊 🐼 🚀 …, redzama uz TV) un spiež **Gatavi!**. Uz ekrāna redzams, kuras komandas ir pieteikušās un gaida. Kad visi ir klāt, spied **Aiziet!** – izloze nosaka, kura komanda sāk.
 4. Vadītāja pults QR kods ir Iestatījumos (tavam telefonam). Katrai jaunai spēlei tas mainās; „🔄 Mainīt pults kodu” – ja kods nonācis pie citiem.
 5. Pirms sākuma: **🔔 Pārbaudīt pogas** (katra komanda nospiež pogu telefonā – uz TV iedegas 🔔) un **🔊 Pārbaudīt skaņu** (vai skaņa nāk no TV).
 6. Ja dators ir pieslēgts TV ar HDMI (paplašināts ekrāns): spied **🖥 Vadītāja logs**, spēles logu pārvelc uz TV un ieslēdz pilnekrānu, bet vadītāja logu (ar atbildēm) atstāj datora ekrānā.

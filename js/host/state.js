@@ -2,7 +2,7 @@
    H        – saglabājamie dati (localStorage): komandas, punkti, jautājumi, iestatījumi
    st       – īslaicīgais stāvoklis: ekrāns, pašreizējais jautājums (st.G), izloze, rezultāti
    teamConn – team.id → PeerJS savienojums */
-import { STORAGE, TEAM_COLORS, MAX_DELAY, MAX_CATS, MAX_ROUNDS } from '../config.js';
+import { STORAGE, TEAM_COLORS, TEAM_EMOJI, MAX_DELAY, MAX_CATS, MAX_ROUNDS } from '../config.js';
 import { DEFAULT_CATEGORIES, DEFAULT_TIEBREAK } from '../data/questions.js';
 import { lsGet, lsSet } from '../lib/storage.js';
 import { rand } from '../lib/util.js';
@@ -33,13 +33,14 @@ export const st = {
 
 function loadHost(){
   const H = lsGet(STORAGE.host, null) || {
-    teams: [],            // {id, name, color} – komandas piesakās pašas no telefona
+    teams: [],            // {id, name, color, emoji} – komandas piesakās pašas no telefona
     scores: [],
     cats: clone(DEFAULT_CATEGORIES),
     used: {}, chooser: 0, delay: 2, minus: true, answerTime: 10,
     peerId: null, key: null,
   };
   if (!Array.isArray(H.teams) || H.teams.some(t => !t || !t.id)){ H.teams = []; H.scores = []; H.chooser = 0; }  // vecais formāts
+  H.teams.forEach(tm => { if (!TEAM_EMOJI.includes(tm.emoji)) tm.emoji = freeEmoji(H.teams); });   // komandas no vecās versijas
   if (!Array.isArray(H.tiebreak)) H.tiebreak = clone(DEFAULT_TIEBREAK);
   if (typeof H.answerTime !== 'number') H.answerTime = 10;
   H.delay = Math.min(MAX_DELAY, Math.max(0, +H.delay || 0));   // vecos datos varēja palikt, piem., 999   // atbildes taimeris (s), 0 = izslēgts
@@ -126,6 +127,11 @@ export function gameInProgress(){ return H.scores.some(x => x) || Object.keys(H.
 export function bonusTeam(){ return H.firstAnswer ? teamIdx(H.firstAnswer) : -1; }
 export function teamIdx(id){ return H.teams.findIndex(t => t.id === id); }
 export function isOnline(t){ return teamConn.has(t.id); }
+/** Nejauša emocijzīme, kuras vēl nav nevienai komandai */
+export function freeEmoji(teams = H.teams){
+  const free = TEAM_EMOJI.filter(e => !teams.some(t => t.emoji === e));
+  return free.length ? free[Math.floor(Math.random() * free.length)] : TEAM_EMOJI[teams.length % TEAM_EMOJI.length];
+}
 export function freeColor(){ return TEAM_COLORS.find(c => !H.teams.some(t => t.color === c)) || TEAM_COLORS[H.teams.length % TEAM_COLORS.length]; }
 
 /** Punktu masīvs atbilst komandām; telefoni, kuru komanda vairs neeksistē, tiek atvienoti no tās */

@@ -41,6 +41,8 @@ export const cleanName = (v, max) => String(v ?? '').trim().replace(/\s+/g, ' ')
 export function vibrate(pattern){ try{ navigator.vibrate && navigator.vibrate(pattern); }catch(e){} }
 
 /** Sekundes ar 2 cipariem aiz komata (latviski / krieviski komats, angliski punkts) */
+/** Komandas nosaukums ar emocijzīmi: „🦊 Rūķi” */
+export const teamLabel = tm => tm ? (tm.emoji ? tm.emoji + ' ' : '') + tm.name : '';
 export const fmtSec = ms => { const s = (Math.max(0, ms) / 1000).toFixed(2); return getLang() === 'en' ? s : s.replace('.', ','); };
 /** Spiešanas secība: pirmajam viņa laiks („0,42 s”), pārējiem starpība no pirmā („+0,09 s”, ⚡ ja ātrāk par 0,1 s) */
 export function buzzTime(order, n){

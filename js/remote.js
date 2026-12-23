@@ -1,7 +1,7 @@
 /* Vadītāja pults: telefonā (?join=<peerId>&k=<key>, caur PeerJS) vai vadītāja logs šajā datorā (?presenter=1, caur BroadcastChannel).
    Redz jautājumu ar pareizo atbildi, punktus un var vadīt spēli. */
 import { h, mount, isTyping, countdownEl, stampClock } from './lib/dom.js';
-import { baseUrl, withTestServer, medal, buzzTime } from './lib/util.js';
+import { baseUrl, withTestServer, medal, buzzTime, teamLabel } from './lib/util.js';
 import { awardText } from './lib/awards.js';
 import { makeClient } from './net/peer.js';
 import { applyTheme, appName } from './lib/theme.js';
@@ -70,34 +70,34 @@ export function remoteMain(hostId, key, local){
     }
     const T=S.teams;
     const scores = h('div',{class:'row'}, T.map((tm,i)=> h('span',{style:`padding:4px 10px;border-radius:8px;background:var(--bg2);border-left:5px solid ${tm.color}`},
-      (tm.online?'':'⚠ ') + tm.name + ': ', h('b',{text:String(tm.score)}))));
+      (tm.online?'':'⚠ ') + teamLabel(tm) + ': ', h('b',{text:String(tm.score)}))));
     let body;
     if (S.final){
       const F = S.final, shownRows = F.rows.slice(F.rows.length - F.shown);
       const champs = F.rows.filter(x=>x.place===1);
       body = [
-        h('div',{class:'q',text: F.champ ? t('🏆 Čempioni: {list}', {list: champs.map(x=>T[x.i].name).join(', ')}) : (F.drum ? '🥁 ' + t('Rezultāti…') : t('Rezultāti…'))}),
-        shownRows.map(x=> h('div',{class:'muted',style:'font-size:18px',text: medal(x.place) + ' ' + T[x.i].name + ' – ' + x.score})),
+        h('div',{class:'q',text: F.champ ? t('🏆 Čempioni: {list}', {list: champs.map(x=>teamLabel(T[x.i])).join(', ')}) : (F.drum ? '🥁 ' + t('Rezultāti…') : t('Rezultāti…'))}),
+        shownRows.map(x=> h('div',{class:'muted',style:'font-size:18px',text: medal(x.place) + ' ' + teamLabel(T[x.i]) + ' – ' + x.score})),
         F.awards ? h('div',{class:'q',text:'🎖 ' + t('Apbalvojumi {n}/{of}', {n: F.awards.length, of: F.awardsOf})}) : null,
-        F.awards ? F.awards.map(a=>{ const x = awardText(a); return h('div',{style:'font-size:17px'}, h('b',{text:x.icon + ' ' + x.title + ': '}), a.teams.map(i=>T[i].name).join(', ') + ' – ' + x.detail); }) : null,
+        F.awards ? F.awards.map(a=>{ const x = awardText(a); return h('div',{style:'font-size:17px'}, h('b',{text:x.icon + ' ' + x.title + ': '}), a.teams.map(i=>teamLabel(T[i])).join(', ') + ' – ' + x.detail); }) : null,
         h('div',{class:'big'},
           h('button',{class:'gold', onclick:()=>ctl('board')},t('Uz tabulu →')),
           S.hasSong && F.champ ? h('button',{onclick:()=>ctl('music')}, S.songOn ? t('⏸ Mūzika') : t('▶ Mūzika')) : null)];
     } else if (S.rb){
       const s = T[S.rb.starter];
       body = [h('div',{class:'q',text: t('🎬 {n}. RAUNDS!', {n: S.rb.n}) + (S.rb.x > 1 ? ' · ×' + S.rb.x : '')}),
-        s ? h('div',{class:'muted',text:t('Sāk: {name} – vismazāk punktu 🎯', {name: s.name})}) : null,
+        s ? h('div',{class:'muted',text:t('Sāk: {name} – vismazāk punktu 🎯', {name: teamLabel(s)})}) : null,
         h('div',{class:'big'}, h('button',{class:'gold', onclick:()=>ctl('board')},t('Sākt raundu →'))),
         h('button',{onclick:()=>ctl('back')},t('← Atpakaļ uz tabulu'))];
     } else if (S.draw){
       const w = S.draw.winner!=null ? T[S.draw.winner] : null;
-      body = [h('div',{class:'q',text: w ? t('🎉 Pirmo jautājumu izvēlas un pirmie atbild: {name}', {name: w.name}) : t('Izloze…') + ' ' + S.draw.n}),
+      body = [h('div',{class:'q',text: w ? t('🎉 Pirmo jautājumu izvēlas un pirmie atbild: {name}', {name: teamLabel(w)}) : t('Izloze…') + ' ' + S.draw.n}),
         w ? h('div',{class:'big'}, h('button',{class:'gold', onclick:()=>ctl('board')},t('Uz tabulu →'))) : null];
     } else if (S.tb && S.tb.hug){
-      body = [h('div',{class:'q',text:t('🤗 Paliek neizšķirts: {list}', {list: S.tb.teams.map(i=>T[i].name).join(', ')})}),
+      body = [h('div',{class:'q',text:t('🤗 Paliek neizšķirts: {list}', {list: S.tb.teams.map(i=>teamLabel(T[i])).join(', ')})}),
         h('div',{class:'big'}, h('button',{class:'gold', onclick:()=>ctl('board')},t('Uz rezultātiem →')))];
     } else if (S.tb && S.tb.intro){
-      body = [h('div',{class:'q',text:t('⚔️ Neizšķirts: {list}', {list: S.tb.teams.map(i=>T[i].name).join(', ')})}),
+      body = [h('div',{class:'q',text:t('⚔️ Neizšķirts: {list}', {list: S.tb.teams.map(i=>teamLabel(T[i])).join(', ')})}),
         h('div',{class:'muted',text:t('Izšķirošais jautājums {n}/{of} – sāksies pats pēc dažām sekundēm.', {n: S.tb.n, of: S.tb.of})}),
         h('div',{class:'big'}, h('button',{class:'gold', onclick:()=>ctl('board')},t('Sākt jautājumu →')))];
     } else if (S.phase==='board'){
@@ -111,7 +111,7 @@ export function remoteMain(hostId, key, local){
       });
       const roundDone = S.cats.every(c=>c.vals.every(v=>v.used));
       body=[S.round ? h('div',{class:'muted',text: t('{n}. raunds', {n: S.round.n}) + ' / ' + S.round.of + (S.round.x > 1 ? ' · ×' + S.round.x : '')}) : null,
-        h('div',{class:'q',text: S.over ? '🏁 ' + t('Visi jautājumi izspēlēti') : T[S.chooser] ? t('Izvēlas: {name}', {name: T[S.chooser].name}) : t('Komandas vēl nav pieteikušās')}), grid,
+        h('div',{class:'q',text: S.over ? '🏁 ' + t('Visi jautājumi izspēlēti') : T[S.chooser] ? t('Izvēlas: {name}', {name: teamLabel(T[S.chooser])}) : t('Komandas vēl nav pieteikušās')}), grid,
         S.canUndo ? h('button',{onclick:()=>ctl('undo'), title:t('Atsaukt pēdējo ✓ / ✗ (U)')},t('↶ Atsaukt')) : null,
         S.canNext ? h('button',{class: roundDone ? 'gold' : '', onclick:()=>{ if (roundDone || confirm(t('Pabeigt šo raundu un sākt nākamo? Neizspēlētie jautājumi paliks neizspēlēti.'))) ctl('next'); }},t('⏭ Nākamais raunds')) : null,
         T.length ? h('button',{class: S.over ? 'gold' : '', onclick:()=>{ if (confirm(t('Beigt spēli un rādīt rezultātus?'))) ctl('final'); }},t('🏆 Rādīt rezultātus')) : null];
@@ -119,7 +119,7 @@ export function remoteMain(hostId, key, local){
       let st='';
       if (S.phase==='reading') st=t('Pogas vēl bloķētas…');
       else if (S.phase==='open') st=t('Pogas atvērtas – gaida spiedienu');
-      else if (S.phase==='answering') st=t(S.bonus ? 'Atbild: {name} (izlozes balva)' : 'Atbild: {name}', {name: T[S.answering].name});
+      else if (S.phase==='answering') st=t(S.bonus ? 'Atbild: {name} (izlozes balva)' : 'Atbild: {name}', {name: teamLabel(T[S.answering])});
       else st=t('Atbilde parādīta');
       body=[
         h('div',{class:'muted',text: S.tbq ? '⚔️ ' + t('Izšķirošais jautājums {n}/{of}', {n: S.tbq[0], of: S.tbq[1]}) : `${S.cat} · ${S.val}` + (S.double ? ' ×2 💣' : '')}),
@@ -128,7 +128,7 @@ export function remoteMain(hostId, key, local){
         h('div',{class:'a',text:'✓ '+S.a}),
         h('div',{class:'q', style:S.phase==='answering'?'color:'+T[S.answering].color:'', text:st}),
         S.phase==='answering' && S.clock ? countdownEl(S.clock.end - Date.now(), S.clock.total, t('⏰ Laiks!')) : null,
-        S.order.length ? h('div',{class:'muted',text:S.order.map((o,n)=>`${n+1}. ${T[o.team].name} ${buzzTime(S.order, n)}`).join('  ·  ')}) : null,
+        S.order.length ? h('div',{class:'muted',text:S.order.map((o,n)=>`${n+1}. ${teamLabel(T[o.team])} ${buzzTime(S.order, n)}`).join('  ·  ')}) : null,
         h('div',{class:'big'},
           h('button',{class:'ok', disabled:S.phase!=='answering', onclick:()=>ctl('ok')},t('✓ Pareizi')),
           h('button',{class:'bad', disabled:S.phase!=='answering', onclick:()=>ctl('bad')},t('✗ Nepareizi'))),

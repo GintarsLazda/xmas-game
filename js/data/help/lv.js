@@ -33,10 +33,10 @@ export default c => [
   {id:'pievienoties', title:'Komandu pievienošanās', blocks:[
     {ol:['Iestatījumos (vai spēlē ar pogu „📱 Pievienoties”) redzams QR kods komandām.',
          'Katra komanda ar telefona kameru noskenē QR kodu – atveras spēles lapa. Ja kamera kodu neatver: telefonā atver kurszina.lv → „▶ Sākt spēli” → „📷 Esmu dalībnieks” un pavērs kameru pret kodu.',
-         'Komanda ieraksta savu nosaukumu (līdz ' + c.maxName + ' simboliem, nosaukumiem jābūt atšķirīgiem) un spiež „Gatavi!”.',
+         'Komanda ieraksta savu nosaukumu (līdz ' + c.maxName + ' simboliem, nosaukumiem jābūt atšķirīgiem), izvēlas savu emocijzīmi (🦊 🐼 🚀 …, katrai komandai citu) un spiež „Gatavi!”. Emocijzīme redzama uz TV pie komandas nosaukuma.',
          'Uz ekrāna komanda parādās sarakstā ar atzīmi „gatavi, gaida”. Telefonā redzams „Jūs esat pieteikušies! Gaidiet, kamēr vadītājs sāk spēli…”.']},
     {ul:['Ja telefons nejauši aizveras vai pārlādējas, atver to pašu lapu vēlreiz – komanda pievienosies atpakaļ pati, nosaukums nav jāraksta.',
-         'Nosaukumu var mainīt telefonā ar „Mainīt nosaukumu”. Vadītājs Iestatījumos var mainīt nosaukumu, krāsu, punktus vai noņemt komandu.',
+         'Nosaukumu un emocijzīmi var mainīt telefonā ar „Mainīt nosaukumu vai emocijzīmi”. Vadītājs Iestatījumos var mainīt nosaukumu, krāsu, punktus vai noņemt komandu.',
          'Komanda var pievienoties arī spēles laikā – vadītājs nospiež „📱 Pievienoties”, lai atkal parādītu QR kodu.']},
     {tip:'Neskenējiet QR kodu sadaļā „Vadītāja pults” – tas ir tikai vadītājam un rāda pareizās atbildes. Komandu kods ir pie uzraksta „📱 Komandām: noskenējiet šo QR kodu”.'},
   ]},

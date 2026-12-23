@@ -13,7 +13,7 @@ import { joinEl } from './join.js';
 import { drawEl, finaleEl, tiebreakEl, roundEl } from './show.js';
 import { tiebreakQuestions } from '../tiebreak.js';
 import { t } from '../../lib/i18n.js';
-import { buzzTime } from '../../lib/util.js';
+import { buzzTime, teamLabel } from '../../lib/util.js';
 
 export function renderGame(){
   const G = st.G;
@@ -123,7 +123,7 @@ function scoresEl(){
   return h('div', {class:'scores'}, H.teams.map((tm, i) =>
     h('div', {class:'team' + (picking(i) ? ' chooser' : ''), style:'--c:' + tm.color},
       picking(i) ? h('div', {class:'badge', text:t('Izvēlas')}) : null,
-      h('div', {class:'n'}, h('span', {class:'dot ' + (isOnline(tm) ? 'on' : 'off'), title: isOnline(tm) ? t('Telefons pievienots') : t('Nav pievienots')}), tm.name),
+      h('div', {class:'n'}, h('span', {class:'dot ' + (isOnline(tm) ? 'on' : 'off'), title: isOnline(tm) ? t('Telefons pievienots') : t('Nav pievienots')}), teamLabel(tm)),
       h('div', {class:'s', text:String(H.scores[i] || 0)}))));
 }
 
@@ -150,19 +150,19 @@ function questionEl(){
   } else if (G.phase === 'answering'){
     const a = T[G.answering];
     const clock = answerClock();
-    status = [h('div', {class:'qstatus', style:'color:' + a.color, text:t('Atbild: {name}', {name: a.name})}),
+    status = [h('div', {class:'qstatus', style:'color:' + a.color, text:t('Atbild: {name}', {name: teamLabel(a)})}),
       G.bonus ? h('div', {class:'qstatus muted', style:'font-size:.55em', text:t('🎉 Izlozes balva: pirmais jautājums – pirmie atbild jūs')}) : null,
       clock ? countdownEl(clock.left, clock.total, t('⏰ Laiks!')) : null];
   } else {
     status = [
       G.result && G.result.ok ? h('div', {class:'qstatus', style:'color:var(--ok)',
-        text: G.tb != null ? '🏆 ' + t('{name} uzvar!', {name: T[G.result.team].name}) : `✓ ${T[G.result.team].name} +${qPoints()}`}) : null,
+        text: G.tb != null ? '🏆 ' + t('{name} uzvar!', {name: teamLabel(T[G.result.team])}) : `✓ ${teamLabel(T[G.result.team])} +${qPoints()}`}) : null,
       h('div', {class:'qanswer', text:t('Atbilde: {a}', {a: q[2]})})];
   }
   const order = h('div', {class:'order'},
-    [...G.blocked].filter(i => !G.order.some(o => o.team === i)).map(i => h('span', {class:'x', style:'--c:' + T[i].color, text:T[i].name})),
+    [...G.blocked].filter(i => !G.order.some(o => o.team === i)).map(i => h('span', {class:'x', style:'--c:' + T[i].color, text:teamLabel(T[i])})),
     G.order.map((o, n) => h('span', {class: n === 0 && G.phase === 'answering' ? 'first' : '', style:'--c:' + T[o.team].color,
-      text:`${n + 1}. ${T[o.team].name} ${buzzTime(G.order, n)}`})));
+      text:`${n + 1}. ${teamLabel(T[o.team])} ${buzzTime(G.order, n)}`})));
   // ja vadītāja logs atvērts, vadības pogas skatītājiem nerāda
   const hideCtrls = presenterOn();
   const ctrls = hideCtrls ? null : h('div', {class:'ctrls'},
@@ -176,7 +176,7 @@ function questionEl(){
       t(G.tb != null ? (G.phase === 'reveal' ? 'Tālāk →' : 'Izlaist') : G.phase === 'reveal' ? 'Uz tabulu →' : 'Atcelt')));
   return h('div', {class:'qwrap' + (m ? ' media' : '')},
     h('div', {class:'qmeta', text: G.tb != null
-      ? '⚔️ ' + t('Izšķirošais jautājums {n}/{of} · spēlē: {list}', {n: G.tb + 1, of: tiebreakQuestions().length, list: st.tb.teams.map(i => T[i].name).join(', ')})
+      ? '⚔️ ' + t('Izšķirošais jautājums {n}/{of} · spēlē: {list}', {n: G.tb + 1, of: tiebreakQuestions().length, list: st.tb.teams.map(i => teamLabel(T[i])).join(', ')})
       : `${H.cats[G.c].name} · ${q[0]}` + (G.double ? ' ×2 💣' : '')}),
     String(q[1] ?? '').trim() ? h('div', {class:'qtext', text:q[1]}) : null,
     mediaEl(m),

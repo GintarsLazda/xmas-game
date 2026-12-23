@@ -32,10 +32,10 @@ export default c => [
   {id:'pievienoties', title:'Teams joining', blocks:[
     {ol:['In Settings (or in the game with the “📱 Join” button) there is a QR code for the teams.',
          'Each team scans the QR code with a phone camera – the game page opens. If the camera does not open the code: on the phone open kurszina.lv → “▶ Start the game” → “📷 I’m a player” and point the camera at the code.',
-         'The team types its name (up to ' + c.maxName + ' characters, names must be different) and presses “Ready!”.',
+         'The team types its name (up to ' + c.maxName + ' characters, names must be different), picks its emoji (🦊 🐼 🚀 …, a different one for each team) and presses “Ready!”. The emoji is shown on the TV next to the team name.',
          'The team appears in the list on the screen marked “ready, waiting”. The phone shows “You\'re in! Wait for the host to start the game…”.']},
     {ul:['If a phone closes or reloads by accident, open the same page again – the team rejoins by itself, no need to retype the name.',
-         'The name can be changed on the phone with “Change name”. In Settings the host can change a team’s name, colour, points or remove it.',
+         'The name and emoji can be changed on the phone with “Change name or emoji”. In Settings the host can change a team’s name, colour, points or remove it.',
          'A team can join during the game too – the host presses “📱 Join” to show the QR code again.']},
     {tip:'Don’t scan the QR code in the “Host remote” section – it is only for the host and shows the correct answers. The teams’ code is next to “📱 Teams: scan this QR code”.'},
   ]},

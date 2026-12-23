@@ -103,7 +103,7 @@ export default {
   'Sākt spēli': 'Начать игру',
   'Komanda? Noskenē QR kodu uz lielā ekrāna.': 'Вы в команде? Отсканируйте QR-код на большом экране.',
   'Lasiet jautājumu': 'Читайте вопрос',
-  'Mainīt nosaukumu': 'Изменить название',
+  'Mainīt nosaukumu vai emocijzīmi': 'Изменить название или эмодзи',
   'Nav interneta savienojuma…': 'Нет подключения к интернету…',
   'Nav pievienots': 'Не подключён',
   'Nav savienojuma ar serveri – mēģina vēlreiz…': 'Нет связи с сервером – пробуем снова…',
@@ -351,4 +351,6 @@ export default {
   '⏭ Nākamais raunds': '⏭ Следующий раунд',
   '🎬 {n}. RAUNDS!': '🎬 {n}-Й РАУНД!',
   '🎯 Jūs sākat – izvēlieties pirmo jautājumu!': '🎯 Вы начинаете – выберите первый вопрос!',
+  'Šī emocijzīme jau ir citai komandai – izvēlieties citu': 'Этот эмодзи уже у другой команды – выберите другой',
+  'Jūsu emocijzīme:': 'Ваш эмодзи:',
 };

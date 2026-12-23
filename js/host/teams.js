@@ -1,5 +1,5 @@
 /* Komandu pieteikšanās no telefoniem, noņemšana un jauna spēle */
-import { H, st, save, teamIdx, freeColor, syncScores, resetQuestion } from './state.js';
+import { H, st, save, teamIdx, freeColor, freeEmoji, syncScores, resetQuestion } from './state.js';
 import { buzzerBeep } from './audio.js';
 import { broadcast, changeRemoteKey } from './network.js';
 import { refresh } from './render.js';
@@ -7,7 +7,7 @@ import { endDraw } from './draw.js';
 import { endFinale } from './finale.js';
 import { cancelTiebreak } from './tiebreak.js';
 import { cleanName } from '../lib/util.js';
-import { MAX_TEAMS, MAX_NAME } from '../config.js';
+import { MAX_TEAMS, MAX_NAME, TEAM_EMOJI } from '../config.js';
 import { tk } from '../lib/i18n.js';
 
 /**
@@ -19,17 +19,25 @@ export function joinTeam(d){
   if (!id) return {status: 'invalid'};
   const name = cleanName(d.name, MAX_NAME);
   const taken = skip => H.teams.some((t, j) => j !== skip && t.name.toLowerCase() === name.toLowerCase());
+  const emoji = TEAM_EMOJI.includes(d.emoji) ? d.emoji : null;   // cita – ignorē (jaunai komandai – nejauša brīvā)
+  const emojiTaken = skip => !!emoji && H.teams.some((t, j) => j !== skip && t.emoji === emoji);
+  const EMOJI_TAKEN = tk('Šī emocijzīme jau ir citai komandai – izvēlieties citu');
   const i = teamIdx(id);
   if (i < 0){
     if (d.re) return {status: 'unknown'};
     if (!name) return {status: 'error', msg: tk('Ievadiet komandas nosaukumu')};
     if (H.teams.length >= MAX_TEAMS) return {status: 'error', msg: tk('Komandu skaits ir pilns ({n})'), vars: {n: MAX_TEAMS}};
     if (taken(-1)) return {status: 'error', msg: tk('Šāds nosaukums jau ir – izvēlieties citu')};
-    H.teams.push({id, name, color: freeColor()}); syncScores(); save();
+    if (emojiTaken(-1)) return {status: 'error', msg: EMOJI_TAKEN};
+    H.teams.push({id, name, color: freeColor(), emoji: emoji || freeEmoji()}); syncScores(); save();
     buzzerBeep(H.teams.length - 1);   // vadītājs dzird, ka pievienojās jauna komanda
-  } else if (!d.re && name && name !== H.teams[i].name){
-    if (taken(i)) return {status: 'error', msg: tk('Šāds nosaukums jau ir – izvēlieties citu')};
-    H.teams[i].name = name; save();
+  } else if (!d.re){                // „Mainīt” telefonā: nosaukums un / vai emocijzīme
+    const tm = H.teams[i], newName = name && name !== tm.name, newEmoji = emoji && emoji !== tm.emoji;
+    if (newName && taken(i)) return {status: 'error', msg: tk('Šāds nosaukums jau ir – izvēlieties citu')};
+    if (newEmoji && emojiTaken(i)) return {status: 'error', msg: EMOJI_TAKEN};
+    if (newName) tm.name = name;
+    if (newEmoji) tm.emoji = emoji;
+    if (newName || newEmoji) save();
   }
   return {status: 'ok', id};
 }

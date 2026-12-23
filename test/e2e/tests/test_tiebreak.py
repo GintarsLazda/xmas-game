@@ -27,10 +27,10 @@ def test_tiebreak_decides_the_champion(game):
     game.remote.start_question()
     rukis.buzz_in()
     game.remote.correct()
-    expect(host.text('🏆 Rūķi uzvar!')).to_be_visible()
+    expect(host.text('🏆 🦊 Rūķi uzvar!')).to_be_visible()
     host.shot('s_tie_win')
 
     game.remote.next()
-    expect(host.show.champions).to_have_text(['Rūķi'])
+    expect(host.show.champions).to_have_text(['🦊 Rūķi'])
     expect(briezi.text('2. vieta')).to_be_visible()
     host.shot('s_tie_champ')

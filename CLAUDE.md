@@ -77,7 +77,7 @@ Cikliskie importi starp `host/*` moduļiem ir apzināti: funkcijas tiek sauktas 
   Izņēmums: datorā, kura pārlūkā jau ir `xmasHost_v1` (vadītāja dators), atveras vadītāja režīms. Telefonā / planšetē (`pointer: coarse`)
   tukšā adrese vienmēr rāda sākumlapu – vienreiz izvēlēts „Vadīšu spēli šajā telefonā” neiesprūst (spēle saglabājas, „Vadīšu” to turpina).
 - `index.html?host` → **TV / vadītājs** (`hostMain`). Glabā stāvokli `localStorage` atslēgā `xmasHost_v1`
-  (komandas `{id, name, color}`, punkti, jautājumi, izspēlētie jautājumi, `peerId`, pults `key`).
+  (komandas `{id, name, color, emoji}`, punkti, jautājumi, izspēlētie jautājumi, `peerId`, pults `key`).
   Komandas netiek iestatītas iepriekš: tās izveidojas, kad telefons piesakās ar nosaukumu (max 8, nosaukumi unikāli).
   QR logā „← Atpakaļ” / Esc (`backFromJoin`): pirms izlozes → iestatījumi (valoda, izskats), spēles laikā → tabula.
 - `index.html?join=<peerId>` → **komandas telefons** (`playerMain`). Ievada nosaukumu → „Gatavi!” → gaida spēles sākumu (`started`) → poga.
@@ -93,7 +93,7 @@ Cikliskie importi starp `host/*` moduļiem ir apzināti: funkcijas tiek sauktas 
 
 ## Tīkls
 TV dators ir PeerJS "serveris" ar fiksētu ID `lvxmas-xxxxxxxx`. Telefoni ar to savienojas caur WebRTC DataChannel.
-- Telefons → TV: `{t:'join', id, name, re?}` (atbilde kļūdas gadījumā `{t:'err', msg, vars?}` – `msg` ir latviskā atslēga, telefons to tulko), `{t:'buzz'}`, `{t:'remote', k}`,
+- Telefons → TV: `{t:'join', id, name, emoji?, re?}` (`emoji` – tikai no `TEAM_EMOJI` config.js, katrai komandai cita; citādi TV izvēlas brīvu; uz TV / telefoniem / pultī `teamLabel(tm)` = „🦊 Rūķi”) (atbilde kļūdas gadījumā `{t:'err', msg, vars?}` – `msg` ir latviskā atslēga, telefons to tulko), `{t:'buzz'}`, `{t:'remote', k}`,
   `{t:'ctl', a:'open'|'ok'|'bad'|'reveal'|'undo'|'board'|'unlock'|'final'|'music'|'replay'|'next'|'back', c?, r?}` ('open' tikai, kad TV rāda spēli, nevis iestatījumus / QR logu, un tikai pašreizējā raunda tēmai)
 - TV → telefons: `{t:'state', me, started, ...}` (pilns publiskais stāvoklis; `me` = šī telefona komandas indekss; `clock` – atbildes taimeris; `test` – pogu pārbaude), pultij `{t:'host', ...}` (ar jautājumu, atbildi, tabulu un `canUndo`).
   Vadītāja logam caur BroadcastChannel: tas pats `host` stāvoklis; `hello`/`ping`/`bye` → TV, `alive`/`hostHere` → logam.

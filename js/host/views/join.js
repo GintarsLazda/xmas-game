@@ -5,6 +5,7 @@ import { testRow } from './setup.js';
 import { joinUrl } from '../links.js';
 import { closeJoin, backFromJoin } from '../render.js';
 import { t } from '../../lib/i18n.js';
+import { teamLabel } from '../../lib/util.js';
 
 export function joinEl(){
   const url = joinUrl();
@@ -12,7 +13,7 @@ export function joinEl(){
     h('h2', {text:t('Komandas ({n})', {n: H.teams.length})}),
     H.teams.length
       ? H.teams.map(tm => h('div', {style:'--c:' + tm.color},
-          (st.btnTest ? (st.btnTest.pressed.has(tm.id) ? '🔔 ' : '… ') : isOnline(tm) ? '✅ ' : '⚪ ') + tm.name + ' ',
+          (st.btnTest ? (st.btnTest.pressed.has(tm.id) ? '🔔 ' : '… ') : isOnline(tm) ? '✅ ' : '⚪ ') + teamLabel(tm) + ' ',
           h('span', {class:'st', text: isOnline(tm) ? t('– gatavi, gaida') : t('– nav savienojuma')})))
       : h('div', {class:'muted', style:'border:0;background:none', text:t('Vēl neviena komanda nav pieteikusies…')}));
   return h('div', {class:'overlay'}, h('div', {style:'display:flex;flex-direction:column;align-items:center;gap:18px'},

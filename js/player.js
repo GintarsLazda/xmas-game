@@ -1,11 +1,11 @@
 /* Komandas telefons (?join=<peerId>): nosaukums → „Gatavi!” → gaida sākumu → liela poga */
 import { h, mount, countdownEl, stampClock } from './lib/dom.js';
 import { lsGet, lsSet } from './lib/storage.js';
-import { rand, medal, cleanName, vibrate, helpUrl, buzzTime } from './lib/util.js';
+import { rand, medal, cleanName, vibrate, helpUrl, buzzTime, teamLabel } from './lib/util.js';
 import { awardText } from './lib/awards.js';
 import { makeClient } from './net/peer.js';
 import { applyTheme, brandEl, isXmas } from './lib/theme.js';
-import { STORAGE, MAX_NAME, TIMING } from './config.js';
+import { STORAGE, MAX_NAME, TIMING, TEAM_EMOJI } from './config.js';
 import { t, tk, onLangChange, langSwitch } from './lib/i18n.js';
 
 const DRAW_TITLE = tk('Un komanda, kura uzsāks spēli šovakar, būūūūsss…');
@@ -14,12 +14,13 @@ export function playerMain(hostId){
   // telefons atceras savu komandu (id + nosaukums), lai pēc pārlādes pievienotos atpakaļ
   const KEY = STORAGE.team(hostId);
   const stored = lsGet(KEY, null);
-  const ident = { id: (stored && stored.id) || rand(12), name: (stored && stored.name) || '' };
+  const ident = { id: (stored && stored.id) || rand(12), name: (stored && stored.name) || '', emoji: (stored && stored.emoji) || '' };
   const saveIdent = () => lsSet(KEY, ident);
   saveIdent();
 
   let S = null, online=false, status=tk('Savienojas…');
   let myTeam = null, editing = false, joining = false, pendingName = '', joinErr = '', joinTimer = null, draft = null;
+  let pick = null, pendingEmoji = null;   // formā izvēlētā emocijzīme; tā, ko nosūtīja TV
   let rejoinUntil = 0;   // pēc pārlādes / atkārtota savienojuma brīdi gaida, kamēr TV atpazīst komandu (formu nerāda)
   let pressedKey = null, earlyUntil = 0, earlyQid = null, penaltyQid = null, lastAnswering = null;
   const inPenalty = () => S && S.phase==='open' && S.qid===penaltyQid && Date.now()<earlyUntil;
@@ -27,7 +28,7 @@ export function playerMain(hostId){
   let screen = null, form = null, wonDraw = false, finBuzz = '';
 
   const client = makeClient(hostId,
-    c => { online=true; if (ident.name){ rejoinUntil = Date.now() + 3000; setTimeout(render, 3100); c.send({t:'join', id:ident.id, name:ident.name, re:true}); } render(); },
+    c => { online=true; if (ident.name){ rejoinUntil = Date.now() + 3000; setTimeout(render, 3100); c.send({t:'join', id:ident.id, name:ident.name, emoji:ident.emoji, re:true}); } render(); },
     d => {
       if (!d) return;
       if (d.t==='state'){ S=d; stampClock(S); applyTheme(S.theme); onState(); render(); }
@@ -40,8 +41,8 @@ export function playerMain(hostId){
     myTeam = mine ? S.me : null;
     if (mine) rejoinUntil = 0;
     if (mine){
-      if (joining && mine.name.toLowerCase()===pendingName.toLowerCase()){ joining=false; editing=false; joinErr=''; draft=null; clearTimeout(joinTimer); }
-      if (ident.name !== mine.name){ ident.name = mine.name; saveIdent(); }
+      if (joining && mine.name.toLowerCase()===pendingName.toLowerCase() && (!pendingEmoji || mine.emoji===pendingEmoji)){ joining=false; editing=false; joinErr=''; draft=null; pick=null; clearTimeout(joinTimer); }
+      if (ident.name !== mine.name || ident.emoji !== (mine.emoji || '')){ ident.name = mine.name; ident.emoji = mine.emoji || ''; saveIdent(); }
     }
     if (S.phase!=='open') pressedKey = (S.phase==='answering' && pressedKey) ? pressedKey : null;
     // TV ignorē spiedienus 1 s pēc pogu atvēršanas, ja komanda spieda par agru – rādām to arī telefonā
@@ -68,8 +69,8 @@ export function playerMain(hostId){
     const name = cleanName(form.inp.value, MAX_NAME);
     if (!name){ joinErr=t('Ievadiet komandas nosaukumu'); render(); return; }
     if (joining) return;
-    pendingName = name; joinErr = '';
-    if (!client.send({t:'join', id:ident.id, name})){ joinErr=t('Nav savienojuma – mēģiniet vēlreiz'); render(); return; }
+    pendingName = name; pendingEmoji = pick; joinErr = '';
+    if (!client.send({t:'join', id:ident.id, name, emoji:pick})){ joinErr=t('Nav savienojuma – mēģiniet vēlreiz'); render(); return; }
     joining = true; keepAwake();
     clearTimeout(joinTimer);
     joinTimer = setTimeout(()=>{ if (joining){ joining=false; joinErr=t('Neizdevās pievienoties – mēģiniet vēlreiz'); render(); } }, 6000);
@@ -81,17 +82,25 @@ export function playerMain(hostId){
     inp.addEventListener('keydown', e=>{ if (e.key==='Enter'){ e.preventDefault(); submit(); } });
     const btn = h('button',{class:'gold', onclick:submit}, t('Gatavi!'));
     const err = h('div',{class:'err'});
-    const cancel = h('button',{class:'link', onclick:()=>{ editing=false; joinErr=''; draft=null; render(); }}, t('Atcelt'));
-    form = {inp, btn, err, cancel};
+    const cancel = h('button',{class:'link', onclick:()=>{ editing=false; joinErr=''; draft=null; pick=null; render(); }}, t('Atcelt'));
+    const mine = myTeam!=null ? S.teams[myTeam] : null;
+    if (!pick) pick = (mine && mine.emoji) || (!takenEmoji().has(ident.emoji) && ident.emoji) || randomFreeEmoji();
+    const emo = TEAM_EMOJI.map(e => h('button',{type:'button', class:'emo', 'aria-label':e, onclick:()=>{ pick=e; render(); }}, e));
+    form = {inp, btn, err, cancel, emo};
     return h('div',{class:'ph', style:'justify-content:flex-start;gap:18px'},
       h('div',{style:'margin-top:24px'}, brandEl('40px')),
       h('div',{class:'msg',text:t('Ievadiet savas komandas nosaukumu')}),
-      h('div',{class:'joinform'}, inp, btn, err),
+      h('div',{class:'joinform'}, inp,
+        h('div',{class:'muted',text:t('Jūsu emocijzīme:')}), h('div',{class:'emogrid'}, emo),
+        btn, err),
       cancel,
       h('a',{class:'helplink', href: helpUrl(S && S.theme), target:'_blank', rel:'opener'}, t('📖 Kā spēlēt?')),
       langSwitch());
   }
   function show(name, node){ screen = name; mount(node); }
+  /** Emocijzīmes, kas jau ir citām komandām (savu drīkst paturēt) */
+  function takenEmoji(){ return new Set(((S && S.teams) || []).filter((x, i) => i!==myTeam).map(x => x.emoji).filter(Boolean)); }
+  function randomFreeEmoji(){ const taken = takenEmoji(), free = TEAM_EMOJI.filter(e => !taken.has(e)); return free[Math.floor(Math.random() * free.length)] || TEAM_EMOJI[0]; }
   /** Rezultātos: šīs komandas apbalvojumi (tie, kas uz TV jau parādīti) */
   function myAwards(F){
     const mine = (F.awards || []).filter(a=>a.teams.includes(myTeam)).map(awardText);
@@ -129,15 +138,18 @@ export function playerMain(hostId){
       form.inp.disabled = joining;
       form.err.textContent = joinErr;
       form.cancel.classList.toggle('hidden', !(editing && myTeam!=null));
+      const taken = takenEmoji();
+      if (taken.has(pick)) pick = randomFreeEmoji();   // kāda cita komanda to tikko paņēma
+      form.emo.forEach(b => { const e = b.textContent; b.disabled = joining || taken.has(e); b.classList.toggle('sel', e===pick); b.setAttribute('aria-pressed', e===pick ? 'true' : 'false'); });
       return;
     }
     const me=myTeam, tm=S.teams[me];
-    const rename = h('button',{class:'link', onclick:()=>{ editing=true; joinErr=''; draft=tm.name; render(); }},t('Mainīt nosaukumu'));
+    const rename = h('button',{class:'link', onclick:()=>{ editing=true; joinErr=''; draft=tm.name; pick=tm.emoji || null; render(); }},t('Mainīt nosaukumu vai emocijzīmi'));
     if (!S.started && S.test){
       // pogu pārbaude pirms spēles: nospiediet – TV parādās 🔔
       const ok = S.test.includes(me);
       show('test', h('div',{class:'ph'},
-        h('div',{class:'hdr'}, h('span',{style:'color:'+tm.color,text:tm.name})),
+        h('div',{class:'hdr'}, h('span',{style:'color:'+tm.color,text:teamLabel(tm)})),
         h('div',{class:'msg',text: ok ? t('Poga strādā! 👍 Gaidiet spēles sākumu…') : t('Pogu pārbaude – nospiediet pogu!')}),
         h('div',{class:'buzz '+(ok ? 'wait' : 'go'), style:'--c:'+tm.color, onpointerdown:testPress, oncontextmenu:e=>e.preventDefault()}, ok ? '✓' : t('SPIED!'))));
       return;
@@ -145,10 +157,10 @@ export function playerMain(hostId){
     if (!S.started){
       show('wait', h('div',{class:'ph', style:'justify-content:center;gap:20px'},
         h('div',{style:'font-size:64px',text:'✅'}),
-        h('h1',{style:'color:'+tm.color+';margin:0',text:tm.name}),
+        h('h1',{style:'color:'+tm.color+';margin:0',text:teamLabel(tm)}),
         h('div',{class:'msg',text:t('Jūs esat pieteikušies!')}),
         h('div',{class:'muted',style:'font-size:18px',text:t('Gaidiet, kamēr vadītājs sāk spēli…')}),
-        h('div',{class:'muted',style:'font-size:15px',text:t('Komandas: {list}', {list: S.teams.map(x=>x.name).join(', ')})}),
+        h('div',{class:'muted',style:'font-size:15px',text:t('Komandas: {list}', {list: S.teams.map(teamLabel).join(', ')})}),
         rename, langSwitch()));
       return;
     }
@@ -160,7 +172,7 @@ export function playerMain(hostId){
       show('final', h('div',{class:'ph', style:'justify-content:center;gap:22px'},
         h('div',{class:'msg',style:'color:var(--accent)',text: F.champ ? t('🎉 Šī vakara čempioni!') : t('Un šī vakara uzvarētāji ir…')}),
         F.champ ? h('div',{class:'drawwin'}, h('div',{class:'party',text:'🏆'}),
-            champs.map(x=> h('div',{class:'wname', style:'--c:'+S.teams[x.i].color, text:S.teams[x.i].name}))) : null,
+            champs.map(x=> h('div',{class:'wname', style:'--c:'+S.teams[x.i].color, text:teamLabel(S.teams[x.i])}))) : null,
         mine ? (row.place===1 && F.champ
                  ? h('div',{class:'msg',text:t('Jūs esat čempioni! 🥳 {n} punkti', {n: row.score})})
                  : h('div',{class:'msg',text: (row.place<=3 ? medal(row.place) + ' ' : '') + t('{p}. vieta – {n} punkti', {p: row.place, n: row.score})}))
@@ -174,7 +186,7 @@ export function playerMain(hostId){
       show('rb', h('div',{class:'ph', style:'justify-content:center;gap:22px'},
         h('div',{class:'msg',style:'color:var(--accent);font-size:34px',text:t('🎬 {n}. RAUNDS!', {n: S.rb.n})}),
         S.rb.x > 1 ? h('div',{class:'msg',text:t('Punkti tagad ×{x}', {x: S.rb.x})}) : null,
-        h('div',{class:'msg',text: S.rb.starter===me ? t('🎯 Jūs sākat – izvēlieties pirmo jautājumu!') : s ? t('Sāk: {name} – vismazāk punktu 🎯', {name: s.name}) : ''})));
+        h('div',{class:'msg',text: S.rb.starter===me ? t('🎯 Jūs sākat – izvēlieties pirmo jautājumu!') : s ? t('Sāk: {name} – vismazāk punktu 🎯', {name: teamLabel(s)}) : ''})));
       return;
     }
     if (S.draw){
@@ -182,14 +194,14 @@ export function playerMain(hostId){
       show('draw', h('div',{class:'ph', style:'justify-content:center;gap:24px'},
         h('div',{class:'msg',style:'color:var(--accent)',text:t(DRAW_TITLE)}),
         w ? h('div',{class:'drawwin', style:'--c:'+w.color},
-              h('div',{class:'party',text: S.draw.winner===me ? '🥳' : isXmas() ? '🎅' : '🎉'}), h('div',{class:'wname',text:w.name}),
+              h('div',{class:'party',text: S.draw.winner===me ? '🥳' : isXmas() ? '🎅' : '🎉'}), h('div',{class:'wname',text:teamLabel(w)}),
               S.draw.winner===me ? h('div',{class:'msg',text:t('Jūs izvēlaties pirmo jautājumu un atbildat uz to pirmie!')}) : null)
           : h('div',{class:'count',text:String(S.draw.n)})));
       return;
     }
     // izšķirošais jautājums: spēlē tikai neizšķirtās komandas
     if (S.tb){
-      const inTb = S.tb.teams.includes(me), names = S.tb.teams.map(i=>S.teams[i].name).join(', ');
+      const inTb = S.tb.teams.includes(me), names = S.tb.teams.map(i=>teamLabel(S.teams[i])).join(', ');
       if (S.tb.hug){
         show('tb', h('div',{class:'ph', style:'justify-content:center;gap:22px'},
           h('div',{style:'font-size:80px',text:'🤗'}),
@@ -226,7 +238,7 @@ export function playerMain(hostId){
       else {
         const pos = S.order.findIndex(o=>o.team===me);
         cls = S.bonus ? 'locked' : ''; label = S.bonus ? '🔒' : pos>0 ? (pos+1)+'.' : '…';
-        msg = t(S.bonus ? 'Atbild: {name} (izlozes balva)' : 'Atbild: {name}', {name: S.teams[S.answering].name});
+        msg = t(S.bonus ? 'Atbild: {name} (izlozes balva)' : 'Atbild: {name}', {name: teamLabel(S.teams[S.answering])});
         if (pos > 0) msg += ' · ' + t('jūs: {gap}', {gap: buzzTime(S.order, pos)});
       }
     }
@@ -235,7 +247,7 @@ export function playerMain(hostId){
     const btn = h('div',{class:'buzz '+cls, style:'--c:'+tm.color, onpointerdown:press, oncontextmenu:e=>e.preventDefault()}, label);
     const clock = S.phase==='answering' && S.answering===me && S.clock ? countdownEl(S.clock.end - Date.now(), S.clock.total, t('⏰ Laiks!')) : null;
     show('buzz', h('div',{class:'ph'},
-      h('div',{class:'hdr'}, h('span',{style:'color:'+tm.color,text:tm.name}), h('span',{class:'sc',text:String(tm.score)})),
+      h('div',{class:'hdr'}, h('span',{style:'color:'+tm.color,text:teamLabel(tm)}), h('span',{class:'sc',text:String(tm.score)})),
       h('div',{class:'msg',text:msg}),
       clock,
       btn,

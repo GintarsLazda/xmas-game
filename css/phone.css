@@ -8,6 +8,10 @@
 .joinform{display:flex;flex-direction:column;gap:12px;width:100%;max-width:420px}
 .joinform input{font-size:24px;padding:14px;text-align:center;width:100%}
 .joinform button{font-size:26px;padding:18px}
+.emogrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}   /* komandas emocijzīme (player.js) */
+.joinform .emogrid button.emo{font-size:26px;line-height:1.2;padding:6px 0;border:2px solid transparent;border-radius:12px;min-width:0}
+.joinform .emogrid button.emo.sel{border-color:var(--accent);background:color-mix(in srgb, var(--accent) 22%, transparent)}
+.joinform .emogrid button.emo:disabled{opacity:.2}
 
 .buzz{width:min(80vw,62vh);aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;
   font-family:var(--font-d);font-size:min(11vw,60px);font-weight:800;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.45);user-select:none;-webkit-user-select:none;touch-action:manipulation;

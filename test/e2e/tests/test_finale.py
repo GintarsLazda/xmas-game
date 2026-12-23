@@ -20,7 +20,7 @@ def test_results_start_with_drumroll_then_champion_and_places(game):
     expect(host.show.drumroll).to_be_visible()
     expect(host.show.other_places).to_have_count(0)            # vietas netiek atklātas pirms čempiona
     host.shot('s_fin_drum')
-    expect(host.show.champions).to_have_text(['Brieži'])
+    expect(host.show.champions).to_have_text(['🐻 Brieži'])
     expect(host.show.other_places).to_have_count(1)
     expect(game.phone('Rūķi').text('2. vieta')).to_be_visible()
     expect(game.phone('Brieži').text('Jūs esat čempioni')).to_be_visible()
@@ -60,5 +60,5 @@ def test_victory_song_plays_for_the_champion(host, join_party):
 
     game.remote.show_results()
 
-    expect(host.show.champions).to_have_text(['Brieži'])
+    expect(host.show.champions).to_have_text(['🐻 Brieži'])
     expect(game.remote.text('⏸ Mūzika')).to_be_visible()

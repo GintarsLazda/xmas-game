@@ -67,7 +67,7 @@ export function publicState(conn){
     round: roundCount() > 1 ? {n: H.round + 1, of: roundCount(), x: roundMult(H.round)} : null,   // raunds n/no un punktu reizinātājs
     rb: st.rb ? {n: st.rb.round + 1, of: roundCount(), x: roundMult(st.rb.round), starter: st.rb.starter} : null,   // starpekrāns pirms raunda
     theme: H.theme || 'neon',                       // izskats – telefoni un vadītāja logs to pārņem
-    teams: H.teams.map((t, i) => ({name: t.name, color: t.color, score: H.scores[i] || 0, online: isOnline(t)})),
+    teams: H.teams.map((t, i) => ({name: t.name, emoji: t.emoji, color: t.color, score: H.scores[i] || 0, online: isOnline(t)})),
     phase: G.phase, order: G.order, blocked: [...G.blocked], answering: G.answering, chooser: H.chooser,
     bonus: G.bonus,                                  // izlozes uzvarētājs atbild pirmais (bez pogas)
     clock: answerClock(),                            // atbildes taimeris {left, total, up} vai null

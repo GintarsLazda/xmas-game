@@ -21,3 +21,4 @@ PHONE = {'width': 390, 'height': 800}
 TIMEOUT_MS = 10_000          # noklusējums darbībām un expect()
 CONNECT_MS = 20_000          # PeerJS savienojums (telefons / pults pievienojas)
 TEAMS = ('Rūķi', 'Brieži')   # komandas, ar kurām spēlē testi
+TEAM_EMOJI = {'Rūķi': '🦊', 'Brieži': '🐻'}   # to emocijzīmes (uz TV „🦊 Rūķi”)

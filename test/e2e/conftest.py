@@ -13,7 +13,7 @@ from pages.phone import PhonePage
 from pages.remote import RemotePage
 from media_files import make_png, make_wav
 from party import Party
-from settings import (CHROME_PATH, CONNECT_MS, FAILURES, HTTP_PORT, LOCALE, PEER_PORT, PHONE, ROOT, TEAMS, TIMEOUT_MS, TV)
+from settings import (CHROME_PATH, CONNECT_MS, FAILURES, HTTP_PORT, LOCALE, PEER_PORT, PHONE, ROOT, TEAM_EMOJI, TEAMS, TIMEOUT_MS, TV)
 
 expect.set_options(timeout=TIMEOUT_MS)
 
@@ -138,7 +138,7 @@ def join_party(devices):
         host.join.expect_visible()
         party = Party(host)
         for i, name in enumerate(teams):
-            party.phones.append(PhonePage(devices.open(f'phone{i}', phone=True)).open(host.peer_id).join(name))
+            party.phones.append(PhonePage(devices.open(f'phone{i}', phone=True)).open(host.peer_id).join(name, TEAM_EMOJI.get(name)))
         if remote:
             party.remote = RemotePage(devices.open('remote', phone=True)).open(host.peer_id, host.remote_key)
         host.join.expect_ready(*teams)
