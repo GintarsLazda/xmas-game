@@ -8,14 +8,14 @@ Valodas: latviešu, angļu, krievu – katra ierīce izvēlas savu (pārslēgs L
 Pilna instrukcija spēlētājiem un vadītājam: `…/?help` (saite **📖 Instrukcija** sākumlapā, telefonā un Iestatījumos).
 
 ## Palaišana
-1. Publicē repo ar GitHub Pages (Settings → Pages → `main` / root).
-2. Datorā, kas pieslēgts TV, atver `https://kurszina.lv` (vai savu kopiju `https://<lietotājs>.github.io/<repo>/`) un spied **▶ Sākt spēli** (tas pats, kas `…/?host`). Nākamreiz tajā pašā pārlūkā spēle atveras uzreiz. Jautājumi glabājas tikai šī datora pārlūkā – telefons, kas nospiež pogu, redz tikai savus piemēra jautājumus.
-3. Iestatījumos sagatavo jautājumus (max 6 tēmas, vienā tēmā max 5) un izšķirošos jautājumus, tad spied **▶ Uz spēli**.
+1. Datorā, kas pieslēgts TV, atver `https://kurszina.lv` un spied **▶ Sākt spēli** (tas pats, kas `…/?host`). Nākamreiz tajā pašā pārlūkā spēle atveras uzreiz. Jautājumi glabājas tikai šī datora pārlūkā – cita ierīce, kas nospiež pogu, redz tikai savus piemēra jautājumus.
+   Telefonā / planšetē „▶ Sākt spēli” piedāvā izvēli: **📷 Esmu dalībnieks** (QR kodu skenē kamera lapā) vai **🎮 Vadīšu spēli šajā telefonā**; tur sākumlapa rādās vienmēr.
+2. Iestatījumos sagatavo jautājumus (max 6 tēmas raundā, vienā tēmā max 5) un izšķirošos jautājumus, tad spied **▶ Uz spēli**.
    Spēle pārbauda, vai nekas nav aizmirsts (jautājumi bez atbildēm, tukšas tēmas, izšķirošie jautājumi, tikai 1 komanda), un parāda sarakstu: **← Labot** vai **Sākt tik un tā →**.
-4. Komandas noskenē QR kodu, telefonā ievada savu komandas nosaukumu un spiež **Gatavi!**. Uz ekrāna redzams, kuras komandas ir pieteikušās un gaida. Kad visi ir klāt, spied **Aiziet!** – izloze nosaka, kura komanda sāk.
-5. Vadītāja pults QR kods ir Iestatījumos (tavam telefonam). Katrai jaunai spēlei tas mainās; „🔄 Mainīt pults kodu” – ja kods nonācis pie citiem.
-6. Pirms sākuma: **🔔 Pārbaudīt pogas** (katra komanda nospiež pogu telefonā – uz TV iedegas 🔔) un **🔊 Pārbaudīt skaņu** (vai skaņa nāk no TV).
-7. Ja dators ir pieslēgts TV ar HDMI (paplašināts ekrāns): spied **🖥 Vadītāja logs**, spēles logu pārvelc uz TV un ieslēdz pilnekrānu, bet vadītāja logu (ar atbildēm) atstāj datora ekrānā.
+3. Komandas noskenē QR kodu (ar telefona kameru vai kurszina.lv → **▶ Sākt spēli** → **📷 Esmu dalībnieks**), telefonā ievada savu komandas nosaukumu un spiež **Gatavi!**. Uz ekrāna redzams, kuras komandas ir pieteikušās un gaida. Kad visi ir klāt, spied **Aiziet!** – izloze nosaka, kura komanda sāk.
+4. Vadītāja pults QR kods ir Iestatījumos (tavam telefonam). Katrai jaunai spēlei tas mainās; „🔄 Mainīt pults kodu” – ja kods nonācis pie citiem.
+5. Pirms sākuma: **🔔 Pārbaudīt pogas** (katra komanda nospiež pogu telefonā – uz TV iedegas 🔔) un **🔊 Pārbaudīt skaņu** (vai skaņa nāk no TV).
+6. Ja dators ir pieslēgts TV ar HDMI (paplašināts ekrāns): spied **🖥 Vadītāja logs**, spēles logu pārvelc uz TV un ieslēdz pilnekrānu, bet vadītāja logu (ar atbildēm) atstāj datora ekrānā.
 
 ## Spēles laikā
 - **Atbildes taimeris**: pēc pogas nospiešanas skaitās laiks (Iestatījumos „Noteikumi”, noklusējums 10 s, 0 = bez taimera). Kad laiks beidzies – signāls un „⏰ Laiks!”; ✓ / ✗ izlemj vadītājs.
@@ -29,8 +29,8 @@ Pilna instrukcija spēlētājiem un vadītājam: `…/?help` (saite **📖 Instr
 - Datora ekrāns spēles laikā neaizmieg. Ja jautājumi mainīti, Iestatījumos atgādina tos **⬇ Saglabāt failā** (tie glabājas tikai pārlūkā).
 
 ## Taustiņi (spēles logā un vadītāja logā)
-Enter / P: pareizi · N / Backspace: nepareizi · A: rādīt atbildi · U: atsaukt pēdējo ✓/✗ · Esc: uz tabulu / atcelt jautājumu · Atstarpe: atvērt pogas uzreiz
-Izlozē un neizšķirtā ekrānos: Enter / Atstarpe – tālāk · Rezultātos: Esc – uz tabulu, M – mūzika pauze/turpināt
+Enter / P: pareizi · N / Backspace: nepareizi · A: rādīt atbildi · U: atsaukt pēdējo ✓/✗ · R: melodija vēlreiz · Esc: uz tabulu / atcelt jautājumu · Atstarpe: atvērt pogas uzreiz
+Izlozē un neizšķirtā ekrānos: Enter / Atstarpe – tālāk · Starp raundiem: Enter – sākt raundu, Esc – atpakaļ · Rezultātos: Esc – uz tabulu, M – mūzika pauze/turpināt
 
 Tehniskās detaļas un testi ir aprakstīti `CLAUDE.md`.
 
@@ -40,6 +40,8 @@ Tehniskās detaļas un testi ir aprakstīti `CLAUDE.md`.
 - `js/config.js`: visi iestatījumi un konstantes. `js/data/questions.js`: piemēra jautājumi.
 - `js/data/lang/`: angļu un krievu tulkojumi. `js/data/help/`: instrukcijas saturs trīs valodās.
 - `js/host/`: TV un vadītāja loģika, ekrāni ir `js/host/views/`. `js/player.js`: komandas telefons. `js/remote.js`: vadītāja pults un logs. `js/help.js`: instrukcija.
+- `js/landing.js`: sākumlapa (telefonā – dalībnieks / vadītājs). `js/scan.js`: QR skenēšana ar kameru lapā.
+- `js/vendor/`: PeerJS, qrcode-generator (MIT) un jsQR (Apache-2.0, QR lasītājs) – iebūvēti, nevis no CDN.
 - `tools/stamp.py`: kešatmiņas versijas un drošības politika (CSP) index.html (pirms publicēšanas). `tools/i18n_keys.py`: pārbauda, vai visi teksti ir iztulkoti.
 
 Lapa jāatver caur http(s) (GitHub Pages vai `python3 test/serve.py`), nevis kā failu no diska.
