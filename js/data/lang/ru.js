@@ -91,7 +91,7 @@ export default {
   'Esmu dalībnieks': 'Я участник',
   'Noskenēšu QR kodu uz lielā ekrāna': 'Отсканирую QR-код на большом экране',
   'Vadīšu spēli šajā telefonā': 'Буду вести игру с этого телефона',
-  'Parasti spēli vada datorā, kas pieslēgts TV': 'Обычно игру ведут на компьютере, подключённом к телевизору',
+  'Jautājumi un tabula būs šajā ekrānā': 'Вопросы и табло будут на этом экране',
   'Pavērs kameru pret QR kodu uz lielā ekrāna': 'Наведите камеру на QR-код на большом экране',
   'Šis QR kods nav no spēles „Kurš zina?”. Noskenē kodu uz lielā ekrāna.': 'Этот QR-код не из игры «Кто знает?». Отсканируйте код на большом экране.',
   'Nav atļaujas izmantot kameru. Atļauj to pārlūka iestatījumos vai noskenē kodu ar telefona kameras lietotni.': 'Нет разрешения на камеру. Разрешите её в настройках браузера или отсканируйте код приложением камеры.',

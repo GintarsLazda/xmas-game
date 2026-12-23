@@ -32,7 +32,7 @@ export function landingMain(){
         h('button', {class:'gold', onclick: () => show('scan')},
           h('b', {text:'📷 ' + t('Esmu dalībnieks')}), h('small', {text:t('Noskenēšu QR kodu uz lielā ekrāna')})),
         h('button', {onclick: goHost},
-          h('b', {text:'🎮 ' + t('Vadīšu spēli šajā telefonā')}), h('small', {text:t('Parasti spēli vada datorā, kas pieslēgts TV')}))),
+          h('b', {text:'🎮 ' + t('Vadīšu spēli šajā telefonā')}), h('small', {text:t('Jautājumi un tabula būs šajā ekrānā')}))),
       h('button', {class:'back', onclick: () => show('home')}, t('← Atpakaļ')),
     ];
   }
