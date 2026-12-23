@@ -28,5 +28,13 @@ class BasePage:
     def expect_theme(self, theme: str) -> None:
         expect(self.page.locator('html')).to_have_attribute('data-theme', theme)
 
+    def set_language(self, code: str) -> None:
+        """Valoda bez pārslēga (arī ekrānos, kur tā nav): lv / en / ru; ekrāns pārzīmējas."""
+        self.page.evaluate("c => import('./js/lib/i18n.js').then(m => m.setLang(c))", code)
+
+    def horizontal_overflow(self) -> int:
+        """Par cik pikseļiem lapa ir platāka par ekrānu (0 – nekas neiziet ārpus)."""
+        return self.page.evaluate('document.documentElement.scrollWidth - innerWidth')
+
     def switch_language(self, code: str) -> None:
         self.page.locator('.langsw').get_by_text(code, exact=True).click()

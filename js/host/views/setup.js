@@ -29,7 +29,7 @@ export function renderSetup(){
         langSwitch()),
       h('div', {class:'row'},
         h('button', {class:'gold', onclick: startGame}, t('▶ Uz spēli')),
-        h('button', {onclick: openPresenter}, t('🖥 Atvērt vadītāja logu')),
+        h('button', {class:'presbtn', onclick: openPresenter}, t('🖥 Atvērt vadītāja logu')),
         h('button', {onclick: () => { st.askNew = 'new'; renderSetup(); }}, t('↺ Jauna spēle')),
         h('a', {class:'btn', href: helpUrl(), target:'_blank', rel:'opener'}, t('📖 Instrukcija'))),
       themePanel(),
@@ -76,8 +76,8 @@ function teamsPanelKids(){
           if (v && !dup){ tm.name = v; save(); broadcast(); }
         },
         onchange: e => { e.target.value = tm.name; e.target.classList.remove('invalid'); e.target.title = t('Nosaukums'); }}),
-      h('input', {type:'color', value:tm.color, oninput: e => { tm.color = e.target.value; save(); broadcast(); }}),
-      h('input', {type:'number', value:H.scores[i] || 0, step:100, oninput: e => { H.scores[i] = +e.target.value || 0; st.tbWinner = null; save(); broadcast(); }}),
+      h('input', {type:'color', title:t('Krāsa'), value:tm.color, oninput: e => { tm.color = e.target.value; save(); broadcast(); }}),
+      h('input', {type:'number', title:t('Punkti'), value:H.scores[i] || 0, step:100, oninput: e => { H.scores[i] = +e.target.value || 0; st.tbWinner = null; save(); broadcast(); }}),
       h('button', {class:'bad', title:t('Noņemt komandu'), onclick: () => { if (confirm(t('Noņemt komandu "{name}"?', {name: tm.name}))) removeTeams([i]); }}, '✕'))),
   ];
 }

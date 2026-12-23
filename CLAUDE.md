@@ -59,7 +59,7 @@ test/
     party.py            Party: TV + telefoni + pults kopā (start, skip_draw_prize, play)
     waits.py            wait_until – ne-DOM nosacījumiem (punkti localStorage)
     media_files.py      testa attēls (PNG) un melodija (WAV) bez ārējām bibliotēkām
-    tests/              test_rounds, test_library, test_landing, test_settings, test_joining, test_draw, test_question_flow, test_double, test_media, test_finale, test_tiebreak, test_devices,
+    tests/              test_rounds, test_library, test_layout, test_landing, test_settings, test_joining, test_draw, test_question_flow, test_double, test_media, test_finale, test_tiebreak, test_devices,
                         test_host_safety, test_security (viltots telefons: pages/fake_phone.py)
   peer-server.js        lokāls PeerJS signalizācijas serveris testiem (127.0.0.1:9000)
   serve.py              statisks HTTP serveris testiem (127.0.0.1:8080)

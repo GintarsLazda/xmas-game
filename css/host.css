@@ -2,7 +2,9 @@
 
 /* ---------- spēles tabula ---------- */
 .tv{display:flex;flex-direction:column;height:100vh;padding:14px 18px;gap:12px}
-.topbar{display:flex;align-items:center;gap:12px}
+.topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;row-gap:8px}
+.topbar .tbtns{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px;min-width:0;flex:0 1 auto}
+.topbar .tbtns button{white-space:nowrap;line-height:1.25}
 .topbar .brand{--bs:clamp(28px,3.2vw,46px)}
 .topbar .grow,.help-top .grow{flex:1}
 /* iestatījumos: raundu cilnes */
@@ -31,7 +33,7 @@ select.rsel{width:auto;flex:none}
 
 /* ---------- punktu tabula ---------- */
 .scores{display:flex;gap:10px;justify-content:center;flex-wrap:nowrap;flex:none}   /* vienā rindā – citādi 8 komandas aizsedz tabulu */
-.team{flex:0 1 220px;min-width:0;padding:10px 12px;border-radius:var(--radius);background:var(--bg2);border-top:6px solid var(--c);text-align:center;position:relative}
+.team{flex:0 1 300px;min-width:0;padding:10px 12px;border-radius:var(--radius);background:var(--bg2);border-top:6px solid var(--c);text-align:center;position:relative}
 .team .n{font-weight:700;font-size:clamp(13px,1.5vw,22px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 10px}
 .team .s{font-family:var(--font-d);font-size:clamp(24px,3vw,44px);font-weight:800}
 .team.chooser{outline:3px solid var(--accent);box-shadow:0 0 24px var(--glow)}
@@ -68,6 +70,15 @@ select.rsel{width:auto;flex:none}
 .panel.drop{outline:3px dashed var(--accent)}
 .teamrow{display:grid;grid-template-columns:30px 1fr 60px 110px 44px;gap:8px;align-items:center}
 .teamrow input[type=color]{padding:0;height:38px;width:60px}
+@media (max-width:560px){
+  .teamrow{display:flex;flex-wrap:wrap}
+  .teamrow.muted{display:none}                       /* virsraksti nesakristu ar lauztām rindām; laukiem ir title */
+  .qrow{grid-template-columns:64px minmax(0,1fr)}
+  .qrow > *{min-width:0}
+  .teamrow input:not([type]){flex:1 1 120px;min-width:0}
+  .teamrow input[type=color]{width:48px}
+  .teamrow input[type=number]{width:96px}
+}
 .catbox{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
 .qrow{display:grid;grid-template-columns:80px 1fr 260px;gap:8px;align-items:start}
 @media (max-width:800px){.qrow{grid-template-columns:70px 1fr}.qrow input.ans{grid-column:2}}
@@ -104,3 +115,5 @@ select.rsel{width:auto;flex:none}
 .libtopic{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 10px}
 .libtopic .ic{font-size:30px;line-height:1}
 .libtopic small{color:var(--muted)}
+/* skārienierīcē (vadītājs telefonā): taustiņu saraksts un otrs vadītāja logs nav vajadzīgi */
+@media (pointer:coarse){ .hostkeys, .presbtn{display:none} }

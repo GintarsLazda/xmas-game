@@ -51,6 +51,10 @@ class LandingPage(BasePage):
         self.page.add_init_script(_FAKE_CAMERA % json.dumps(qr_text))
         return self
 
+    def join_link(self, qr_text: str):
+        """Ko skeneris darītu ar šo QR tekstu: spēles saite vai None (cits kods)."""
+        return self.page.evaluate("t => import('./js/scan.js').then(m => m.joinLink(t))", qr_text)
+
     def deny_camera(self) -> 'LandingPage':
         self.page.add_init_script(_NO_CAMERA)
         return self

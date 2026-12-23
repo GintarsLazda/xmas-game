@@ -59,10 +59,6 @@ class HostPage(BasePage):
             .then(n => { n.broadcast(); return import('./js/host/render.js'); })
             .then(r => r.refresh())""", values)
 
-    def horizontal_overflow(self) -> int:
-        """Par cik pikseļiem lapa ir platāka par ekrānu (0 – nekas neiziet ārpus)."""
-        return self.page.evaluate('document.documentElement.scrollWidth - innerWidth')
-
     def media_file_stored(self, media_id: str) -> bool:
         """Vai attēla / melodijas fails vēl ir pārlūka IndexedDB."""
         return self.page.evaluate("id => import('./js/lib/storage.js').then(m => m.idbGet('media:' + id)).then(v => !!v)", media_id)
@@ -318,6 +314,24 @@ class BoardView(BasePage):
     @property
     def used_cells(self):
         return self.page.locator('.cell.used')
+
+    @property
+    def top_buttons(self):
+        """Augšējās joslas pogas (⏭, 🖥, 🏆, 📱, ⚙)."""
+        return self.page.locator('.topbar .tbtns button')
+
+    @property
+    def presenter_button(self):
+        return self.page.locator('.topbar .presbtn')
+
+    @property
+    def keys_hint(self):
+        """„Taustiņi: Enter = pareizi …” zem jautājuma."""
+        return self.page.locator('.hostkeys')
+
+    @property
+    def team_names(self):
+        return self.page.locator('.scores .team .n')
 
     def open_cell(self, index: int) -> None:
         self.cells.nth(index).click()

@@ -81,6 +81,16 @@ def test_player_scans_qr_with_camera_and_joins(host, devices):
     host.join.expect_ready('Rūķi')
 
 
+def test_qr_from_same_site_with_or_without_index_html_is_accepted(devices):
+    """BUG-15: „/” un „/index.html” ir tā pati spēle; cita lapa vai cits domēns – nē."""
+    landing = LandingPage(devices.open('phone', phone=True)).open()
+
+    assert landing.join_link('/?join=lvxmas-12345678')
+    assert landing.join_link('/index.html?join=lvxmas-12345678')
+    assert not landing.join_link('/other.html?join=lvxmas-12345678')
+    assert not landing.join_link('https://example.com/index.html?join=lvxmas-12345678')
+
+
 def test_foreign_qr_code_is_not_opened(devices):
     landing = LandingPage(devices.open('phone', phone=True))
     landing.fake_camera('https://example.com/?join=lvxmas-12345678').open()

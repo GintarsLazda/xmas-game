@@ -35,13 +35,15 @@ export function statusEl(){
 function topBar(){
   return h('div', {class:'topbar'},
     brandEl(), roundCount() > 1 ? roundBadge() : null, h('div', {class:'grow'}), statusEl(),
-    audioReady() ? null : h('span', {class:'warn', style:'padding:6px 12px;cursor:pointer', text:t('🔇 Noklikšķini, lai ieslēgtu skaņu')}),
-    st.G.phase === 'board' && canUndo() && !presenterOn() ? undoBtn() : null,
-    canNextRound() && !presenterOn() ? h('button', {onclick: nextRoundAsk}, t('⏭ Nākamais raunds')) : null,
-    h('button', {onclick: openPresenter, title:t('Atver logu ar atbildēm šī datora ekrānam')}, t('🖥 Vadītāja logs')),
-    h('button', {onclick: () => { if (confirm(t('Beigt spēli un rādīt rezultātus?'))) startFinale(); }}, t('🏆 Rezultāti')),
-    h('button', {onclick: openJoin}, t('📱 Pievienoties')),
-    h('button', {onclick: showSetup}, t('⚙ Iestatījumi')));
+    // pogas savā blokā: šaurā ekrānā (telefons, RU) lūzt pa veselām pogām, nevis iziet aiz malas
+    h('div', {class:'tbtns'},
+      audioReady() ? null : h('span', {class:'warn', style:'padding:6px 12px;cursor:pointer', text:t('🔇 Noklikšķini, lai ieslēgtu skaņu')}),
+      st.G.phase === 'board' && canUndo() && !presenterOn() ? undoBtn() : null,
+      canNextRound() && !presenterOn() ? h('button', {onclick: nextRoundAsk}, t('⏭ Nākamais raunds')) : null,
+      h('button', {class:'presbtn', onclick: openPresenter, title:t('Atver logu ar atbildēm šī datora ekrānam')}, t('🖥 Vadītāja logs')),
+      h('button', {onclick: () => { if (confirm(t('Beigt spēli un rādīt rezultātus?'))) startFinale(); }}, t('🏆 Rezultāti')),
+      h('button', {onclick: openJoin}, t('📱 Pievienoties')),
+      h('button', {onclick: showSetup}, t('⚙ Iestatījumi'))));
 }
 
 /** „2. RAUNDS · ×2” augšējā joslā */
@@ -145,5 +147,5 @@ function questionEl(){
     String(q[1] ?? '').trim() ? h('div', {class:'qtext', text:q[1]}) : null,
     mediaEl(m),
     ...status, order, ctrls,
-    hideCtrls ? null : h('div', {class:'keys', text:t('Taustiņi: Enter = pareizi · N = nepareizi · A = atbilde · U = atsaukt · Esc = uz tabulu · Atstarpe = atvērt pogas') + (music ? ' · ' + t('R = melodija vēlreiz') : '')}));
+    hideCtrls ? null : h('div', {class:'keys hostkeys', text:t('Taustiņi: Enter = pareizi · N = nepareizi · A = atbilde · U = atsaukt · Esc = uz tabulu · Atstarpe = atvērt pogas') + (music ? ' · ' + t('R = melodija vēlreiz') : '')}));
 }

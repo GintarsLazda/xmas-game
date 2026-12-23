@@ -17,8 +17,8 @@ function loadLib(){
 /** Spēles pievienošanās saite no QR teksta vai null (cita adrese / nav ?join=) */
 export function joinLink(text){
   try{
-    const u = new URL(text, location.href);
-    return u.origin === location.origin && u.pathname === location.pathname && u.searchParams.get('join') ? u.href : null;
+    const u = new URL(text, location.href), page = p => p.replace(/\/index\.html$/, '/');   // „/” un „/index.html” – tā pati lapa
+    return u.origin === location.origin && page(u.pathname) === page(location.pathname) && u.searchParams.get('join') ? u.href : null;
   }catch(e){ return null; }
 }
 

@@ -12,5 +12,6 @@
 .keys-t{border-collapse:collapse;width:100%}
 .keys-t td{padding:8px 10px;border-bottom:1px solid var(--line);font-size:16px;vertical-align:top}
 .keys-t td:first-child{white-space:nowrap;width:1%}
+@media (max-width:480px){ .keys-t td:first-child{white-space:normal;width:38%;overflow-wrap:anywhere} .keys-t td{font-size:15px;padding:8px 6px} }
 kbd{font-family:var(--font);font-weight:700;background:var(--card);border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:2px 8px;font-size:15px}
 .helplink{color:var(--muted);font-size:16px}
