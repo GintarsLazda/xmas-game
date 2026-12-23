@@ -10,6 +10,16 @@ from settings import CONNECT_MS
 ANSWER_FROM_SAMPLES = 'Bluķi'   # piemēra jautājumu atbilde – nekur publiski nedrīkst parādīties
 
 
+def test_page_has_its_own_icon(devices):
+    """Pārlūka cilnē un telefona sākuma ekrānā – spēles ikoniņa (nevis pelēkā pasaules ikona)."""
+    page = LandingPage(devices.open('tv')).open()
+
+    icons = page.icons()
+
+    assert {i['rel'] for i in icons} == {'icon', 'apple-touch-icon'}, icons
+    assert all(i['ok'] and i['type'].startswith('image/') for i in icons), icons
+
+
 def test_plain_address_shows_only_landing_page(devices):
     landing = LandingPage(devices.open('phone', phone=True)).open()
 

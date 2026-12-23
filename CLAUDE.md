@@ -6,7 +6,8 @@ Lietotāja valoda ir latviešu. UI ir 3 valodās (LV / EN / RU, sk. „Valodas�
 ## Struktūra
 Bez build soļa: pārlūks ielādē ES moduļus tieši. Tāpēc lapai vajag http(s) (GitHub Pages vai lokāls serveris), `file://` nestrādā.
 ```
-index.html              tikai HTML karkass: <div id="app">, CSP <meta>, CSS saites un skripti
+index.html              tikai HTML karkass: <div id="app">, CSP <meta>, CSS saites, ikoniņas un skripti
+img/                    ikoniņa (no logo): favicon.svg (cilne), icon-32.png (Safari), apple-touch-icon.png (180, telefona sākuma ekrāns)
 css/
   fonts.css, fonts/      fonti (Space Grotesk, Unbounded, Archivo Black, Inter; woff2, OFL) – iebūvēti, nevis Google Fonts
   themes.css            4 izskati (`<html data-theme>`): neon (noklusējums), studio, paper, xmas – krāsu/fontu mainīgie,

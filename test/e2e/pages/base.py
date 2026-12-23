@@ -32,6 +32,11 @@ class BasePage:
         """Valoda bez pārslēga (arī ekrānos, kur tā nav): lv / en / ru; ekrāns pārzīmējas."""
         self.page.evaluate("c => import('./js/lib/i18n.js').then(m => m.setLang(c))", code)
 
+    def icons(self) -> list:
+        """Lapas ikoniņas (<link rel=icon / apple-touch-icon>): {rel, sizes, ok, type} – vai fails ielādējas un ir attēls."""
+        return self.page.evaluate("""() => Promise.all([...document.querySelectorAll('link[rel=icon], link[rel=apple-touch-icon]')].map(l =>
+            fetch(l.href).then(r => ({rel: l.rel, sizes: l.sizes.value, ok: r.ok, type: r.headers.get('content-type') || ''}))))""")
+
     def horizontal_overflow(self) -> int:
         """Par cik pikseļiem lapa ir platāka par ekrānu (0 – nekas neiziet ārpus)."""
         return self.page.evaluate('document.documentElement.scrollWidth - innerWidth')
