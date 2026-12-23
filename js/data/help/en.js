@@ -17,7 +17,7 @@ export default c => [
   ]},
   {id:'sagatavot', title:'Preparation (before the guests arrive)', blocks:[
     {tip:'🖼 🎵 Image and tune questions: under a question press “🖼 Image” or “🎵 Tune” (or drop a file on the question row). The image is shown large on the TV with the question. For a tune set where it starts and how many seconds it plays (▶ Listen – to check). When a tune question opens, it plays from the TV and the buttons open right away; when a team presses its button the music stops, after ✗ it continues for the others. “🔁 Tune again” (R) – from the start. The files stay only in this browser: “⬇ Save to file” saves only their names, on another computer add them again. Phones do not show the image or play the tune – everyone watches and listens to the TV.'},
-    {ol:['On the computer, open the game address with “?host” at the end, for example kurszina.lv/?host. Next time, in the same browser, the address without “?host” is enough.',
+    {ol:['On the computer, open kurszina.lv and press “▶ Start the game”. Next time, in the same browser, the game opens straight away.',
          'Settings open. Under “Appearance” pick a style: Neon, Studio, Paper or 🎄 Christmas edition (available until ' + c.xmasDate + ').',
          'Under “Questions” type your categories, questions, values and answers. There are sample questions you can use or replace. “+ Category” and “+ Question” add new ones (at most 6 categories and 5 questions per category). If a question has no answer, its answer field is red. Questions without text are greyed out on the board and are not played.',
          'Under “⚔️ Tie-break questions” enter up to 3 questions in case 1st place ends in a tie.',
@@ -30,7 +30,7 @@ export default c => [
   ]},
   {id:'pievienoties', title:'Teams joining', blocks:[
     {ol:['In Settings (or in the game with the “📱 Join” button) there is a QR code for the teams.',
-         'Each team scans the QR code with a phone camera – the game page opens.',
+         'Each team scans the QR code with a phone camera – the game page opens. If the camera does not open the code: on the phone open kurszina.lv → “▶ Start the game” → “📷 I’m a player” and point the camera at the code.',
          'The team types its name (up to ' + c.maxName + ' characters, names must be different) and presses “Ready!”.',
          'The team appears in the list on the screen marked “ready, waiting”. The phone shows “You\'re in! Wait for the host to start the game…”.']},
     {ul:['If a phone closes or reloads by accident, open the same page again – the team rejoins by itself, no need to retype the name.',

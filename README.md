@@ -9,7 +9,7 @@ Pilna instrukcija spēlētājiem un vadītājam: `…/?help` (saite **📖 Instr
 
 ## Palaišana
 1. Publicē repo ar GitHub Pages (Settings → Pages → `main` / root).
-2. Atver `https://kurszina.lv/?host` (vai savā kopijā `https://<lietotājs>.github.io/<repo>/?host`) klēpjdatorā, kas pieslēgts TV (pēc pirmās reizes tajā pašā pārlūkā pietiek ar adresi bez `?host`). Citās ierīcēs adrese bez `?host` rāda tikai aicinājumu noskenēt QR kodu.
+2. Datorā, kas pieslēgts TV, atver `https://kurszina.lv` (vai savu kopiju `https://<lietotājs>.github.io/<repo>/`) un spied **▶ Sākt spēli** (tas pats, kas `…/?host`). Nākamreiz tajā pašā pārlūkā spēle atveras uzreiz. Jautājumi glabājas tikai šī datora pārlūkā – telefons, kas nospiež pogu, redz tikai savus piemēra jautājumus.
 3. Iestatījumos sagatavo jautājumus (max 6 tēmas, vienā tēmā max 5) un izšķirošos jautājumus, tad spied **▶ Uz spēli**.
    Spēle pārbauda, vai nekas nav aizmirsts (jautājumi bez atbildēm, tukšas tēmas, izšķirošie jautājumi, tikai 1 komanda), un parāda sarakstu: **← Labot** vai **Sākt tik un tā →**.
 4. Komandas noskenē QR kodu, telefonā ievada savu komandas nosaukumu un spiež **Gatavi!**. Uz ekrāna redzams, kuras komandas ir pieteikušās un gaida. Kad visi ir klāt, spied **Aiziet!** – izloze nosaka, kura komanda sāk.

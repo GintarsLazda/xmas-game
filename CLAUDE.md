@@ -26,8 +26,9 @@ js/
                         theme.js (applyTheme, logo brandEl, tēmas emocijzīmes),
                         i18n.js (t, tk, valodas pārslēgs langSwitch, onLangChange)
   net/peer.js           PeerJS iestatījumi un makeClient (telefona / pults savienojums, kas pats atjaunojas)
-  vendor/               PeerJS 1.5.5 un qrcode-generator 1.4.4 (MIT) – iebūvēti, nevis no CDN; nelabo
-  landing.js            sākumlapa
+  vendor/               PeerJS 1.5.5 un qrcode-generator 1.4.4 (MIT), jsQR 1.4.0 (Apache-2.0, QR lasītājs) – iebūvēti, nevis no CDN; nelabo
+  landing.js            sākumlapa (telefonā: izvēle dalībnieks / vadītājs)
+  scan.js               QR skenēšana ar kameru lapā (jsQR ielādē tikai tad; pieņem tikai šīs adreses ?join= saites)
   help.js               instrukcijas lapa (?help): saturs js/data/help/<valoda>.js; mainot spēli, atjauno visas 3 valodas
   player.js             komandas telefons
   remote.js             vadītāja pults (telefons) un vadītāja logs (šis dators)
@@ -67,7 +68,10 @@ tools/i18n_keys.py      pārbauda, vai katram t()/tk() tekstam ir EN un RU tulko
 Cikliskie importi starp `host/*` moduļiem ir apzināti: funkcijas tiek sauktas tikai izpildes laikā, nevis ielādējot.
 
 ## Režīmi (pēc URL)
-- `index.html` bez parametriem → **sākumlapa** („noskenē QR kodu”, `landingMain`), lai telefoni neredzētu jautājumus.
+- `index.html` bez parametriem → **sākumlapa** (`landingMain`): apraksts, poga „▶ Sākt spēli” un „Komanda? Noskenē QR kodu”.
+  Datorā poga uzreiz atver `?host`; skārienierīcē (`pointer: coarse`) – izvēle „📷 Esmu dalībnieks” (kamera lapā, `scan.js`) vai „🎮 Vadīšu spēli šajā telefonā”.
+  Telefona kameras lietotni no lapas atvērt nevar, tāpēc QR kodu lasa pati lapa (`getUserMedia` + jsQR).
+  Poga ir droša: jautājumi glabājas vadītāja pārlūkā, cita ierīce redz tikai savus piemēra jautājumus.
   Izņēmums: pārlūkā, kurā jau ir `xmasHost_v1` (vadītāja dators), atveras vadītāja režīms.
 - `index.html?host` → **TV / vadītājs** (`hostMain`). Glabā stāvokli `localStorage` atslēgā `xmasHost_v1`
   (komandas `{id, name, color}`, punkti, jautājumi, izspēlētie jautājumi, `peerId`, pults `key`).

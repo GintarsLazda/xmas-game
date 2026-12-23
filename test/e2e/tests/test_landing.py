@@ -1,7 +1,11 @@
 """Sākumlapa un instrukcija: telefons bez QR koda neredz jautājumus."""
+import re
+
 from playwright.sync_api import expect
 
 from pages.landing import LandingPage
+from pages.phone import PhonePage
+from settings import CONNECT_MS
 
 ANSWER_FROM_SAMPLES = 'Bluķi'   # piemēra jautājumu atbilde – nekur publiski nedrīkst parādīties
 
@@ -12,6 +16,64 @@ def test_plain_address_shows_only_landing_page(devices):
     expect(landing.body).not_to_contain_text(ANSWER_FROM_SAMPLES)
     expect(landing.body).not_to_contain_text('Iestatījumi')
     landing.shot('p_landing')
+
+
+def test_host_button_opens_the_game_on_a_new_computer(devices):
+    page = devices.open('tv')
+    landing = LandingPage(page).open()
+    landing.shot('tv_landing')
+
+    landing.host_button.click()
+
+    expect(page).to_have_url(re.compile(r'\?host'))
+    expect(landing.text('Gaida komandas')).to_be_visible(timeout=15_000)
+    landing.shot('tv_landing_to_host')
+
+
+def test_phone_start_asks_player_or_host(devices):
+    page = devices.open('phone', phone=True)
+    landing = LandingPage(page).open()
+
+    landing.start()
+    expect(landing.player_choice).to_be_visible()
+    landing.shot('p_choose')
+    landing.host_choice.click()
+
+    expect(page).to_have_url(re.compile(r'\?host'))
+
+
+def test_player_scans_qr_with_camera_and_joins(host, devices):
+    host.setup.go_to_game()
+    host.join.expect_visible()
+    landing = LandingPage(devices.open('phone', phone=True))
+    landing.fake_camera(PhonePage.url(f'join={host.peer_id}')).open()
+
+    landing.choose_player()
+
+    phone = PhonePage(landing.page)
+    expect(phone.name_input).to_be_visible(timeout=CONNECT_MS)
+    phone.join('Rūķi')
+    host.join.expect_ready('Rūķi')
+
+
+def test_foreign_qr_code_is_not_opened(devices):
+    landing = LandingPage(devices.open('phone', phone=True))
+    landing.fake_camera('https://example.com/?join=lvxmas-12345678').open()
+
+    landing.choose_player()
+
+    expect(landing.scan_status).to_contain_text('nav no spēles')
+    expect(landing.camera).to_be_visible()
+    landing.shot('p_scan_foreign')
+
+
+def test_camera_denied_shows_help(devices):
+    landing = LandingPage(devices.open('phone', phone=True)).deny_camera().open()
+
+    landing.choose_player()
+
+    expect(landing.scan_status).to_contain_text('Nav atļaujas izmantot kameru')
+    landing.shot('p_scan_denied')
 
 
 def test_help_page_has_all_sections_and_no_answers(devices):

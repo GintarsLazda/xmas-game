@@ -18,7 +18,7 @@ export default c => [
   ]},
   {id:'sagatavot', title:'Sagatavošana (pirms viesi ierodas)', blocks:[
     {tip:'🖼 🎵 Attēlu un melodiju jautājumi: zem jautājuma spied „🖼 Attēls” vai „🎵 Melodija” (vai ievelc failu jautājuma rindā). Attēls rādās uz TV liels kopā ar jautājumu. Melodijai norādi, no kuras vietas sākt un cik sekundes skanēt (▶ Klausīties – pārbaudīt). Kad melodijas jautājumu atver, tā skan no TV un pogas atveras uzreiz; kad kāda komanda nospiež pogu, mūzika apstājas, pēc ✗ turpinās pārējām. „🔁 Melodija vēlreiz” (R) – no sākuma. Faili paliek tikai šajā pārlūkā: „⬇ Saglabāt failā” saglabā tikai to nosaukumus, citā datorā tie jāpievieno vēlreiz. Telefoni attēlu un melodiju nerāda – visi skatās un klausās TV.'},
-    {ol:['Datorā atver spēles adresi ar „?host” beigās, piemēram kurszina.lv/?host. Nākamreiz tajā pašā pārlūkā pietiek ar adresi bez „?host”.',
+    {ol:['Datorā atver kurszina.lv un spied „▶ Sākt spēli”. Nākamreiz tajā pašā pārlūkā spēle atveras uzreiz.',
          'Atveras Iestatījumi. Sadaļā „Izskats” izvēlies izskatu: Neons, Studija, Papīrs vai 🎄 Ziemassvētku edition (pieejama līdz ' + c.xmasDate + ').',
          'Sadaļā „Jautājumi” ieraksti savas tēmas, jautājumus, vērtības un atbildes. Ir piemēra jautājumi, ko var izmantot vai aizstāt. „+ Tēma” un „+ Jautājums” pievieno jaunus (ne vairāk kā 6 tēmas, vienā tēmā ne vairāk kā 5 jautājumi). Ja jautājumam nav atbildes, atbildes lauks ir sarkans. Jautājumi bez teksta tabulā ir pelēki un netiek spēlēti.',
          'Sadaļā „⚔️ Izšķirošie jautājumi” ieraksti līdz 3 jautājumiem gadījumam, ja beigās 1. vietā ir neizšķirts.',
@@ -31,7 +31,7 @@ export default c => [
   ]},
   {id:'pievienoties', title:'Komandu pievienošanās', blocks:[
     {ol:['Iestatījumos (vai spēlē ar pogu „📱 Pievienoties”) redzams QR kods komandām.',
-         'Katra komanda ar telefona kameru noskenē QR kodu – atveras spēles lapa.',
+         'Katra komanda ar telefona kameru noskenē QR kodu – atveras spēles lapa. Ja kamera kodu neatver: telefonā atver kurszina.lv → „▶ Sākt spēli” → „📷 Esmu dalībnieks” un pavērs kameru pret kodu.',
          'Komanda ieraksta savu nosaukumu (līdz ' + c.maxName + ' simboliem, nosaukumiem jābūt atšķirīgiem) un spiež „Gatavi!”.',
          'Uz ekrāna komanda parādās sarakstā ar atzīmi „gatavi, gaida”. Telefonā redzams „Jūs esat pieteikušies! Gaidiet, kamēr vadītājs sāk spēli…”.']},
     {ul:['Ja telefons nejauši aizveras vai pārlādējas, atver to pašu lapu vēlreiz – komanda pievienosies atpakaļ pati, nosaukums nav jāraksta.',
