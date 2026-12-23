@@ -24,7 +24,7 @@ js/
   data/lang/en.js, ru.js  UI tulkojumi: atslēga = latviskais teksts
   data/help/lv|en|ru.js instrukcijas saturs katrā valodā (tāda pati uzbūve)
   lib/                  dom.js (h, mount, qrSvg, confetti, countdownEl), storage.js (localStorage, IndexedDB), util.js,
-                        theme.js (applyTheme, logo brandEl, tēmas emocijzīmes),
+                        theme.js (applyTheme, logo brandEl, tēmas emocijzīmes), fit.js (fitTitles: tēmu virsraksti šaurās kolonnās – TV tabula un pults),
                         i18n.js (t, tk, valodas pārslēgs langSwitch, onLangChange)
   net/peer.js           PeerJS iestatījumi un makeClient (telefona / pults savienojums, kas pats atjaunojas)
   vendor/               PeerJS 1.5.5 un qrcode-generator 1.4.4 (MIT), jsQR 1.4.0 (Apache-2.0, QR lasītājs) – iebūvēti, nevis no CDN; nelabo
@@ -151,6 +151,7 @@ TV taustiņi rezultātos: Esc – uz tabulu, M – mūzika pauze/turpināt.
 - **🔊 Pārbaudīt skaņu** (dziesmas sadaļā): fanfaras.
 - **Slepenie dubultie jautājumi** (`H.doubleOn`, `H.doubleN` ≤ `MAX_DOUBLES` (3) un ≤ ierakstīto jautājumu; iestatījumos „Noteikumi” ķeksītis → skaits; arī failā):
   `pickDoubles()` (draw.js) izvēlas nejauši izlozē (vai mainot iestatījumu spēles laikā) starp neizspēlētajiem → `H.doubles` (qKey); `remapUsed` tos pārbīda.
+  Raunds / tēma, kas pievienota pēc izlozes: `topUpDoubles()` (esošos nemaina) – `goGame()` (no iestatījumiem uz spēli) un `startRound()`.
   Izlozes balvas jautājums nav dubultais (`moveDouble`). Atverot: `G.double`, `G.splash` – uz TV `TIMING.doubleSplashMs` „💣 DUBULTAIS JAUTĀJUMS!” + skaņa,
   telefoniem nekas īpašs; tad parasti. Punkti `qPoints()` ×2 (arī mīnuss, ja `H.minus`). Kur tie ir, redz tikai pults telefons
   (`remoteState(true)` → `cats[].vals[].dbl`), ne vadītāja logs. Izspēlētais dubultais tabulā – 💣.
@@ -173,7 +174,7 @@ spēli, vadītājam jautā: turpināt / jauna spēle ar tām pašām komandām /
 Vienā tēmā max `MAX_QUESTIONS` (5) jautājumi: „+ Jautājums” 6. reizē rāda kļūdu tēmā; ielādējot no faila, liekos nogriež (ar paziņojumu).
 Tēmas max `MAX_CATS` (6) **vienā raundā**: „+ Tēma” 7. reizē – kļūda.
 **📚 Bibliotēka** (setup.js `libraryEl`, `addFromLibrary`): tēma pašreizējam raundam, katrai vērtībai nejauši 1 no 3 (vispirms vēl neizmantotie);
-ja raundā ir tikai tukšā veidne – aizstāj to; tā pati tēma raundā otrreiz – kļūda. Atbildes kodā šifrētas – tas nav īsts slepenums, tikai pret meklēšanu.
+ja raundā ir neaiztikta tukša tēma (bez nosaukuma vai „Jauna tēma” jebkurā valodā – `inAllLangs`) – aizstāj to; tā pati tēma raundā otrreiz – kļūda. Atbildes kodā šifrētas – tas nav īsts slepenums, tikai pret meklēšanu.
 **Raundi** (līdz `MAX_ROUNDS` (3)): katrai tēmai `cat.round` (0…); `fixRounds()` (state.js) sakārto (trūkstošs – pa 6 tēmām, tukšie raundi izlaisti); `H.round` paliek pie tā paša raunda, mainās tikai numurs – pēc katra labojuma iestatījumos un ielādējot.
 Iestatījumos cilnes „1. raunds (n)”, „+ Raunds”, pie tēmas izvēle „Raunds”; `H.roundMult` (noklusējums ieslēgts) – n. raundā vērtība ×n (`qValue`, `curQ()` jau atgriež reizināto).
 Spēlē `H.round` – tabula, pults (`cats[].ci`) un `ctl 'open'` tikai šī raunda tēmām. Raunda pēdējais jautājums aizvērts → `startRoundBreak()` (rounds.js, `st.rb = {round, starter}`,
@@ -186,7 +187,8 @@ nav neviena jautājuma → tikai „← Labot” (`block`). Atbildes lauks bez a
 Vecos datos ar vairāk jautājumiem tēmā redzams brīdinājums (dati netiek dzēsti paši).
 Jautājums bez teksta (`isBlank`) tabulā ir pelēks, nav atverams un neskaitās spēles beigām (`isDone`, `allUsed`). Vērtības ≥ 0.
 Komandas nosaukumu iestatījumos nevar padarīt tukšu vai tādu pašu kā citai (lauks iekrāsojas sarkans, saglabājas iepriekšējais).
-TV punktu josla vienmēr vienā rindā (8 komandas uz 720p neaizsedz tabulu); tēmas nosaukums max 3 rindas.
+TV punktu josla vienmēr vienā rindā (8 komandas uz 720p neaizsedz tabulu); tēmas nosaukums max 3 rindas (telefonā 4).
+Tēmu virsraksti (`fitTitles`, lib/fit.js): visām tēmām viens burtu izmērs, vārdus nepārrauj; ja neietilpst – pārnes pa zilbēm ar defisi (`syllables`), min 9 px (pultī 8).
 Jautājuma / tēmas dzēšana spēles laikā izspēlētos nezaudē: `H.used` atslēgas pārbīda `remapUsed()`. Punktu labošana iestatījumos atceļ veco izšķirošā jautājuma uzvarētāju (`st.tbWinner`).
 
 **Attēlu / melodiju jautājumi** (`host/media.js`): jautājumā `q[3] = {type:'img'|'audio', id, name, start?, dur?}` (`mediaOf`, `hasQuestion` state.js – jautājums ar failu bez teksta arī ir derīgs).

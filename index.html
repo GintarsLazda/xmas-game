@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-MYxpfd46nZMlG098AJe3iT9H51IylOQ9f9K5y9PW/xw='; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com http://127.0.0.1:* ws://127.0.0.1:* http://localhost:* ws://localhost:*; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-mV5OhDYWsn+j7ddDAZYbxpm9UPJBzLWqGzELGhi43ic='; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com http://127.0.0.1:* ws://127.0.0.1:* http://localhost:* ws://localhost:*; object-src 'none'; base-uri 'self'; form-action 'none'">
 <title>Kurš zina?</title>
 <link rel="stylesheet" href="css/fonts.css?v=7c6093c0">
 <link rel="stylesheet" href="css/themes.css?v=01a9e7b5">
-<link rel="stylesheet" href="css/base.css?v=19e34eff">
-<link rel="stylesheet" href="css/host.css?v=d762f14c">
+<link rel="stylesheet" href="css/base.css?v=8896cb0c">
+<link rel="stylesheet" href="css/host.css?v=f85acb0e">
 <link rel="stylesheet" href="css/show.css?v=59e96bf5">
 <link rel="stylesheet" href="css/help.css?v=44f1f0aa">
-<link rel="stylesheet" href="css/phone.css?v=25a1762c">
+<link rel="stylesheet" href="css/phone.css?v=2c971a9e">
 <!-- Bibliotēkas (MIT): PeerJS 1.5.5 un qrcode-generator 1.4.4 – iebūvētas, nevis no CDN -->
 <script type="importmap" id="versions">
 {
@@ -20,41 +20,42 @@
   "./js/data/help/en.js": "./js/data/help/en.js?v=22ed48bf",
   "./js/data/help/lv.js": "./js/data/help/lv.js?v=dbe6fa7e",
   "./js/data/help/ru.js": "./js/data/help/ru.js?v=0cb85baa",
-  "./js/data/lang/en.js": "./js/data/lang/en.js?v=e06c220e",
-  "./js/data/lang/ru.js": "./js/data/lang/ru.js?v=c2cf63dc",
+  "./js/data/lang/en.js": "./js/data/lang/en.js?v=c0500bd0",
+  "./js/data/lang/ru.js": "./js/data/lang/ru.js?v=6959a172",
   "./js/data/library.js": "./js/data/library.js?v=8eede862",
   "./js/data/questions.js": "./js/data/questions.js?v=20c0b6fb",
   "./js/help.js": "./js/help.js?v=665b4a73",
   "./js/host/audio.js": "./js/host/audio.js?v=36de1f0c",
-  "./js/host/checks.js": "./js/host/checks.js?v=2fbf4c1e",
+  "./js/host/checks.js": "./js/host/checks.js?v=dd104b5b",
   "./js/host/controls.js": "./js/host/controls.js?v=97943de8",
-  "./js/host/draw.js": "./js/host/draw.js?v=08887033",
+  "./js/host/draw.js": "./js/host/draw.js?v=b2982372",
   "./js/host/finale.js": "./js/host/finale.js?v=27d118bc",
   "./js/host/game.js": "./js/host/game.js?v=2f71fa39",
   "./js/host/index.js": "./js/host/index.js?v=f905cdc2",
   "./js/host/links.js": "./js/host/links.js?v=7db9877a",
   "./js/host/media.js": "./js/host/media.js?v=080751c2",
   "./js/host/network.js": "./js/host/network.js?v=e8f94b02",
-  "./js/host/render.js": "./js/host/render.js?v=d288d006",
-  "./js/host/rounds.js": "./js/host/rounds.js?v=91686b15",
+  "./js/host/render.js": "./js/host/render.js?v=89f243a6",
+  "./js/host/rounds.js": "./js/host/rounds.js?v=954d2ba2",
   "./js/host/state.js": "./js/host/state.js?v=1a4f81e0",
   "./js/host/teams.js": "./js/host/teams.js?v=7fff6a32",
   "./js/host/tiebreak.js": "./js/host/tiebreak.js?v=144af702",
-  "./js/host/views/board.js": "./js/host/views/board.js?v=b7c43aa1",
+  "./js/host/views/board.js": "./js/host/views/board.js?v=66653ec5",
   "./js/host/views/join.js": "./js/host/views/join.js?v=4cd0f7ef",
-  "./js/host/views/setup.js": "./js/host/views/setup.js?v=dec00b68",
+  "./js/host/views/setup.js": "./js/host/views/setup.js?v=8af94a8c",
   "./js/host/views/show.js": "./js/host/views/show.js?v=921a85b1",
   "./js/landing.js": "./js/landing.js?v=72c561b7",
   "./js/lib/awards.js": "./js/lib/awards.js?v=dc27a02f",
   "./js/lib/dom.js": "./js/lib/dom.js?v=390a6f56",
-  "./js/lib/i18n.js": "./js/lib/i18n.js?v=b550c064",
+  "./js/lib/fit.js": "./js/lib/fit.js?v=42f11b6a",
+  "./js/lib/i18n.js": "./js/lib/i18n.js?v=b00ebf82",
   "./js/lib/storage.js": "./js/lib/storage.js?v=4f76c0aa",
   "./js/lib/theme.js": "./js/lib/theme.js?v=413cf70f",
   "./js/lib/util.js": "./js/lib/util.js?v=17936250",
   "./js/main.js": "./js/main.js?v=d90f50f4",
   "./js/net/peer.js": "./js/net/peer.js?v=2703c62d",
   "./js/player.js": "./js/player.js?v=a1fb8d54",
-  "./js/remote.js": "./js/remote.js?v=324d880f",
+  "./js/remote.js": "./js/remote.js?v=709d77b9",
   "./js/scan.js": "./js/scan.js?v=d35cd398"
  }
 }

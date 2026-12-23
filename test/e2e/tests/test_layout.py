@@ -75,11 +75,36 @@ def test_phone_host_topic_names_are_not_broken_mid_word(devices, width):
         assert len(fits) == 6
         assert not [f for f in fits if f['broken']], fits
         assert min(f['px'] for f in fits) >= 9, fits
-        assert not [f for f in fits if f['hyphens'] and 'Ziemassvētku' not in f['text']], fits   # īsie – bez defisēm
+        assert len({f['px'] for f in fits}) == 1, fits                  # K-4: visām tēmām viens burtu izmērs
+        assert not [f for f in fits if f['hyphens'] and f['text'] in ('Galds', 'Latvija')], fits   # īsie – bez defisēm
         assert host.horizontal_overflow() == 0, lang                    # visas 6 kolonnas ekrānā
         expect(host.board.cells.last).to_be_in_viewport()
     host.set_language('lv')
     host.shot(f'p_host_topics_{width}')
+
+
+def test_remote_topic_names_are_not_cut_mid_word(game):
+    """BUG-18: pultī (telefons) ar 6 tēmām gari nosaukumi nav nogriezti („TRADĪCIJ”), visām viens izmērs."""
+    game.host.set_state(cats=CATEGORIES + [dict(CATEGORIES[0], name='Tradīcijas un Ziemassvētku brīnumi')], round=0)
+    remote = game.remote
+    remote.page.set_viewport_size({'width': 360, 'height': 800})
+    expect(remote.page.locator('.rgrid .h')).to_have_count(6)
+
+    fits = remote.topic_title_fit()
+    assert not [f for f in fits if f['broken']], fits
+    assert len({f['px'] for f in fits}) == 1 and fits[0]['px'] >= 8, fits
+    assert remote.horizontal_overflow() == 0
+    remote.shot('p_remote_topics')
+
+
+def test_phone_host_load_file_is_a_button(devices):
+    """K-5: telefonā „⬆ Ielādēt no faila” ir poga ar visu tekstu, nevis saspiests pārlūka lauks („No…en”)."""
+    host = host_with_teams(phone(devices, 360))
+
+    button = host.setup.load_file_button
+    expect(button).to_be_visible()
+    expect(button.locator('input[type=file]')).to_be_hidden()
+    assert button.evaluate('e => e.scrollWidth <= e.clientWidth + 1'), 'teksts nogriezts'
 
 
 def test_tv_topic_names_keep_full_size(devices):

@@ -353,4 +353,5 @@ export default {
   '🎯 Jūs sākat – izvēlieties pirmo jautājumu!': '🎯 You start – pick the first question!',
   'Šī emocijzīme jau ir citai komandai – izvēlieties citu': 'Another team already has this emoji – pick another',
   'Jūsu emocijzīme:': 'Your emoji:',
+  'Nr. {n}': 'No. {n}',
 };

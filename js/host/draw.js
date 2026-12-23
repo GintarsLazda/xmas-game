@@ -49,5 +49,20 @@ export function pickDoubles(){
   }
 }
 
+/** Pēc izlozes pievienots raunds / tēma / jautājums: raundiem, kuros dubulto ir mazāk par H.doubleN, piemet klāt
+    (esošos nemaina – vadītāja pults tos jau varēja redzēt) */
+export function topUpDoubles(){
+  if (!H.doubleOn || !H.drawn) return;
+  const want = Math.min(Math.max(0, Math.round(H.doubleN) || 0), MAX_DOUBLES);
+  let added = false;
+  for (let rd = 0; rd < roundCount(); rd++){
+    const keys = [], free = [];
+    roundCats(rd).forEach(ci => H.cats[ci].qs.forEach((_, ri) => { const k = qKey(ci, ri); keys.push(k); if (!isDone(ci, ri) && !H.doubles.includes(k)) free.push(k); }));
+    let n = want - H.doubles.filter(k => keys.includes(k)).length;
+    while (n-- > 0 && free.length){ H.doubles.push(free.splice(randomInt(free.length), 1)[0]); added = true; }
+  }
+  if (added) save();
+}
+
 /** Izloze notiek vienreiz spēlē (H.drawn); „Jauna spēle” to atiestata */
 export function maybeDraw(){ if (!H.drawn && H.teams.length) startDraw(); }

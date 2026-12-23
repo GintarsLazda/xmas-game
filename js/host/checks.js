@@ -4,7 +4,7 @@ import { H, playableCount, hasQuestion, mediaOf, roundCount, roundCats, isBlank 
 import { mediaMissing } from './media.js';
 import { MAX_CATS } from '../config.js';
 import { tiebreakQuestions } from './tiebreak.js';
-import { tk } from '../lib/i18n.js';
+import { t, tk } from '../lib/i18n.js';
 
 const filled = s => !!String(s ?? '').trim();
 
@@ -20,8 +20,9 @@ export function preflight(){
     if (rc > 1 && playable && !n) add(tk('{r}. raundā nav neviena jautājuma – tas tiks izlaists.'), {r: rd + 1});
     else if (rc > 1 && H.doubleOn && n && H.doubleN > n) add(tk('{r}. raundā ir tikai {n} jautājumi – dubulto tajā būs {n}.'), {r: rd + 1, n});
   }
-  H.cats.forEach((c, ci) => {
-    const cat = filled(c.name) ? c.name.trim() : '#' + (ci + 1);
+  // nav neviena jautājuma (piem., jaunas spēles tukšā veidne) – tēmu brīdinājumi to tikai atkārtotu
+  if (playable) H.cats.forEach((c, ci) => {
+    const cat = filled(c.name) ? c.name.trim() : t('Nr. {n}', {n: ci + 1});
     if (!filled(c.name)) add(tk('Tēmai Nr. {n} nav nosaukuma.'), {n: ci + 1});
     if (!c.qs.some(hasQuestion)){ add(tk('Tēmā „{cat}” nav neviena jautājuma – tabulā būs tukša kolonna.'), {cat}); return; }
     c.qs.forEach(q => {

@@ -16,7 +16,7 @@ import { TIEBREAK_MAX } from '../tiebreak.js';
 import { brandEl, applyTheme, effectiveTheme, appName } from '../../lib/theme.js';
 import { availableThemes, XMAS_UNTIL } from '../../config.js';
 import { statusEl } from './board.js';
-import { t, langSwitch } from '../../lib/i18n.js';
+import { t, tk, langSwitch, inAllLangs } from '../../lib/i18n.js';
 
 export function renderSetup(){
   syncScores();
@@ -209,7 +209,8 @@ function saveQ(){
 }
 const dirtyWarn = () => H.qDirty ? h('div', {class:'warn', text:t('⚠ Jautājumi mainīti, bet nav saglabāti failā. Spied „⬇ Saglabāt failā” – ja pārlūka dati pazūd, pazudīs arī jautājumi.')}) : null;
 
-const newCat = round => ({name:t('Jauna tēma'), round, qs:[100, 200, 300, 400, 500].map(v => [v, '', ''])});
+const NEW_CAT = tk('Jauna tēma');
+const newCat = round => ({name:t(NEW_CAT), round, qs:[100, 200, 300, 400, 500].map(v => [v, '', ''])});
 const tooManyCats = () => alert(roundCount() > 1 ? t('Vienā raundā var būt ne vairāk kā {max} tēmas.', {max: MAX_CATS}) : t('Var būt ne vairāk kā {max} tēmas.', {max: MAX_CATS}));
 
 /* ---------- jautājumu bibliotēka (js/data/library.js – ielādē tikai, kad atver) ---------- */
@@ -224,12 +225,13 @@ function libraryEl(cur, edit){
       h('small', {text: roundCount() > 1 ? t('+ Pievienot {n}. raundam', {n: cur + 1}) : t('+ Pievienot')})))));
 }
 /** Tēma no bibliotēkas pašreizējam raundam: katrai vērtībai nejauši viens jautājums (vispirms tie, kuru spēlē vēl nav).
-    Ja raundā ir tikai tukšā veidne (jaunas spēles sākums) – aizstāj to. */
+    Ja raundā ir neaiztikta tukša tēma (jaunas spēles veidne, „+ Raunds” / „+ Tēma” „Jauna tēma”) – aizstāj to. */
 function addFromLibrary(tp, cur, edit){
   const cis = roundCats(cur);
   if (cis.some(ci => H.cats[ci].name.trim().toLowerCase() === tp.name.toLowerCase())){ alert(t('Tēma „{name}” jau ir šajā raundā.', {name: tp.name})); return; }
-  const blank = ci => !H.cats[ci].name.trim() && H.cats[ci].qs.every(q => !hasQuestion(q) && !String(q[2] ?? '').trim());
-  const replace = cis.length === 1 && blank(cis[0]) ? cis[0] : -1;
+  const untitled = n => !n.trim() || inAllLangs(NEW_CAT).includes(n.trim());
+  const blank = ci => untitled(H.cats[ci].name) && H.cats[ci].qs.every(q => !hasQuestion(q) && !String(q[2] ?? '').trim());
+  const replace = cis.find(blank) ?? -1;
   if (replace < 0 && cis.length >= MAX_CATS){ tooManyCats(); return; }
   const all = libMod.unpack(tp.data), have = new Set(H.cats.flatMap(c => c.qs.map(q => q[1])));
   const qs = [100, 200, 300, 400, 500].map(v => {
@@ -254,8 +256,8 @@ function questionsPanel(){
       h('button', {class: st.libOpen ? 'gold' : null, 'aria-pressed': st.libOpen ? 'true' : 'false',
         onclick: () => { st.libOpen = !st.libOpen; renderSetup(); }}, t('📚 Bibliotēka')),
       h('button', {onclick: exportJson}, t('⬇ Saglabāt failā')),
-      h('label', {class:'row', style:'cursor:pointer'}, h('span', {class:'muted', text:t('⬆ Ielādēt no faila')}),
-        h('input', {type:'file', accept:'.json,application/json', style:'width:180px', onchange: importJson}))),
+      h('label', {class:'btn'}, t('⬆ Ielādēt no faila'),
+        h('input', {type:'file', accept:'.json,application/json', onchange: importJson}))),
     // raundi: cilnes; katrā raundā līdz MAX_CATS tēmām
     h('div', {class:'rtabs'},
       Array.from({length: rc}, (_, rd) => h('button', {class:'rtab' + (rd === cur ? ' sel' : ''), 'aria-pressed': rd === cur ? 'true' : 'false',
@@ -321,6 +323,7 @@ function cleanMedia(m){
 }
 function importJson(e){
   const f = e.target.files[0]; if (!f) return;
+  e.target.value = '';   // to pašu failu var ielādēt vēlreiz
   f.text().then(txt => {
     const d = JSON.parse(txt);
     if (!Array.isArray(d.cats) || !d.cats.every(c => typeof c.name === 'string' && Array.isArray(c.qs))) throw new Error('format');

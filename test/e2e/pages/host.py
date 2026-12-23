@@ -113,6 +113,11 @@ class SetupView(BasePage):
     def go_to_game(self) -> None:
         self.page.get_by_text('▶ Uz spēli').first.click()
 
+    @property
+    def load_file_button(self):
+        """„⬆ Ielādēt no faila” (poga; pārlūka faila lauks paslēpts tajā)."""
+        return self.page.locator('label.btn', has_text='Ielādēt no faila')
+
     # noteikumi
     def _field(self, label: str):
         return self.page.locator(f'label:has-text("{label}") input')

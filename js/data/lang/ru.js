@@ -353,4 +353,5 @@ export default {
   '🎯 Jūs sākat – izvēlieties pirmo jautājumu!': '🎯 Вы начинаете – выберите первый вопрос!',
   'Šī emocijzīme jau ir citai komandai – izvēlieties citu': 'Этот эмодзи уже у другой команды – выберите другой',
   'Jūsu emocijzīme:': 'Ваш эмодзи:',
+  'Nr. {n}': '№ {n}',
 };

@@ -43,6 +43,9 @@ syncTitle();
 /** Atzīmē tekstu, ko tulko vēlāk (ar t(mainīgais)), lai tests to atrastu vārdnīcās */
 export const tk = s => s;
 
+/** Teksts visās valodās (piem., lai atpazītu noklusēto „Jauna tēma” neatkarīgi no tā, kādā valodā tā izveidota) */
+export const inAllLangs = key => [key, ...Object.values(DICT).map(d => d[key])].filter(Boolean);
+
 /** Teksts pašreizējā valodā; {x} aizstāj ar vars.x */
 export function t(key, vars){
   let s = (lang !== 'lv' && DICT[lang][key]) || key;

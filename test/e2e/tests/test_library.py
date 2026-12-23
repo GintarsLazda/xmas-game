@@ -1,4 +1,5 @@
 """Jautājumu bibliotēka iestatījumos: tēma ar 5 jautājumiem (nejauši no 15), tukšās veidnes aizstāšana, limiti, šifrēts fails."""
+import pytest
 from playwright.sync_api import expect
 
 from pages.host import HostPage
@@ -29,6 +30,40 @@ def test_library_topic_replaces_the_empty_template(devices):
     wait_until(lambda: seen, 'brīdinājuma logs')
     assert 'jau ir šajā raundā' in seen[0]
     expect(host.setup.categories).to_have_count(2)
+
+
+@pytest.mark.parametrize('name', ['Jauna tēma', 'New category', 'Новая тема'])
+def test_library_replaces_untouched_new_topic(host, name):
+    """BUG-17: „+ Raunds” / „+ Tēma” tukšo „Jauna tēma” (jebkurā valodā) bibliotēka aizstāj – tukša kolonna nepaliek."""
+    cats = host.stored()['cats']
+    host.set_state(cats=cats + [{'name': name, 'round': 1, 'qs': [[v, '', ''] for v in VALUES]}])
+    host.reload()
+    host.setup.round_tabs.nth(1).click()
+    host.setup.open_library()
+
+    host.setup.add_from_library('Mūzika')
+
+    expect(host.setup.categories).to_have_count(1)
+    assert [c['name'] for c in host.stored()['cats'] if c['round'] == 1] == ['Mūzika']
+
+
+def test_library_keeps_a_new_topic_that_has_questions(host):
+    host.setup.add_round()
+    host.setup.category(0).question_texts.first.fill('Mans jautājums')
+    host.setup.open_library()
+
+    host.setup.add_from_library('Mūzika')
+
+    expect(host.setup.categories).to_have_count(2)
+
+
+def test_new_round_then_library_leaves_no_blank_topic(host):
+    host.setup.add_round()
+    host.setup.open_library()
+
+    host.setup.add_from_library('Mūzika')
+
+    expect(host.setup.categories).to_have_count(1)
 
 
 def test_library_respects_six_topics_per_round(host):

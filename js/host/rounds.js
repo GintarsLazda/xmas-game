@@ -4,7 +4,7 @@ import { H, st, save, resetQuestion, nextRound } from './state.js';
 import { drawFanfare } from './audio.js';
 import { broadcast } from './network.js';
 import { refresh } from './render.js';
-import { endDraw } from './draw.js';
+import { endDraw, topUpDoubles } from './draw.js';
 import { randomInt } from '../lib/util.js';
 
 const update = () => { broadcast(); refresh(); };
@@ -33,6 +33,7 @@ export function startRound(){
   if (st.rb.starter < H.teams.length) H.chooser = st.rb.starter;
   H.firstAnswer = null;                      // izlozes balva – tikai 1. raundā: jaunu raundu sāk un pirmā atbild viena komanda
   st.rb = null; st.rbUndo = []; st.undo = [];
+  topUpDoubles();
   save(); update();
 }
 /** Esc / pults „← Atpakaļ”: atpakaļ uz iepriekšējā raunda tabulu (tur var atsaukt pēdējo ✓ / ✗) */

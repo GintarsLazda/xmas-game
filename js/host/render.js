@@ -2,7 +2,7 @@
 import { H, st, isOnline } from './state.js';
 import { resumeAudio } from './audio.js';
 import { broadcast, presenterAvailable } from './network.js';
-import { maybeDraw } from './draw.js';
+import { maybeDraw, topUpDoubles } from './draw.js';
 import { renderGame } from './views/board.js';
 import { renderSetup, renderSetupStatus } from './views/setup.js';
 import { presenterUrl } from './links.js';
@@ -24,6 +24,7 @@ export function startGame(){
 export function goGame(){
   st.preflight = null; stopBtnTest();
   st.view = 'game';
+  topUpDoubles();   // iestatījumos pēc izlozes pievienots raunds / tēma – arī tur dubultie
   if (!H.teams.length || !H.teams.every(isOnline)) st.showJoin = true;
   broadcast(); renderGame();
   if (!st.showJoin) maybeDraw();

@@ -14,6 +14,7 @@ import { drawEl, finaleEl, tiebreakEl, roundEl } from './show.js';
 import { tiebreakQuestions } from '../tiebreak.js';
 import { t } from '../../lib/i18n.js';
 import { buzzTime, teamLabel } from '../../lib/util.js';
+import { fitTitles } from '../../lib/fit.js';
 
 export function renderGame(){
   const G = st.G;
@@ -25,36 +26,8 @@ export function renderGame(){
   fitCats();
 }
 
-/** Tēmu nosaukumi: vārdus nepārrauj – ja garākais vārds (vai 3 rindas) neietilpst, burti kļūst mazāki (līdz 9 px).
-    Ja arī tad neietilpst – vārdus pārnes pa zilbēm ar defisi („Zie-mass-vēt-ku”), un tikai pēc tam pārrauj (.squeeze).
-    Šaurā ekrānā (telefons ar 6 tēmām) tas notiek, uz TV – reti. */
-const FIT_MIN_PX = 9;
-const VOWEL = /[aeiouyāēīōūаеёиоуыэюяіїєAEIOUYĀĒĪŌŪАЕЁИОУЫЭЮЯІЇЄ]/;
-const LETTER = /\p{L}/u;
-/** Mīkstās defises (U+00AD) vārdā pirms līdzskaņa, kam seko patskanis (Zie·mass·vēt·ku); abās pusēs vismaz 2 burti un patskanis. */
-export function syllables(word){
-  const ch = [...word];
-  let out = '';
-  ch.forEach((c, i) => {
-    const left = ch.slice(0, i), right = ch.slice(i);
-    if (i >= 2 && right.length >= 2 && !VOWEL.test(c) && LETTER.test(c) && VOWEL.test(ch[i+1] || '')
-        && left.some(x => VOWEL.test(x)) && LETTER.test(ch[i-1])) out += '\u00AD';
-    out += c;
-  });
-  return out;
-}
-function fitCats(){
-  document.querySelectorAll('.board .cat span').forEach(s => {
-    s.dataset.name ??= s.textContent;
-    s.textContent = s.dataset.name;
-    s.style.fontSize = ''; s.classList.remove('squeeze');
-    const over = () => s.scrollWidth > s.clientWidth + 1 || s.scrollHeight > s.clientHeight + 1;
-    for (let px = parseFloat(getComputedStyle(s).fontSize); over() && px > FIT_MIN_PX; ) s.style.fontSize = --px + 'px';
-    if (!over()) return;
-    s.textContent = s.dataset.name.split(' ').map(syllables).join(' ');
-    if (over()) s.classList.add('squeeze');
-  });
-}
+/** Tēmu nosaukumi: vienāds burtu izmērs, vārdi netiek pārrauti (lib/fit.js) */
+const fitCats = () => fitTitles(document.querySelectorAll('.board .cat span'));
 addEventListener('resize', () => { if (st.view === 'game') fitCats(); });
 if (document.fonts) document.fonts.ready.then(() => { if (st.view === 'game') fitCats(); });
 

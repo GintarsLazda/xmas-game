@@ -3,6 +3,7 @@
 import { h, mount, isTyping, countdownEl, stampClock } from './lib/dom.js';
 import { baseUrl, withTestServer, medal, buzzTime, teamLabel } from './lib/util.js';
 import { awardText } from './lib/awards.js';
+import { fitTitles } from './lib/fit.js';
 import { makeClient } from './net/peer.js';
 import { applyTheme, appName } from './lib/theme.js';
 import { PRESENTER_CHANNEL, TIMING } from './config.js';
@@ -102,8 +103,8 @@ export function remoteMain(hostId, key, local){
         h('div',{class:'big'}, h('button',{class:'gold', onclick:()=>ctl('board')},t('Sākt jautājumu →')))];
     } else if (S.phase==='board'){
       const cols=S.cats.length, rows=Math.max(...S.cats.map(c=>c.vals.length));
-      const grid=h('div',{class:'rgrid', style:`grid-template-columns:repeat(${cols},1fr)`});
-      S.cats.forEach(c=>grid.append(h('div',{class:'h',text:c.name})));
+      const grid=h('div',{class:'rgrid', style:`grid-template-columns:repeat(${cols},minmax(0,1fr))`});
+      S.cats.forEach(c=>grid.append(h('div',{class:'h'}, h('span',{text:c.name}))));
       for (let r=0;r<rows;r++) S.cats.forEach(c=>{
         const ci = c.ci;   // tēmas indekss visā spēlē (tabulā – tikai šī raunda tēmas)
         const v=c.vals[r];
@@ -143,7 +144,12 @@ export function remoteMain(hostId, key, local){
     const soundWarn = S.audioOk === false ? h('div',{class:'warn',text:t('🔇 Spēles logā (uz TV) skaņa vēl nav ieslēgta. Noklikšķini vienreiz jebkur spēles logā – citādi nebūs bungu un dziesmas.')}) : null;
     mount(h('div',{class:cls}, title(), intro(), soundWarn, scores, ...body,
       local ? h('div',{class:'muted',style:'font-size:13px',text:t('Taustiņi: Enter = pareizi · N = nepareizi · A = atbilde · U = atsaukt · Esc = uz tabulu · Atstarpe = atvērt pogas')}) : null));
+    fitTopics();
   }
+  /** Gari tēmu nosaukumi šaurās kolonnās; arī pagriežot telefonu un kad ielādējies fonts */
+  const fitTopics = () => fitTitles(document.querySelectorAll('.rgrid .h span'), {min: 8});
+  addEventListener('resize', fitTopics);
+  if (document.fonts) document.fonts.ready.then(fitTopics);
   render();
   onLangChange(render);
 }

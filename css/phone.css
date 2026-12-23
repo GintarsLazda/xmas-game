@@ -31,7 +31,9 @@
 .rm .big{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .rm .big button{padding:22px;font-size:22px}
 .rgrid{display:grid;gap:6px}
-.rgrid .h{font-size:12px;font-weight:800;text-align:center;color:var(--accent);text-transform:uppercase;overflow:hidden}
+.rgrid .h{font-size:13px;font-weight:800;text-align:center;color:var(--accent);min-width:0;display:flex;align-items:flex-end;justify-content:center}
+.rgrid .h span{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;min-width:0;max-width:100%;overflow-wrap:normal;hyphens:manual;-webkit-hyphens:manual}
+.rgrid .h span.squeeze{overflow-wrap:anywhere}   /* fitTitles (lib/fit.js) */
 .rgrid button{padding:12px 0;font-weight:800;color:var(--accent)}
 .rm.pc{max-width:900px;padding:24px}
 .rm.pc .q{font-size:26px} .rm.pc .a{font-size:34px} .rm.pc .big button{font-size:26px}

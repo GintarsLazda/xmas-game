@@ -27,6 +27,12 @@ class RemotePage(BasePage):
         """„Apbalvojumi n/n” – visi apbalvojumi parādīti."""
         return self.page.get_by_text(re.compile(r'Apbalvojumi (\d+)/\1(?!\d)'))
 
+    def topic_title_fit(self) -> list:
+        """Tēmu virsraksti režģī: {text, px, hyphens, broken} (kā HostPage.board.topic_title_fit)."""
+        return self.page.locator('.rgrid .h span').evaluate_all("""els => els.map(s => ({text: s.textContent.replaceAll('\\u00AD', ''),
+            hyphens: s.textContent.includes('\\u00AD'), px: parseFloat(getComputedStyle(s).fontSize),
+            broken: s.classList.contains('squeeze') || s.scrollWidth > s.clientWidth + 1 || s.scrollHeight > s.clientHeight + 1}))""")
+
     @property
     def double_buttons(self):
         return self.page.locator('.rgrid button.dbl')

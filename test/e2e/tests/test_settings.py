@@ -113,3 +113,28 @@ def test_new_game_starts_with_an_empty_template(devices):
         expect(category.answers.nth(i)).to_have_value('')
     expect(host.body).not_to_contain_text('Piemēra jautājumi')
     assert host.stored()['tiebreak'] in ([], [['', '']] * 3)
+
+
+def test_empty_template_check_says_it_once(devices):
+    """K-6: tukšajai veidnei pārbaudes pirms spēles nedublējas („nav jautājuma” + „tēmai nav nosaukuma” + „tēmā nav jautājuma”)."""
+    host = HostPage(devices.open('tv')).open(questions=False)
+
+    host.setup.go_to_game()
+
+    expect(host.setup.preflight_items).to_have_count(2)
+    expect(host.setup.preflight_items.nth(0)).to_contain_text('Nav neviena jautājuma')
+    expect(host.setup.preflight_items.nth(1)).to_contain_text('Nav neviena izšķirošā jautājuma')
+
+
+def test_unnamed_topic_is_numbered_the_same_way(host):
+    cats = host.stored()['cats']
+    cats[0]['name'] = ''
+    cats[0]['qs'][0][2] = ''                                     # bez nosaukuma un bez atbildes
+    host.set_state(cats=cats)
+    host.reload()
+
+    host.setup.go_to_game()
+
+    expect(host.setup.preflight_items.filter(has_text='Tēmai Nr. 1 nav nosaukuma')).to_have_count(1)
+    expect(host.setup.preflight_items.filter(has_text='„Nr. 1”')).to_have_count(1)
+    expect(host.setup.preflight_items.filter(has_text='#1')).to_have_count(0)
