@@ -333,6 +333,14 @@ class BoardView(BasePage):
     def team_names(self):
         return self.page.locator('.scores .team .n')
 
+    def topic_title_fit(self) -> list:
+        """Katram tēmas virsrakstam: {text, px, hyphens, broken} – hyphens = vārds pārnests pa zilbēm ar defisi,
+        broken = vārds pārrauts bez defises vai teksts neietilpst."""
+        return self.page.locator('.board .cat span').evaluate_all("""els => els.map(s => ({text: s.textContent.replaceAll('\\u00AD', ''),
+            hyphens: s.textContent.includes('\\u00AD'),
+            px: parseFloat(getComputedStyle(s).fontSize),
+            broken: s.classList.contains('squeeze') || s.scrollWidth > s.clientWidth + 1 || s.scrollHeight > s.clientHeight + 1}))""")
+
     def open_cell(self, index: int) -> None:
         self.cells.nth(index).click()
 

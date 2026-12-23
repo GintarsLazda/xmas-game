@@ -4,6 +4,7 @@ from playwright.sync_api import expect
 
 from pages.host import HostPage
 from pages.landing import HelpPage
+from sample_questions import CATEGORIES, TIEBREAK
 
 TEAMS = [{'id': 'a', 'name': 'Ziemassvētku vecīši', 'color': '#e33'},
          {'id': 'b', 'name': 'Brieži', 'color': '#3e3'},
@@ -58,6 +59,37 @@ def test_phone_host_settings_with_teams_fit_the_screen(devices, width):
     remove.scroll_into_view_if_needed()
     expect(remove).to_be_in_viewport()
     host.setup.teams_panel.screenshot(path=str(__import__('settings').SCREENS / f'p_host_teams_{width}.png'))
+
+
+@pytest.mark.parametrize('width', [360, 414])
+def test_phone_host_topic_names_are_not_broken_mid_word(devices, width):
+    """Vadītājs telefonā, 6 tēmas: tēmu nosaukumos vārdi netiek pārrauti („TRADĪ CIJAS”), burti saraujas, bet ne mazāk par 9 px.
+    Vārds, kas neietilpst arī tad, tiek pārnests pa zilbēm ar defisi („Zie-mass-vēt-ku”)."""
+    host = host_with_teams(phone(devices, width))
+    host.load_questions(CATEGORIES + [dict(CATEGORIES[0], name='Ziemassvētku tradīcijas')], TIEBREAK)
+    to_board(host)
+
+    for lang in ('lv', 'ru'):
+        host.set_language(lang)
+        fits = host.board.topic_title_fit()
+        assert len(fits) == 6
+        assert not [f for f in fits if f['broken']], fits
+        assert min(f['px'] for f in fits) >= 9, fits
+        assert not [f for f in fits if f['hyphens'] and 'Ziemassvētku' not in f['text']], fits   # īsie – bez defisēm
+        assert host.horizontal_overflow() == 0, lang                    # visas 6 kolonnas ekrānā
+        expect(host.board.cells.last).to_be_in_viewport()
+    host.set_language('lv')
+    host.shot(f'p_host_topics_{width}')
+
+
+def test_tv_topic_names_keep_full_size(devices):
+    """TV: parastiem nosaukumiem burti netiek samazināti (tikai, ja neietilpst)."""
+    host = host_with_teams(devices.open('tv'))
+    to_board(host)
+
+    fits = host.board.topic_title_fit()
+    sizes = {f['px'] for f in fits}
+    assert len(sizes) == 1 and not [f for f in fits if f['broken'] or f['hyphens']], fits
 
 
 def test_help_keys_table_fits_a_narrow_phone(devices):

@@ -22,7 +22,41 @@ export function renderGame(){
     h('div', {class:'tv'}, topBar(), boardEl(), scoresEl()),
     G.phase !== 'board' ? questionEl() : null,
     overlay);
+  fitCats();
 }
+
+/** Tēmu nosaukumi: vārdus nepārrauj – ja garākais vārds (vai 3 rindas) neietilpst, burti kļūst mazāki (līdz 9 px).
+    Ja arī tad neietilpst – vārdus pārnes pa zilbēm ar defisi („Zie-mass-vēt-ku”), un tikai pēc tam pārrauj (.squeeze).
+    Šaurā ekrānā (telefons ar 6 tēmām) tas notiek, uz TV – reti. */
+const FIT_MIN_PX = 9;
+const VOWEL = /[aeiouyāēīōūаеёиоуыэюяіїєAEIOUYĀĒĪŌŪАЕЁИОУЫЭЮЯІЇЄ]/;
+const LETTER = /\p{L}/u;
+/** Mīkstās defises (U+00AD) vārdā pirms līdzskaņa, kam seko patskanis (Zie·mass·vēt·ku); abās pusēs vismaz 2 burti un patskanis. */
+export function syllables(word){
+  const ch = [...word];
+  let out = '';
+  ch.forEach((c, i) => {
+    const left = ch.slice(0, i), right = ch.slice(i);
+    if (i >= 2 && right.length >= 2 && !VOWEL.test(c) && LETTER.test(c) && VOWEL.test(ch[i+1] || '')
+        && left.some(x => VOWEL.test(x)) && LETTER.test(ch[i-1])) out += '\u00AD';
+    out += c;
+  });
+  return out;
+}
+function fitCats(){
+  document.querySelectorAll('.board .cat span').forEach(s => {
+    s.dataset.name ??= s.textContent;
+    s.textContent = s.dataset.name;
+    s.style.fontSize = ''; s.classList.remove('squeeze');
+    const over = () => s.scrollWidth > s.clientWidth + 1 || s.scrollHeight > s.clientHeight + 1;
+    for (let px = parseFloat(getComputedStyle(s).fontSize); over() && px > FIT_MIN_PX; ) s.style.fontSize = --px + 'px';
+    if (!over()) return;
+    s.textContent = s.dataset.name.split(' ').map(syllables).join(' ');
+    if (over()) s.classList.add('squeeze');
+  });
+}
+addEventListener('resize', () => { if (st.view === 'game') fitCats(); });
+if (document.fonts) document.fonts.ready.then(() => { if (st.view === 'game') fitCats(); });
 
 /** Savienojuma statuss (arī iestatījumos) */
 export function statusEl(){
@@ -71,7 +105,7 @@ function doubleSplashEl(q){
 function boardEl(){
   const cis = roundCats(H.round), cats = cis.map(ci => H.cats[ci]);   // tikai pašreizējā raunda tēmas
   const cols = cats.length, rows = Math.max(...cats.map(c => c.qs.length));
-  const board = h('div', {class:'board', style:`grid-template-columns:repeat(${cols},1fr);grid-template-rows:auto repeat(${rows},minmax(0,1fr))`});
+  const board = h('div', {class:'board', style:`grid-template-columns:repeat(${cols},minmax(0,1fr));grid-template-rows:auto repeat(${rows},minmax(0,1fr))`});
   cats.forEach(c => board.append(h('div', {class:'cat', title:c.name}, h('span', {text:c.name}))));
   for (let r = 0; r < rows; r++) cis.forEach(ci => {
     const c = H.cats[ci], q = c.qs[r];
