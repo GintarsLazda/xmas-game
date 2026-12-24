@@ -243,6 +243,26 @@ function addFromLibrary(tp, cur, edit){
   edit(() => { const cat = {name: tp.name, round: cur, qs}; if (replace >= 0) H.cats[replace] = cat; else H.cats.push(cat); })();
 }
 
+/* ---------- pārkārtošana (↑ ↓): izspēlētie, dubultie un atvērtais jautājums pārvietojas līdzi ---------- */
+function remapAll(f){
+  remapUsed(f);
+  const G = st.G;
+  if (G.c != null && G.tb == null){ const n = f(G.c, G.r); if (n){ G.c = n[0]; G.r = n[1]; } }
+  broadcast();
+}
+/** Divi jautājumi tēmā apmainās vietām; vērtības paliek savās vietās (100 vietā joprojām 100) */
+function swapQs(ci, a, b){
+  const qs = H.cats[ci].qs, A = qs[a], B = qs[b];
+  [A[0], B[0]] = [B[0], A[0]];
+  qs[a] = B; qs[b] = A;
+  remapAll((c, r) => [c, c !== ci ? r : r === a ? b : r === b ? a : r]);
+}
+/** Divas tēmas (vienā raundā) apmainās vietām – uz TV kolonnas pa kreisi / pa labi */
+function swapCats(x, y){
+  [H.cats[x], H.cats[y]] = [H.cats[y], H.cats[x]];
+  remapAll((c, r) => [c === x ? y : c === y ? x : c, r]);
+}
+
 function questionsPanel(){
   const edit = fn => () => { fn(); fixRounds(); st.setupRound = Math.min(st.setupRound, roundCount() - 1); saveQ(); renderSetup(); };
   const rc = roundCount(), cur = Math.min(st.setupRound, rc - 1), cis = roundCats(cur);
@@ -271,7 +291,7 @@ function questionsPanel(){
       h('label', {class:'row'}, h('input', {type:'checkbox', checked:H.roundMult, onchange: e => { H.roundMult = e.target.checked; saveQ(); broadcast(); renderSetup(); }}),
         t('Nākamajos raundos punkti ×2 / ×3')),
       cur > 0 && H.roundMult ? h('span', {class:'muted', text:t('Vērtības raksti kā parasti – uz TV {n}. raundā tās būs ×{x}.', {n: cur + 1, x: cur + 1})}) : null) : null,
-    cis.map(ci => { const c = H.cats[ci], err = h('div', {class:'err', text: c.qs.length > MAX_QUESTIONS
+    cis.map((ci, pos) => { const c = H.cats[ci], err = h('div', {class:'err', text: c.qs.length > MAX_QUESTIONS
         ? t('Šajā tēmā ir {n} jautājumi – atļauti ne vairāk kā {max}. Izdzēs liekos.', {n: c.qs.length, max: MAX_QUESTIONS}) : ''});
       return h('div', {class:'catbox'},
       h('div', {class:'row'},
@@ -285,11 +305,19 @@ function questionsPanel(){
           if (c.qs.length >= MAX_QUESTIONS){ err.textContent = t('Vienā tēmā var būt ne vairāk kā {max} jautājumi.', {max: MAX_QUESTIONS}); return; }
           edit(() => c.qs.push([(c.qs.length + 1) * 100, '', '']))();
         }}, t('+ Jautājums')),
+        h('button', {class:'mv', title:t('Tēmu augstāk (uz TV – pa kreisi)'), 'aria-label':t('Tēmu augstāk (uz TV – pa kreisi)'), disabled: pos === 0,
+          onclick: edit(() => swapCats(ci, cis[pos - 1]))}, '↑'),
+        h('button', {class:'mv', title:t('Tēmu zemāk (uz TV – pa labi)'), 'aria-label':t('Tēmu zemāk (uz TV – pa labi)'), disabled: pos === cis.length - 1,
+          onclick: edit(() => swapCats(ci, cis[pos + 1]))}, '↓'),
         h('button', {class:'bad', disabled: H.cats.length <= 1, onclick: () => { if (confirm(t('Dzēst tēmu "{name}"?', {name: c.name}))) edit(() => { dropMediaOf(H.cats.splice(ci, 1)[0].qs); remapUsed((c, r) => c === ci ? null : [c > ci ? c - 1 : c, r]); })(); }}, t('Dzēst tēmu'))),
       c.qs.flatMap((q, ri) => [h('div', {class:'qrow'},
-        h('input', {type:'number', value:q[0], min:0, step:100, oninput: e => { q[0] = cleanValue(e.target.value); saveQ(); }, onchange: e => { e.target.value = q[0]; }}),
+        h('div', {class:'qnum'},
+          h('input', {type:'number', value:q[0], min:0, step:100, oninput: e => { q[0] = cleanValue(e.target.value); saveQ(); }, onchange: e => { e.target.value = q[0]; }}),
+          h('div', {class:'qmove'},   // jautājums pārvietojas, vērtība paliek vietā
+            h('button', {class:'mv', title:t('Jautājumu augstāk'), 'aria-label':t('Jautājumu augstāk'), disabled: ri === 0, onclick: edit(() => swapQs(ci, ri, ri - 1))}, '↑'),
+            h('button', {class:'mv', title:t('Jautājumu zemāk'), 'aria-label':t('Jautājumu zemāk'), disabled: ri === c.qs.length - 1, onclick: edit(() => swapQs(ci, ri, ri + 1))}, '↓'))),
         h('textarea', {rows:2, placeholder:t('Jautājums'), value:q[1], oninput: e => { q[1] = e.target.value; saveQ(); e.target.parentNode.querySelector('.ans').classList.toggle('invalid', noAns(q)); }}),
-        h('div', {style:'display:flex;gap:6px'},
+        h('div', {class:'qans'},
           h('input', {class:'ans' + (noAns(q) ? ' invalid' : ''), placeholder:t('Atbilde'), value:q[2], style:'flex:1;min-width:0', oninput: e => { q[2] = e.target.value; saveQ(); e.target.classList.toggle('invalid', noAns(q)); }}),
           h('button', {title:t('Dzēst jautājumu'), disabled: c.qs.length <= 1, onclick: edit(() => { dropMediaOf(c.qs.splice(ri, 1)); remapUsed((cc, r) => cc !== ci ? [cc, r] : r === ri ? null : [cc, r > ri ? r - 1 : r]); })}, '✕'))),
         mediaRow(q)]),

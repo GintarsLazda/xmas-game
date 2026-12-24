@@ -164,3 +164,10 @@ def test_phone_join_title_is_not_covered_on_short_screens(host, devices, size):
         page.evaluate(f"localStorage.setItem('kzLang_v1', '{lang}')")
         form.open(host.peer_id)
         assert form.form_title_fit() == {'cut': False, 'covered': False}, lang
+
+
+def test_phone_host_answer_fields_are_wide_enough(devices):
+    host = HostPage(phone(devices, 390)).open()
+    widths = host.setup.category(0).answer_widths()
+    assert widths and min(widths) >= 150, widths           # agrāk – šaurajā vērtības kolonnā (~10 px)
+    assert host.horizontal_overflow() == 0

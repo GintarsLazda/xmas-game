@@ -193,7 +193,8 @@ Ielāde no faila: nederīgas tēmas / jautājumus / izšķirošos izlaiž (pazi�
 Komandas nosaukumu iestatījumos nevar padarīt tukšu vai tādu pašu kā citai (lauks iekrāsojas sarkans, saglabājas iepriekšējais).
 TV punktu josla vienmēr vienā rindā (8 komandas uz 720p neaizsedz tabulu); tēmas nosaukums max 3 rindas (telefonā 4).
 Tēmu virsraksti (`fitTitles`, lib/fit.js): visām tēmām viens burtu izmērs, vārdus nepārrauj; ja neietilpst – pārnes pa zilbēm ar defisi (`syllables`), min 9 px (pultī 8).
-Jautājuma / tēmas dzēšana spēles laikā izspēlētos nezaudē: `H.used` atslēgas pārbīda `remapUsed()`. Punktu labošana iestatījumos atceļ veco izšķirošā jautājuma uzvarētāju (`st.tbWinner`).
+Jautājuma / tēmas dzēšana spēles laikā izspēlētos nezaudē: `H.used` atslēgas pārbīda `remapUsed()`.
+**Pārkārtošana** (setup.js `swapQs` / `swapCats`, pogas ↑ ↓): jautājumi tēmā apmainās vietām, **vērtības paliek vietā**; tēmas – tikai sava raunda robežās. Izspēlētie, dubultie un atvērtais jautājums (`remapAll`) pārvietojas līdzi. Punktu labošana iestatījumos atceļ veco izšķirošā jautājuma uzvarētāju (`st.tbWinner`).
 
 **Attēlu / melodiju jautājumi** (`host/media.js`): jautājumā `q[3] = {type:'img'|'audio', id, name, start?, dur?}` (`mediaOf`, `hasQuestion` state.js – jautājums ar failu bez teksta arī ir derīgs).
 Fails – tikai pārlūka IndexedDB (`media:<id>` → `{name, blob}`), failā (⬇ Saglabāt) tikai apraksts; ja faila nav (`mediaMissing`) – sarkans iestatījumos un pārbaudēs pirms spēles.

@@ -170,3 +170,47 @@ def test_file_invalid_entries_are_skipped(host, tmp_path):
     assert [c['name'] for c in cats] == ['Tēma']
     assert [q[:3] for q in cats[0]['qs']] == [[100, 'J1', 'A1'], [200, 'J2', 'A2']]
     assert host.stored()['tiebreak'] == [['Izšķirošais', 'Atbilde']]
+
+
+# ---------- pārkārtošana (↑ ↓) ----------
+def three_questions(name):
+    return {'name': name, 'round': 0, 'qs': [[100, f'{name} J1', 'A1'], [200, f'{name} J2', 'A2'], [300, f'{name} J3', 'A3']]}
+
+
+def test_question_moves_but_value_stays(host):
+    cat = three_questions('Tēma')
+    cat['qs'][0].append({'type': 'img', 'id': 'bilde1', 'name': 'bilde.png'})
+    host.set_state(cats=[cat])
+    host.reload()
+    box = host.setup.category(0)
+
+    box.move_question(0, 'down')
+    qs = host.stored()['cats'][0]['qs']
+    assert [q[:3] for q in qs] == [[100, 'Tēma J2', 'A2'], [200, 'Tēma J1', 'A1'], [300, 'Tēma J3', 'A3']]
+    assert qs[1][3]['id'] == 'bilde1'                     # attēls pārvietojas līdzi jautājumam
+    for i, text in enumerate(['Tēma J2', 'Tēma J1', 'Tēma J3']):
+        expect(box.question_texts.nth(i)).to_have_value(text)
+
+    box.move_question(2, 'up')
+    assert [q[1] for q in host.stored()['cats'][0]['qs']] == ['Tēma J2', 'Tēma J3', 'Tēma J1']
+    expect(box.questions.first.get_by_role('button', name='Jautājumu augstāk')).to_be_disabled()
+
+
+def test_category_moves_within_its_round(host):
+    host.set_state(cats=[three_questions('Pirmā'), three_questions('Otrā'), dict(three_questions('Trešā'), round=1)])
+    host.reload()
+    host.setup.category(0).move('down')
+    assert [(c['name'], c['round']) for c in host.stored()['cats']] == [('Otrā', 0), ('Pirmā', 0), ('Trešā', 1)]
+    expect(host.setup.category(1).root.get_by_role('button', name='Tēmu zemāk (uz TV – pa labi)', exact=True)).to_be_disabled()   # pēdējā šajā raundā
+
+
+def test_reordering_during_the_game_keeps_played_and_double_marks(host):
+    host.set_state(used={'0-0': True}, doubles=['1-2'], drawn=True)
+    host.load_questions([three_questions('Pirmā'), three_questions('Otrā')], [])
+    expect(host.setup.category(1).question_texts.first).to_have_value('Otrā J1')
+    host.setup.category(0).move_question(0, 'down')        # izspēlētais „Pirmā J1” tagad 2. vietā
+    assert host.stored()['used'] == {'0-1': True}
+    host.setup.category(0).move('down')                    # tēmas apmainās – atzīmes līdzi
+    stored = host.stored()
+    assert [c['name'] for c in stored['cats']] == ['Otrā', 'Pirmā']
+    assert stored['used'] == {'1-1': True} and stored['doubles'] == ['0-2']

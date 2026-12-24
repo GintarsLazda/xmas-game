@@ -89,9 +89,14 @@ select.rsel{width:auto;flex:none}
   .teamrow input[type=color]{width:48px}
   .teamrow input[type=number]{width:96px}
 }
+.qnum{display:flex;flex-direction:column;gap:4px;min-width:0}   /* vērtība + ↑ ↓ */
+.qmove{display:flex;gap:4px}
+.qmove button.mv{flex:1;min-width:0;padding:2px 0;font-size:15px}
+.catbox .row button.mv{padding:8px 12px}
 .catbox{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
 .qrow{display:grid;grid-template-columns:80px 1fr 260px;gap:8px;align-items:start}
-@media (max-width:800px){.qrow{grid-template-columns:70px 1fr}.qrow input.ans{grid-column:2}}
+.qans{display:flex;gap:6px;min-width:0}   /* atbilde + ✕ */
+@media (max-width:800px){.qrow{grid-template-columns:70px 1fr}.qrow > .qans{grid-column:2}}   /* šaurā ekrānā atbilde zem jautājuma, nevis šaurajā vērtības kolonnā */
 
 /* ---------- dialogs „Turpināt / jauna spēle” ---------- */
 .ask{max-width:620px;width:100%;background:var(--bg2);border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:14px}

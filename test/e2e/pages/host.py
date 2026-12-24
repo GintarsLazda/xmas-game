@@ -314,6 +314,20 @@ class CategoryBox:
     def add_question(self) -> None:
         self.root.get_by_text('+ Jautājums').click()
 
+    def answer_widths(self) -> list:
+        """Atbildes lauku platums pikseļos."""
+        return self.answers.evaluate_all('e => e.map(x => Math.round(x.getBoundingClientRect().width))')
+
+    def move_question(self, index: int, direction: str) -> None:
+        """↑ / ↓ pie jautājuma (index – no 0)."""
+        name = 'Jautājumu augstāk' if direction == 'up' else 'Jautājumu zemāk'
+        self.questions.nth(index).get_by_role('button', name=name).click()
+
+    def move(self, direction: str) -> None:
+        """↑ / ↓ pie tēmas: tēma augstāk (uz TV – pa kreisi) vai zemāk."""
+        name = 'Tēmu augstāk (uz TV – pa kreisi)' if direction == 'up' else 'Tēmu zemāk (uz TV – pa labi)'
+        self.root.get_by_role('button', name=name, exact=True).click()
+
     def move_to_round(self, number: int) -> None:
         """Izvēle „Raunds”: pārceļ tēmu uz n. raundu (1…)."""
         self.root.locator('select.rsel').select_option(str(number - 1))
