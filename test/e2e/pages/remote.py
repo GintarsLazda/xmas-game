@@ -40,6 +40,13 @@ class RemotePage(BasePage):
     def open_question(self, index: int) -> None:
         self.grid_buttons.nth(index).click()
 
+    @property
+    def unused_buttons(self):
+        return self.page.locator('.rgrid button:not([disabled])')
+
+    def open_next_unused(self) -> None:
+        self.unused_buttons.first.click()
+
     def _click(self, label: str) -> None:
         self.page.get_by_text(label).click()
 
@@ -54,3 +61,4 @@ class RemotePage(BasePage):
     def next_round(self):      self._click('⏭ Nākamais raunds')
     def show_results(self):    self._click('🏆 Rādīt rezultātus')
     def replay_tune(self):     self._click('🔁 Melodija vēlreiz')
+    def reveal(self):          self._click('Rādīt atbildi')

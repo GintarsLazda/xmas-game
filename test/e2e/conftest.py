@@ -72,8 +72,8 @@ class Devices:
         self.errors = []
         self._contexts = []
 
-    def open(self, label: str, phone: bool = False):
-        opts = dict(locale=LOCALE, viewport=PHONE if phone else TV)
+    def open(self, label: str, phone: bool = False, viewport: dict = None):
+        opts = dict(locale=LOCALE, viewport=viewport or (PHONE if phone else TV))
         if phone:
             opts.update(is_mobile=True, has_touch=True)
         ctx = self.browser.new_context(**opts)

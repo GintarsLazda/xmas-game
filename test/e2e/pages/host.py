@@ -61,6 +61,20 @@ class HostPage(BasePage):
     def scores(self) -> list:
         return self.stored()['scores']
 
+    def team_scores(self) -> dict:
+        """Komandas nosaukums → punkti (saglabātie)."""
+        s = self.stored()
+        return {tm['name']: (s['scores'][i] if i < len(s['scores']) else 0) or 0 for i, tm in enumerate(s['teams'])}
+
+    def question_now(self) -> dict:
+        """Atvērtais jautājums uz TV: {phase, points (ar raundu un ×2), double, answering (komandas nosaukums), order (cik nospieda), minus}."""
+        return self.page.evaluate("""() => Promise.all([import('./js/host/state.js'), import('./js/host/game.js')]).then(([s, g]) => {
+            const G = s.st.G, tm = s.H.teams[G.answering];
+            return {phase: G.phase, points: g.qPoints(), double: !!G.double, answering: tm ? tm.name : null, order: G.order.length, minus: !!s.H.minus}; })""")
+
+    def round_break_starter(self) -> str:
+        return self.page.evaluate("import('./js/host/state.js').then(m => m.st.rb && m.H.teams[m.st.rb.starter].name)")
+
     # sagatavošana testiem: tieši maina spēles stāvokli (H) un izsūta to ierīcēm
     def set_state(self, **values) -> None:
         """Piemēram set_state(scores=[500, 500]) – saglabā un izsūta visiem."""

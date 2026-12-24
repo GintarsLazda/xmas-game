@@ -60,9 +60,11 @@ test/
     pages/              Page Objects: host.py (HostPage: .setup, .join, .board, .show), phone.py, remote.py, landing.py (+ HelpPage), base.py
     party.py            Party: TV + telefoni + pults kopā (start, skip_draw_prize, play)
     waits.py            wait_until – ne-DOM nosacījumiem (punkti localStorage)
+    rehearsal_report.py spēles mēģinājuma atskaite (test/screens/rehearsal/report.md + ekrānšāviņi pa soļiem)
     media_files.py      testa attēls (PNG) un melodija (WAV) bez ārējām bibliotēkām
     tests/              test_rounds, test_library, test_layout, test_landing, test_settings, test_joining, test_draw, test_question_flow, test_double, test_media, test_finale, test_tiebreak, test_devices,
-                        test_host_safety, test_security (viltots telefons: pages/fake_phone.py)
+                        test_host_safety, test_security (viltots telefons: pages/fake_phone.py),
+                        test_rehearsal (spēles mēģinājums, marķieris `rehearsal` – parastajā palaišanā izlaists)
   peer-server.js        lokāls PeerJS signalizācijas serveris testiem (127.0.0.1:9000)
   serve.py              statisks HTTP serveris testiem (127.0.0.1:8080)
 tools/stamp.py          kešatmiņas versijas un CSP (ar import map sha256) index.html (palaist pirms publicēšanas)
@@ -221,9 +223,13 @@ npm install                                   # PeerJS serveris testiem
 pip install -r test/requirements.txt && python -m playwright install chromium
 python -m pytest test                         # serverus (9000, 8080) palaiž pats; ekrānšāviņi – test/screens/
 python -m pytest test -k tiebreak             # viens tests / tēma
+python -m pytest test -m rehearsal -s         # spēles mēģinājums (~45 s): 8 telefoni + pults, pilna spēle → test/screens/rehearsal/report.md
 # TEST_SONG=/ceļš/uz/faila.wav – pārbauda arī uzvaras dziesmu; CHROME_PATH=… – izmanto instalēto Chrome
 ```
 Visiem testiem jābūt `passed` (dziesmas testi `skipped` bez TEST_SONG).
+**Spēles mēģinājums** (`test_rehearsal.py`, pirms īstas spēles vai pēc lielām izmaiņām): 8 telefoni (320…414 px, LV/EN/RU) un pults spēlē visu spēli –
+izloze, vienlaicīgi spiedieni, ✓ / ✗ / ↶, telefona pārlāde, 2 raundi ar dubultajiem, starpekrāns, izšķirošais, rezultāti un apbalvojumi. Pēc katra soļa:
+punkti = aprēķinātie, neviens ekrāns nav platāks par ierīci, poga redzama visa. Izlozes uzvarētājs ir nejaušs, tāpēc katrs palaidiens nedaudz atšķiras.
 Jauns tests: selektori tikai lapu objektos (`pages/`), testā – darbības un `expect()`; katrs tests neatkarīgs (fiksators `game` = sākta spēle).
 Stāvokli sagatavo ar `host.set_state(...)` / `host.set_timing(...)`, nevis spēlējot garu ceļu.
 Pēc teksta maiņas arī `python3 tools/i18n_keys.py` → `problems 0`.

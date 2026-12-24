@@ -99,6 +99,14 @@ class PhonePage(BasePage):
     def expect_not_answering(self) -> None:
         expect(self.page.locator('.buzz.win')).to_have_count(0)
 
+    def button_in_view(self) -> bool:
+        """Poga ir visa redzama ekrānā (nav jāritina)."""
+        return self.page.evaluate("""() => { const b = document.querySelector('.buzz'); if (!b) return true;
+            const r = b.getBoundingClientRect(); return r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight + 1 && r.right <= innerWidth + 1; }""")
+
+    def can_press(self) -> bool:
+        return self.page.locator('.buzz.go').count() > 0
+
     def buzz_in(self) -> None:
         """Gaida, kad poga atveras, nospiež un kļūst par atbildētāju."""
         self.expect_can_press()
