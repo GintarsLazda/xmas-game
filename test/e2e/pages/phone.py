@@ -21,6 +21,11 @@ class PhonePage(BasePage):
         """Gaidīšanas ekrānā – komandas nosaukums ar emocijzīmi."""
         return self.page.locator('h1')
 
+    def form_title_fit(self) -> dict:
+        """Pieteikšanās formas virsraksts: vai teksts nav nogriezts un vai ievades lauks to neaizsedz."""
+        return self.page.evaluate("""() => { const m = document.querySelector('.joinph .msg'), f = document.querySelector('.joinform');
+            return {cut: m.scrollHeight > m.clientHeight + 1, covered: m.getBoundingClientRect().bottom > f.getBoundingClientRect().top + 1}; }""")
+
     # emocijzīme
     @property
     def emoji_buttons(self):

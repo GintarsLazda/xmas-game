@@ -87,7 +87,7 @@ export function playerMain(hostId){
     if (!pick) pick = (mine && mine.emoji) || (!takenEmoji().has(ident.emoji) && ident.emoji) || randomFreeEmoji();
     const emo = TEAM_EMOJI.map(e => h('button',{type:'button', class:'emo', 'aria-label':e, onclick:()=>{ pick=e; render(); }}, e));
     form = {inp, btn, err, cancel, emo};
-    return h('div',{class:'ph', style:'justify-content:flex-start;gap:18px'},
+    return h('div',{class:'ph joinph', style:'justify-content:flex-start;gap:18px'},
       h('div',{style:'margin-top:24px'}, brandEl('40px')),
       h('div',{class:'msg',text:t('Ievadiet savas komandas nosaukumu')}),
       h('div',{class:'joinform'}, inp,

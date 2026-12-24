@@ -77,6 +77,10 @@ class HostPage(BasePage):
         """Melodijas jautājuma fragments pašlaik skan uz TV."""
         return self.page.evaluate("import('./js/host/media.js').then(m => m.clipPlaying())")
 
+    def song_playing(self) -> bool:
+        """Uzvaras dziesma (vai tās paraugs iestatījumos) pašlaik skan."""
+        return self.page.evaluate("import('./js/host/audio.js').then(m => m.songPlaying())")
+
     def set_timing(self, **values) -> None:
         """Paātrina laikus testam, piemēram set_timing(awardsDelayMs=500)."""
         self.page.evaluate("v => import('./js/config.js').then(m => Object.assign(m.TIMING, v))", values)
@@ -118,6 +122,11 @@ class SetupView(BasePage):
     @property
     def team_names(self) -> list:
         return self.teams_panel.locator('.teamrow input[maxlength]').evaluate_all('e => e.map(x => x.value)')
+
+    @property
+    def team_emojis(self):
+        """Komandu sarakstā katrai komandai – tās emocijzīme."""
+        return self.teams_panel.locator('.teamrow .temo')
 
     def go_to_game(self) -> None:
         self.page.get_by_text('▶ Uz spēli').first.click()
@@ -169,6 +178,13 @@ class SetupView(BasePage):
         self.media_row(category, question).locator('input[accept="audio/*"]').set_input_files(path)
         expect(self.media_row(category, question).get_by_text('▶ Klausīties')).to_be_visible()
 
+    def tune_button(self, category: int, question: int):
+        """Melodijas „▶ Klausīties” / „⏹ Apturēt” poga pie jautājuma."""
+        return self.media_row(category, question).locator('button:not(.bad)')
+
+    def remove_media(self, category: int, question: int) -> None:
+        self.media_row(category, question).locator('button.bad').click()
+
     @property
     def unsaved_warning(self):
         return self.page.locator('#qDirty .warn')
@@ -198,9 +214,12 @@ class SetupView(BasePage):
 
     # dziesma
     def set_song(self, path: str, start: str) -> None:
-        self.page.set_input_files('input[accept="audio/*"]', path)
+        self.page.set_input_files('#songPanel input[type=file]', path)
         self.page.locator('#songStart').fill(start)
         self.press_tab()
+
+    def preview_song(self) -> None:
+        self.page.get_by_text('▶ Klausīties no šī brīža').click()
 
     # jauna spēle / turpināt
     def resume(self) -> None:

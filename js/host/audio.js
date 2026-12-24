@@ -86,7 +86,7 @@ export function drumroll(sec){
 /* ---------- uzvaras dziesma ----------
    Fails ({name, blob}) glabājas tikai šī pārlūka IndexedDB, netiek augšupielādēts. */
 const song = { rec: null, ready: null, err: false };
-const player = { src: null, gain: null, startedAt: 0, pausedAt: null, token: 0 };
+const player = { src: null, gain: null, startedAt: 0, pausedAt: null, token: 0, preview: false };   // preview – iestatījumos „▶ Klausīties”
 
 export function loadSong(){
   idbGet('song').then(v => { if (v && v.blob){ song.rec = v; decodeSong(); listeners.song(); } }).catch(()=>{});
@@ -111,11 +111,12 @@ function decodeSong(){
     .catch(() => { song.err = true; listeners.song(); return null; });
 }
 
-/** Atskaņo no startSec. Atgriež false, ja dziesmas nav (tad zvanītājs spēlē fanfaras). */
-export function playSong(startSec){
+/** Atskaņo no startSec. Atgriež false, ja dziesmas nav (tad zvanītājs spēlē fanfaras). preview – paraugs iestatījumos. */
+export function playSong(startSec, preview = false){
   if (!song.rec || !song.ready) return false;
   resumeAudio();
   stopSong(true);
+  player.preview = preview;
   const token = ++player.token;
   song.ready.then(buf => { if (token !== player.token) return; if (buf) startBuffer(buf, startSec || 0); else fanfare(); });
   return true;
@@ -136,7 +137,7 @@ function startBuffer(buf, offset){
 }
 /** now=true – uzreiz; citādi īsa izslīdēšana */
 export function stopSong(now){
-  player.token++; player.pausedAt = null;
+  player.token++; player.pausedAt = null; player.preview = false;
   const {src, gain} = player; player.src = null;
   if (!src) return;
   src.onended = null;
@@ -149,6 +150,8 @@ export function stopSong(now){
     }
   }catch(e){}
 }
+/** Aiztaisot iestatījumus: aptur dziesmas paraugu (rezultātu dziesma turpinās) */
+export function stopSongPreview(){ if (player.preview) stopSong(true); }
 /** Pauze / turpināt; ja nekas neskan un canStart – sāk no startSec */
 export function toggleSong(startSec, canStart){
   resumeAudio();

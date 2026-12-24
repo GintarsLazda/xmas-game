@@ -78,7 +78,7 @@ export function clipRange(m){
 }
 
 /* ---------- melodijas atskaņošana (HTMLAudioElement – lieli faili netiek atkodēti atmiņā) ---------- */
-const clip = {el: null, token: null, start: 0, end: 0, preview: false};
+const clip = {el: null, token: null, id: null, start: 0, end: 0, preview: false};   // id – kura faila fragments ielādēts
 function el(){
   if (clip.el) return clip.el;
   const a = clip.el = new Audio();
@@ -99,6 +99,8 @@ function seek(a, sec){
 }
 const play = a => { const p = a.play(); if (p) p.catch(() => {}); };
 export const clipPlaying = () => !!clip.el && !clip.el.paused;
+/** Vai skan tieši šī melodija (iestatījumu pogai „⏹ Apturēt” – tikai pie tās, kas skan) */
+export const clipPlayingOf = m => !!m && clip.id === m.id && clipPlaying();
 
 /** Melodijas jautājums uz TV: atbilstoši fāzei skan vai apstājas. Izsauc pēc katras stāvokļa maiņas (render.js refresh). */
 export function syncClip(){
@@ -109,7 +111,7 @@ export function syncClip(){
   const a = el();
   if (clip.token !== G.clip){                                // jauns jautājums – fragments no sākuma
     const r = clipRange(m);
-    clip.token = G.clip; clip.preview = false; clip.start = r.start; clip.end = r.end;
+    clip.token = G.clip; clip.id = m.id; clip.preview = false; clip.start = r.start; clip.end = r.end;
     a.src = url; seek(a, r.start);
     a.addEventListener('loadedmetadata', () => { if (clip.start >= a.duration) a.currentTime = 0; }, {once: true});
   }
@@ -126,14 +128,16 @@ export function replayClip(){
   return true;
 }
 export function stopClip(){
-  clip.token = null; clip.preview = false;
+  clip.token = null; clip.id = null; clip.preview = false;
   if (clip.el && !clip.el.paused) clip.el.pause();
 }
+/** Aptur melodiju tikai tad, ja skan tieši šis fails (noņemot citu failu, skanošā turpinās) */
+export function stopClipOf(m){ if (m && clip.id === m.id) stopClip(); }
 /** Iestatījumos: noklausīties fragmentu */
 export function previewClip(m){
   const url = mediaUrl(m);
   if (!url) return;
   const a = el(), r = clipRange(m);
-  clip.token = null; clip.preview = true; clip.start = r.start; clip.end = r.end;
+  clip.token = null; clip.id = m.id; clip.preview = true; clip.start = r.start; clip.end = r.end;
   a.src = url; seek(a, r.start); play(a);
 }

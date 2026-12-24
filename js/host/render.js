@@ -1,6 +1,6 @@
 /* Kurš TV ekrāns redzams un pāreja starp tiem */
 import { H, st, isOnline } from './state.js';
-import { resumeAudio } from './audio.js';
+import { resumeAudio, stopSongPreview } from './audio.js';
 import { broadcast, presenterAvailable } from './network.js';
 import { maybeDraw, topUpDoubles } from './draw.js';
 import { renderGame } from './views/board.js';
@@ -22,6 +22,7 @@ export function startGame(){
 }
 /** Uz spēli bez pārbaudēm: ja visas komandas savienotas – izloze, citādi vispirms QR logs */
 export function goGame(){
+  if (st.view === 'setup'){ stopClip(); stopSongPreview(); }   // iestatījumu paraugi (melodija / uzvaras dziesma) spēlē neskan
   st.preflight = null; stopBtnTest();
   st.view = 'game';
   topUpDoubles();   // iestatījumos pēc izlozes pievienots raunds / tēma – arī tur dubultie

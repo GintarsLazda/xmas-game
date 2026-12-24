@@ -1,7 +1,7 @@
 /* Iestatījumi (redz tikai vadītājs, pirms spēles): komandas, noteikumi, uzvaras dziesma, pults, jautājumi */
 import { h, mount, qrSvg } from '../../lib/dom.js';
 import { H, st, save, syncScores, isOnline, gameInProgress, remapUsed, playableCount, mediaOf, hasQuestion, roundCount, roundCats, fixRounds } from '../state.js';
-import { fileKind, fileProblem, setMedia, removeMedia, dropMediaOf, mediaUrl, mediaMissing, previewClip, stopClip, clipPlaying, clipRange, loadMedia } from '../media.js';
+import { fileKind, fileProblem, setMedia, removeMedia, dropMediaOf, mediaUrl, mediaMissing, previewClip, stopClip, stopClipOf, clipPlayingOf, clipRange, loadMedia } from '../media.js';
 import { CLIP_MAX_SEC } from '../../config.js';
 import { MAX_NAME, MAX_SONG_BYTES, MAX_QUESTIONS, MAX_CATS, MAX_DOUBLES, MAX_DELAY, MAX_ROUNDS } from '../../config.js';
 import { pickDoubles } from '../draw.js';
@@ -65,8 +65,10 @@ function teamsPanelKids(){
       ? h('div', {class:'teamrow muted'}, h('span'), h('span', {text:t('Nosaukums')}), h('span', {text:t('Krāsa')}), h('span', {text:t('Punkti')}), h('span'))
       : h('div', {class:'muted', text:t('Vēl neviena komanda nav pieteikusies.')}),
     H.teams.map((tm, i) => h('div', {class:'teamrow'},
-      h('span', {class:'dot ' + (isOnline(tm) ? 'on' : 'off'), title: isOnline(tm) ? t('Telefons pievienots') : t('Nav pievienots')}),
-      st.btnTest ? h('span', {class:'tested', title:t('Pogu pārbaude'), text: st.btnTest.pressed.has(tm.id) ? '🔔' : '…'}) : null,
+      h('span', {class:'tmhead'},
+        h('span', {class:'dot ' + (isOnline(tm) ? 'on' : 'off'), title: isOnline(tm) ? t('Telefons pievienots') : t('Nav pievienots')}),
+        st.btnTest ? h('span', {class:'tested', title:t('Pogu pārbaude'), text: st.btnTest.pressed.has(tm.id) ? '🔔' : '…'}) : null,
+        h('span', {class:'temo', text: tm.emoji || ''})),
       h('input', {value:tm.name, maxlength:MAX_NAME, title:t('Nosaukums'),
         // tukšu vai citas komandas nosaukumu nesaglabā (kā pieteikšanās telefonā); pēc lauka atstāšanas atjauno derīgo
         oninput: e => {
@@ -176,7 +178,7 @@ function songPanel(){
       h('label', {class:'row'}, t('Sākt no (min:sek):'),
         h('input', {id:'songStart', value:fmtTime(H.songStart || 0), style:'width:100px',
           onchange: e => { H.songStart = parseTime(e.target.value); e.target.value = fmtTime(H.songStart); save(); }})),
-      h('button', {onclick: () => playSong(H.songStart)}, t('▶ Klausīties no šī brīža')),
+      h('button', {onclick: () => { stopClip(); playSong(H.songStart, true); }}, t('▶ Klausīties no šī brīža')),
       h('button', {onclick: () => stopSong()}, t('⏹ Apturēt'))) : null,
     h('div', {class:'row'},
       h('button', {onclick: () => { resumeAudio(); setTimeout(fanfare, 150); }}, t('🔊 Pārbaudīt skaņu')),
@@ -369,20 +371,20 @@ function mediaRow(q){
   return row;
 }
 function mediaControls(q, m, pick){
-  const drop = h('button', {class:'bad', title:t('Noņemt failu'), onclick: () => { removeMedia(q); stopClip(); saveQ(); renderSetup(); }}, '✕');
+  const drop = h('button', {class:'bad', title:t('Noņemt failu'), onclick: () => { stopClipOf(m); removeMedia(q); saveQ(); renderSetup(); }}, '✕');
   if (mediaMissing(m)) return [h('span', {class:'err', text:t('⚠ Fails „{name}” nav šajā pārlūkā – pievieno to vēlreiz.', {name: m.name})}),
     pick(m.type === 'img' ? t('🖼 Attēls') : t('🎵 Melodija'), m.type === 'img' ? 'image/*' : 'audio/*'), drop];
   if (m.type === 'img'){
     const url = mediaUrl(m);
     return [url ? h('img', {src:url, alt:''}) : null, h('span', {class:'fname', title:m.name, text:'🖼 ' + m.name}), drop];
   }
-  const r = clipRange(m), playing = clipPlaying();
+  const r = clipRange(m), playing = clipPlayingOf(m);
   return [h('span', {class:'fname', title:m.name, text:'🎵 ' + m.name}),
     h('label', {class:'row'}, t('no'), h('input', {class:'t', value:fmtTime(r.start), title:t('Sākt no (min:sek)'),
       onchange: e => { m.start = parseTime(e.target.value); e.target.value = fmtTime(m.start); saveQ(); }})),
     h('label', {class:'row'}, t('skan (s)'), h('input', {type:'number', min:1, max:CLIP_MAX_SEC, step:1, value:r.dur,
       onchange: e => { m.dur = Math.min(CLIP_MAX_SEC, Math.max(1, Math.round(+e.target.value || 0))); e.target.value = m.dur; saveQ(); }})),
-    h('button', {onclick: () => { playing ? stopClip() : previewClip(m); }}, playing ? t('⏹ Apturēt') : t('▶ Klausīties')),
+    h('button', {onclick: () => { if (playing) stopClip(); else { stopSong(true); previewClip(m); } }}, playing ? t('⏹ Apturēt') : t('▶ Klausīties')),
     drop];
 }
 

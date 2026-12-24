@@ -138,3 +138,9 @@ def test_unnamed_topic_is_numbered_the_same_way(host):
     expect(host.setup.preflight_items.filter(has_text='Tēmai Nr. 1 nav nosaukuma')).to_have_count(1)
     expect(host.setup.preflight_items.filter(has_text='„Nr. 1”')).to_have_count(1)
     expect(host.setup.preflight_items.filter(has_text='#1')).to_have_count(0)
+
+
+def test_team_list_shows_each_teams_emoji(host):
+    host.set_state(teams=[{'id': 'a', 'name': 'Rūķi', 'color': '#e33', 'emoji': '🦊'},
+                          {'id': 'b', 'name': 'Brieži', 'color': '#3e3', 'emoji': '🐻'}], scores=[0, 0])
+    expect(host.setup.team_emojis).to_have_text(['🦊', '🐻'])     # K-7

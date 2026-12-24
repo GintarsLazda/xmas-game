@@ -110,3 +110,74 @@ def test_deleting_a_category_removes_its_files(host, media_files):
     host.setup.category(1).delete()
 
     wait_until(lambda: not host.media_file_stored(media_id), 'fails izdzēsts no IndexedDB')
+
+
+# ---------- paraugi iestatījumos (QA: BUG-21..24, K-8) ----------
+def with_two_tunes(host, media_files):
+    """Iestatījumos divas melodijas (1. tēmas 1. un 2. jautājums)."""
+    host.setup.add_tune(0, 0, media_files['tune'])
+    host.setup.add_tune(0, 1, media_files['tune'])
+    return host.setup.tune_button(0, 0), host.setup.tune_button(0, 1)
+
+
+def leave_settings(host):
+    host.setup.go_to_game()
+    if host.setup.preflight_items.count():
+        host.setup.start_anyway()
+    host.join.expect_visible()
+
+
+def test_only_the_playing_tune_shows_stop(host, media_files):
+    first, second = with_two_tunes(host, media_files)
+    first.click()
+    wait_until(host.clip_playing, 'melodija skan')
+    expect(first).to_have_text('⏹ Apturēt')
+    expect(second).to_have_text('▶ Klausīties')            # BUG-21: otra neskan
+
+    second.click()                                         # sāk otru, pirmā apstājas
+    expect(second).to_have_text('⏹ Apturēt')
+    expect(first).to_have_text('▶ Klausīties')
+    assert host.clip_playing()
+
+
+def test_tune_preview_stops_when_the_game_opens(host, media_files):
+    first, _ = with_two_tunes(host, media_files)
+    first.click()
+    wait_until(host.clip_playing, 'melodija skan')
+    leave_settings(host)
+    wait_until(lambda: not host.clip_playing(), 'melodijas paraugs apstājies')
+
+
+def test_song_preview_stops_when_the_game_opens(host, media_files):
+    with_two_tunes(host, media_files)
+    host.setup.set_song(media_files['tune'], '0:00')
+    host.setup.preview_song()
+    wait_until(host.song_playing, 'dziesma skan')
+    leave_settings(host)
+    wait_until(lambda: not host.song_playing(), 'dziesmas paraugs apstājies')
+
+
+def test_only_one_preview_plays_at_once(host, media_files):
+    first, _ = with_two_tunes(host, media_files)
+    host.setup.set_song(media_files['tune'], '0:00')
+    first.click()
+    wait_until(host.clip_playing, 'melodija skan')
+
+    host.setup.preview_song()                              # dziesma → melodija apstājas
+    wait_until(host.song_playing, 'dziesma skan')
+    wait_until(lambda: not host.clip_playing(), 'melodija apstājusies')
+    expect(first).to_have_text('▶ Klausīties')
+
+    first.click()                                          # melodija → dziesma apstājas
+    wait_until(host.clip_playing, 'melodija skan')
+    assert not host.song_playing()
+
+
+def test_removing_another_tune_keeps_the_playing_one(host, media_files):
+    first, _ = with_two_tunes(host, media_files)
+    first.click()
+    wait_until(host.clip_playing, 'melodija skan')
+    host.setup.remove_media(0, 1)
+    expect(host.setup.media_row(0, 1).get_by_text('🎵 Melodija')).to_be_visible()
+    assert host.clip_playing()                             # K-8: 1. jautājuma melodija skan tālāk
+    expect(first).to_have_text('⏹ Apturēt')

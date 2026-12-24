@@ -4,6 +4,7 @@ from playwright.sync_api import expect
 
 from pages.host import HostPage
 from pages.landing import HelpPage
+from pages.phone import PhonePage
 from sample_questions import CATEGORIES, TIEBREAK
 
 TEAMS = [{'id': 'a', 'name': 'Ziemassvētku vecīši', 'color': '#e33', 'emoji': '🦄'},
@@ -151,3 +152,15 @@ def test_tv_long_team_name_is_not_cut_with_few_teams(devices):
     name = host.board.team_names.first
     expect(name).to_have_text('🦄 Ziemassvētku vecīši')
     assert name.evaluate('e => e.scrollWidth <= e.clientWidth'), 'nosaukums nogriezts ar „…”'
+
+
+@pytest.mark.parametrize('size', [(320, 568), (360, 640)])
+def test_phone_join_title_is_not_covered_on_short_screens(host, devices, size):
+    host.setup.go_to_game()
+    page = devices.open('phone0', phone=True)
+    page.set_viewport_size({'width': size[0], 'height': size[1]})
+    form = PhonePage(page).open(host.peer_id)
+    for lang in ('lv', 'ru'):                              # BUG-20: virsraksts 2 rindās
+        page.evaluate(f"localStorage.setItem('kzLang_v1', '{lang}')")
+        form.open(host.peer_id)
+        assert form.form_title_fit() == {'cut': False, 'covered': False}, lang
