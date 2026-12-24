@@ -15,7 +15,7 @@ export default c => [
          'Katrai komandai viens telefons ar internetu un kameru QR koda skenēšanai. Nekas nav jāinstalē – spēle atveras pārlūkā.',
          'Ieteicams: vadītāja telefons vai otrs ekrāns, kur redzamas pareizās atbildes (sk. „Vadītāja logs un pults”).']},
     {tip:'Bez datora: spēli var vadīt arī no telefona vai planšetes – kurszina.lv → „▶ Sākt spēli” → „🎮 Vadīšu spēli šajā telefonā”. Tabulu tad redz tikai šajā ekrānā, tāpēc ar TV ērtāk ir dators.'},
-    {tip:'Telefoni savienojas ar datoru caur internetu, tāpēc visām ierīcēm vajag strādājošu internetu (Wi-Fi vai mobilos datus).'},
+    {tip:'📶 Pieslēdziet visus telefonus tam pašam Wi-Fi, kur dators. Ar mobilajiem datiem vai citā tīklā telefons var nespēt savienoties ar datoru.'},
   ]},
   {id:'sagatavot', title:'Sagatavošana (pirms viesi ierodas)', blocks:[
     {tip:'🖼 🎵 Attēlu un melodiju jautājumi: zem jautājuma spied „🖼 Attēls” vai „🎵 Melodija” (vai ievelc failu jautājuma rindā). Attēls rādās uz TV liels kopā ar jautājumu. Melodijai norādi, no kuras vietas sākt un cik sekundes skanēt (▶ Klausīties – pārbaudīt). Kad melodijas jautājumu atver, tā skan no TV un pogas atveras uzreiz; kad kāda komanda nospiež pogu, mūzika apstājas, pēc ✗ turpinās pārējām. „🔁 Melodija vēlreiz” (R) – no sākuma. Faili paliek tikai šajā pārlūkā: „⬇ Saglabāt failā” saglabā tikai to nosaukumus, citā datorā tie jāpievieno vēlreiz. Telefoni attēlu un melodiju nerāda – visi skatās un klausās TV.'},
@@ -107,6 +107,7 @@ export default c => [
   {id:'problemas', title:'Ja kaut kas nestrādā', blocks:[
     {ul:['Nav skaņas: noklikšķini vienreiz jebkur spēles logā (uz TV). Pārlūki atļauj skaņu tikai pēc klikšķa. Kamēr skaņa nav ieslēgta, redzams 🔇 brīdinājums.',
          'Telefons rāda „Gaida spēles datoru…”: pārbaudi, vai spēle datorā ir atvērta un vai ir internets. Pagaidi 10–20 sekundes vai pārlādē telefona lapu.',
+         'Telefons nevar savienoties (griežas „Savienojas…”, parādās 📶 padoms): pieslēdz telefonu tam pašam Wi-Fi, kur dators, un pārlādē lapu. Mobilie dati un citi tīkli bieži neļauj savienoties tieši.',
          'Pie komandas ir „nav savienojuma”: telefons ir aizmidzis vai zaudējis internetu – atbloķē to vai pārlādē lapu; komanda atgriezīsies ar saviem punktiem.',
          'Uzvaras dziesma neskan: pārbaudi, vai fails ir izvēlēts šajā pašā pārlūkā, un ka spēles logā ir noklikšķināts. Ar „▶ Klausīties no šī brīža” to var pārbaudīt iepriekš.',
          'Kamera lapā neatveras vai rāda „Nav atļaujas izmantot kameru”: atļauj kameru šai lapai pārlūka iestatījumos vai noskenē QR kodu ar telefona kameras lietotni.',

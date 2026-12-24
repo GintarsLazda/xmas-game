@@ -101,6 +101,8 @@ TV dators ir PeerJS "serveris" ar fiksētu ID `lvxmas-xxxxxxxx`. Telefoni ar to 
 - Izšķirošā jautājuma laikā pogu spiedienus pieņem tikai no neizšķirtajām komandām (arī ja kāda pievienojas tagad).
 - Vienmēr tiek sūtīts **pilns stāvoklis**, nevis izmaiņas. Kurš nospieda pirmais, nosaka pēc tā, kad TV saņēma ziņu.
 - Klienti katras 2,5 s pārbauda savienojumu un paši pievienojas atkārtoti (`makeClient`).
+- Tiešs savienojums (WebRTC) drošs vienā Wi-Fi; ar mobilajiem datiem / citā tīklā (CGNAT) vajag TURN – PeerJS bezmaksas TURN bieži nestrādā, sava TURN nav (atslēgas būtu publiskas).
+  Tāpēc telefons pēc `TIMING.wifiHintMs` (10 s) bez savienojuma rāda 📶 padomu „tas pats Wi-Fi, kur dators” (player.js `wifiHint`; ne pie „Gaida spēles datoru…”). Instrukcijā – tas pats.
 - **Drošība**: pults kods `H.key` mainās katrai jaunai spēlei (`resetGame`) un ar „🔄 Mainīt pults kodu” (`changeRemoteKey`, network.js);
   nepareizs kods → `{t:'err'}`, pults rāda kļūdu. Ziņu ierobežojums vienam savienojumam (`RATE` config.js: 20/s, pieteikšanās 5 / 10 s), pārējās ignorē.
   CSP: tikai savi faili; `connect-src` – 0.peerjs.com un 127.0.0.1/localhost (testi). Jaunam ārējam resursam CSP jāpapildina tools/stamp.py.

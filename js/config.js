@@ -33,6 +33,7 @@ export const TIMING = {
   awardsDelayMs: 7000,       // pēc čempiona – apbalvojumi sākas paši
   awardStepMs: 3500,         // katrs nākamais apbalvojums
   clientTickMs: 2500,        // telefons pārbauda savienojumu
+  wifiHintMs: 10000,         // telefons tik ilgi nevar savienoties → 📶 padoms par to pašu Wi-Fi
   presenterPingMs: 1500,     // vadītāja logs ziņo, ka ir atvērts
   presenterTimeoutMs: 5000,
 };

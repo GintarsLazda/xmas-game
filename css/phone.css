@@ -5,6 +5,7 @@
 .ph .hdr{width:100%;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:20px}
 .ph .hdr .sc{color:var(--accent);font-family:var(--font-d);font-size:26px}
 .ph .msg{font-size:24px;font-weight:700;min-height:1.4em}
+.wifitip{max-width:420px;font-size:17px;line-height:1.35;background:var(--input);border:1px solid var(--line);border-radius:12px;padding:12px 14px}   /* ilgi nav savienojuma */
 .joinph > *{flex-shrink:0}   /* zemā ekrānā lapa ritinās, nevis virsraksts saspiežas zem ievades lauka */
 .joinform{display:flex;flex-direction:column;gap:12px;width:100%;max-width:420px}
 .joinform input{font-size:24px;padding:14px;text-align:center;width:100%}

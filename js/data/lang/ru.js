@@ -40,6 +40,7 @@ export default {
   'GATAVI…': 'ВНИМАНИЕ…',
   'Gaida atļauju…': 'Ожидание разрешения…',
   'Gaida komandas…': 'Ждём команды…',
+  '📶 Nevar savienoties? Pieslēdz telefonu tam pašam Wi-Fi, kur dators, un pārlādē lapu.': '📶 Не удаётся соединиться? Подключите телефон к той же сети Wi-Fi, что и компьютер, и перезагрузите страницу.',
   'Gaida spēles datoru…': 'Ждём компьютер игры…',
   'Gaida spēles logu… (atver spēli citā logā vai cilnē)': 'Ждём окно игры… (откройте игру в другом окне или вкладке)',
   'Gaidiet jautājumu': 'Ждите вопрос',

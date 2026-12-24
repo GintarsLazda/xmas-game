@@ -19,6 +19,7 @@ export function playerMain(hostId){
   saveIdent();
 
   let S = null, online=false, status=tk('Savienojas…');
+  let offSince = Date.now(), hintTimer = null;   // kopš kura brīža nav savienojuma (📶 padomam)
   let myTeam = null, editing = false, joining = false, pendingName = '', joinErr = '', joinTimer = null, draft = null;
   let pick = null, pendingEmoji = null;   // formā izvēlētā emocijzīme; tā, ko nosūtīja TV
   let rejoinUntil = 0;   // pēc pārlādes / atkārtota savienojuma brīdi gaida, kamēr TV atpazīst komandu (formu nerāda)
@@ -28,13 +29,13 @@ export function playerMain(hostId){
   let screen = null, form = null, wonDraw = false, finBuzz = '';
 
   const client = makeClient(hostId,
-    c => { online=true; if (ident.name){ rejoinUntil = Date.now() + 3000; setTimeout(render, 3100); c.send({t:'join', id:ident.id, name:ident.name, emoji:ident.emoji, re:true}); } render(); },
+    c => { online=true; offSince=null; if (ident.name){ rejoinUntil = Date.now() + 3000; setTimeout(render, 3100); c.send({t:'join', id:ident.id, name:ident.name, emoji:ident.emoji, re:true}); } render(); },
     d => {
       if (!d) return;
       if (d.t==='state'){ S=d; stampClock(S); applyTheme(S.theme); onState(); render(); }
       else if (d.t==='err'){ joining=false; clearTimeout(joinTimer); joinErr=t(String(d.msg||'Kļūda'), d.vars); render(); }
     },
-    s => { if (s){ online=false; status=s; } render(); });
+    s => { if (s){ online=false; status=s; if (offSince==null) offSince=Date.now(); } render(); });
 
   function onState(){
     const mine = (S.me!=null && S.teams[S.me]) || null;
@@ -121,10 +122,21 @@ export function playerMain(hostId){
 
   function testPress(e){ e.preventDefault(); keepAwake(); if (!client.send({t:'buzz'})){ online = false; render(); return; } vibrate(40); }
 
+  /** 📶 padoms: ilgi nevar savienoties, lai gan spēles dators ir atrasts (tad parasti traucē tīkls – mobilie dati / cits Wi-Fi) */
+  function wifiHint(){
+    if (offSince==null || status===tk('Gaida spēles datoru…')) return false;
+    const left = offSince + TIMING.wifiHintMs - Date.now();
+    clearTimeout(hintTimer);
+    if (left > 0){ hintTimer = setTimeout(render, left + 50); return false; }
+    return true;
+  }
   function render(){
     if (!online || !S){
+      const hint = !online && wifiHint();
       show('spin', h('div',{class:'ph', style:'justify-content:center'},
-        brandEl('40px'), h('div',{class:'spin'}), h('div',{class:'msg',text:t(status)}), langSwitch()));
+        brandEl('40px'), h('div',{class:'spin'}), h('div',{class:'msg',text:t(status)}),
+        hint ? h('div',{class:'wifitip', text:t('📶 Nevar savienoties? Pieslēdz telefonu tam pašam Wi-Fi, kur dators, un pārlādē lapu.')}) : null,
+        langSwitch()));
       return;
     }
     if (myTeam==null && !editing && Date.now() < rejoinUntil){

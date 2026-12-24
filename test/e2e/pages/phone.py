@@ -21,6 +21,27 @@ class PhonePage(BasePage):
         """Gaidīšanas ekrānā – komandas nosaukums ar emocijzīmi."""
         return self.page.locator('h1')
 
+    def open_on_blocked_network(self, peer_id: str) -> 'PhonePage':
+        """Kā telefons uz mobilajiem datiem: spēles datoru atrod, bet tiešs savienojums (WebRTC) neizdodas."""
+        self.page.add_init_script("""(() => { const O = window.RTCPeerConnection;
+            window.RTCPeerConnection = function(cfg, ...a){ return new O({...(cfg || {}), iceServers: [], iceTransportPolicy: 'relay'}, ...a); };
+            window.RTCPeerConnection.prototype = O.prototype; })()""")
+        self.page.goto(self.url(f'join={peer_id}'))
+        return self
+
+    def open_without_game(self, peer_id: str) -> 'PhonePage':
+        """Spēles dators nav atvērts (šāda ID nav)."""
+        self.page.goto(self.url(f'join={peer_id}'))
+        return self
+
+    def set_timing(self, **values) -> None:
+        self.page.evaluate("v => import('./js/config.js').then(m => Object.assign(m.TIMING, v))", values)
+
+    @property
+    def wifi_tip(self):
+        """📶 padoms: pieslēgties tam pašam Wi-Fi, kur dators."""
+        return self.page.locator('.wifitip')
+
     def form_title_fit(self) -> dict:
         """Pieteikšanās formas virsraksts: vai teksts nav nogriezts un vai ievades lauks to neaizsedz."""
         return self.page.evaluate("""() => { const m = document.querySelector('.joinph .msg'), f = document.querySelector('.joinform');

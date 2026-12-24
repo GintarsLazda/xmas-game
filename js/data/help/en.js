@@ -14,7 +14,7 @@ export default c => [
          'One phone per team with internet and a camera to scan the QR code. Nothing to install – the game opens in the browser.',
          'Recommended: a phone or second screen for the host showing the correct answers (see “Host window and remote”).']},
     {tip:'No computer: you can also host from a phone or tablet – kurszina.lv → “▶ Start the game” → “🎮 I’ll host the game on this phone”. The board is then only on that screen, so with a TV a computer is more convenient.'},
-    {tip:'Phones connect to the computer over the internet, so every device needs a working connection (Wi-Fi or mobile data).'},
+    {tip:'📶 Connect all phones to the same Wi-Fi as the computer. On mobile data or another network a phone may not be able to connect to the computer.'},
   ]},
   {id:'sagatavot', title:'Preparation (before the guests arrive)', blocks:[
     {tip:'🖼 🎵 Image and tune questions: under a question press “🖼 Image” or “🎵 Tune” (or drop a file on the question row). The image is shown large on the TV with the question. For a tune set where it starts and how many seconds it plays (▶ Listen – to check). When a tune question opens, it plays from the TV and the buttons open right away; when a team presses its button the music stops, after ✗ it continues for the others. “🔁 Tune again” (R) – from the start. The files stay only in this browser: “⬇ Save to file” saves only their names, on another computer add them again. Phones do not show the image or play the tune – everyone watches and listens to the TV.'},
@@ -106,6 +106,7 @@ export default c => [
   {id:'problemas', title:'If something doesn’t work', blocks:[
     {ul:['No sound: click once anywhere in the game window (on the TV). Browsers allow sound only after a click. Until then a 🔇 warning is shown.',
          'The phone shows “Waiting for the game computer…”: check that the game is open on the computer and there is internet. Wait 10–20 seconds or reload the phone page.',
+         'The phone cannot connect (“Connecting…” keeps spinning, a 📶 tip appears): connect the phone to the same Wi-Fi as the computer and reload the page. Mobile data and other networks often block a direct connection.',
          'A team shows “not connected”: the phone went to sleep or lost internet – unlock it or reload the page; the team comes back with its points.',
          'The victory song doesn’t play: check that the file was chosen in this same browser and that you clicked in the game window. “▶ Listen from here” lets you test it beforehand.',
          'The camera doesn’t open in the page or shows “No permission to use the camera”: allow the camera for this site in the browser settings, or scan the QR code with the phone’s camera app.',

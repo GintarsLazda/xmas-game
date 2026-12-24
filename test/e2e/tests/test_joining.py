@@ -68,3 +68,20 @@ def test_new_game_with_same_teams_resets_scores(game):
     game.host.reload()
     expect(game.host.setup.teams_panel).to_be_visible()
     expect(game.host.setup.resume_prompt).to_have_count(0)      # nekas nav jāturpina
+
+
+def test_phone_that_cannot_connect_suggests_same_wifi(host, devices):
+    host.setup.go_to_game()
+    phone = PhonePage(devices.open('phone0', phone=True)).open_on_blocked_network(host.peer_id)
+    expect(phone.text('Savienojas…')).to_be_visible()
+    expect(phone.wifi_tip).to_be_hidden()                  # uzreiz vēl ne
+    expect(phone.wifi_tip).to_contain_text('tam pašam Wi-Fi', timeout=15_000)
+    phone.shot('p_wifi_tip')
+
+
+def test_phone_waiting_for_closed_game_does_not_suggest_wifi(devices):
+    phone = PhonePage(devices.open('phone0', phone=True)).open_without_game('lvxmas-navtadas')
+    expect(phone.text('Gaida spēles datoru…')).to_be_visible(timeout=15_000)
+    phone.set_timing(wifiHintMs=0)
+    phone.page.wait_for_timeout(3000)                      # vairākas savienojuma pārbaudes (ik 2,5 s)
+    expect(phone.wifi_tip).to_be_hidden()                  # te vaina nav tīklā – spēle nav atvērta

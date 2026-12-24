@@ -40,6 +40,7 @@ export default {
   'GATAVI…': 'READY…',
   'Gaida atļauju…': 'Waiting for permission…',
   'Gaida komandas…': 'Waiting for teams…',
+  '📶 Nevar savienoties? Pieslēdz telefonu tam pašam Wi-Fi, kur dators, un pārlādē lapu.': '📶 Can’t connect? Connect the phone to the same Wi-Fi as the computer and reload the page.',
   'Gaida spēles datoru…': 'Waiting for the game computer…',
   'Gaida spēles logu… (atver spēli citā logā vai cilnē)': 'Waiting for the game window… (open the game in another window or tab)',
   'Gaidiet jautājumu': 'Wait for the question',
