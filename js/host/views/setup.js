@@ -1,6 +1,6 @@
 /* Iestatījumi (redz tikai vadītājs, pirms spēles): komandas, noteikumi, uzvaras dziesma, pults, jautājumi */
 import { h, mount, qrSvg } from '../../lib/dom.js';
-import { H, st, save, syncScores, isOnline, gameInProgress, remapUsed, playableCount, mediaOf, hasQuestion, roundCount, roundCats, fixRounds, cleanValue, cleanScore } from '../state.js';
+import { H, st, save, syncScores, isOnline, gameInProgress, remapUsed, playableCount, mediaOf, hasQuestion, roundCount, roundCats, fixRounds, cleanValue, cleanScore, qValue } from '../state.js';
 import { fileKind, fileProblem, setMedia, removeMedia, dropMediaOf, mediaUrl, mediaMissing, previewClip, stopClip, stopClipOf, clipPlayingOf, clipRange, loadMedia } from '../media.js';
 import { CLIP_MAX_SEC } from '../../config.js';
 import { MAX_NAME, MAX_SONG_BYTES, MAX_QUESTIONS, MAX_CATS, MAX_DOUBLES, MAX_DELAY, MAX_ROUNDS } from '../../config.js';
@@ -294,8 +294,8 @@ function questionsPanel(){
     rc > 1 ? h('div', {class:'row'},
       h('label', {class:'row'}, h('input', {type:'checkbox', checked:H.roundMult, onchange: e => { H.roundMult = e.target.checked; saveQ(); broadcast(); renderSetup(); }}),
         t('Nākamajos raundos punkti ×2 / ×3')),
-      cur > 0 && H.roundMult ? h('span', {class:'muted', text:t('Vērtības raksti kā parasti – uz TV {n}. raundā tās būs ×{x}.', {n: cur + 1, x: cur + 1})}) : null) : null,
-    cis.map((ci, pos) => { const c = H.cats[ci], err = h('div', {class:'err', text: c.qs.length > MAX_QUESTIONS
+      cur > 0 && H.roundMult ? h('span', {class:'muted', text:t('Vērtības aprēķinātas automātiski (×{x}). Lai rakstītu savas, izņem ķeksīti.', {x: cur + 1})}) : null) : null,
+    cis.map((ci, pos) => { const c = H.cats[ci], auto = H.roundMult && cur > 0, err = h('div', {class:'err', text: c.qs.length > MAX_QUESTIONS
         ? t('Šajā tēmā ir {n} jautājumi – atļauti ne vairāk kā {max}. Izdzēs liekos.', {n: c.qs.length, max: MAX_QUESTIONS}) : ''});
       return h('div', {class:'catbox'},
       h('div', {class:'row'},
@@ -316,7 +316,9 @@ function questionsPanel(){
         h('button', {class:'bad', disabled: H.cats.length <= 1, onclick: () => { if (confirm(t('Dzēst tēmu "{name}"?', {name: c.name}))) edit(() => { dropMediaOf(H.cats.splice(ci, 1)[0].qs); remapUsed((c, r) => c === ci ? null : [c > ci ? c - 1 : c, r]); })(); }}, t('Dzēst tēmu'))),
       c.qs.flatMap((q, ri) => [h('div', {class:'qrow'},
         h('div', {class:'qnum'},
-          h('input', {type:'number', value:q[0], min:0, step:100, oninput: e => { q[0] = cleanValue(e.target.value); saveQ(); }, onchange: e => { e.target.value = q[0]; }}),
+          auto   // ×2 / ×3 ieslēgts: 2. / 3. raundā rāda vērtību, kāda būs uz TV, un to nelabo (dati paliek, kā ierakstīti)
+            ? h('input', {class:'autoval', type:'number', value:qValue(ci, ri), disabled:true, title:t('Vērtības aprēķinātas automātiski (×{x}). Lai rakstītu savas, izņem ķeksīti.', {x: cur + 1})})
+            : h('input', {type:'number', value:q[0], min:0, step:100, oninput: e => { q[0] = cleanValue(e.target.value); saveQ(); }, onchange: e => { e.target.value = q[0]; }}),
           h('div', {class:'qmove'},   // jautājums pārvietojas, vērtība paliek vietā
             h('button', {class:'mv', title:t('Jautājumu augstāk'), 'aria-label':t('Jautājumu augstāk'), disabled: ri === 0, onclick: edit(() => swapQs(ci, ri, ri - 1))}, '↑'),
             h('button', {class:'mv', title:t('Jautājumu zemāk'), 'aria-label':t('Jautājumu zemāk'), disabled: ri === c.qs.length - 1, onclick: edit(() => swapQs(ci, ri, ri + 1))}, '↓'))),

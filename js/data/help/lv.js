@@ -69,7 +69,7 @@ export default c => [
          'Kad raunda jautājumi izspēlēti, uz TV parādās „🎬 2. RAUNDS!” ar punktiem. Nākamo raundu sāk komanda ar vismazāk punktiem.',
          'Enter / klikšķis / pults „Sākt raundu →” – raunds sākas. Esc – atpakaļ uz tabulu (piemēram, lai atsauktu pēdējo ✓ / ✗).',
          'Ja laiks beidzas, „⏭ Nākamais raunds” pabeidz raundu agrāk – neizspēlētie jautājumi paliek neizspēlēti.']},
-    {tip:'Nākamajos raundos punkti ×2 / ×3 (var izslēgt): vērtības raksti kā parasti (100–500), uz TV 2. raundā tās būs 200–1000. Slepenie dubultie jautājumi tiek izvēlēti katrā raundā.'},
+    {tip:'Nākamajos raundos punkti ×2 / ×3 (var izslēgt): 2. un 3. raundā vērtības aprēķinās pašas (200–1000, 300–1500) un tās nevar labot; lai rakstītu savas, izņem ķeksīti. Slepenie dubultie jautājumi tiek izvēlēti katrā raundā.'},
   ]},
   {id:'beigas', title:'Spēles beigas un rezultāti', blocks:[
     {tip:'🎖 Apbalvojumi: ~7 sekundes pēc čempiona uz TV pa vienam parādās jautri apbalvojumi (⚡ Ātrākie pirksti, 🎯 Snaiperi, 💥 Drosmīgākie, 🔥 Karstā sērija, 💣 Sapieri, 🧊 Mierīgie prāti, ⏰ Laika ķērāji) ar īsu paskaidrojumu. Rāda tikai tos, kam ir pamats; katra komanda savējos redz arī telefonā. Izšķirošie jautājumi neskaitās.'},

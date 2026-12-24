@@ -156,3 +156,23 @@ def test_controls_visible_right_after_tv_reload(host):
     host.join.back()                                       # Esc – uz tabulu
 
     expect(host.board.next_round_button).to_be_visible(timeout=2_000)
+
+
+def test_later_round_values_are_calculated_when_multiplied(host):
+    host.setup.add_round()                                  # atver 2. raundu: jauna tēma 100–500
+    values = host.setup.category(0).value_inputs
+    expect(values).to_have_count(5)
+    for i, v in enumerate([200, 400, 600, 800, 1000]):     # kā uz TV (×2), nav labojami
+        expect(values.nth(i)).to_have_value(str(v))
+        expect(values.nth(i)).to_be_disabled()
+    expect(host.text('Vērtības aprēķinātas automātiski (×2)')).to_be_visible()
+    assert [q[0] for q in host.stored()['cats'][-1]['qs']] == [100, 200, 300, 400, 500]   # dati nemainās
+
+    host.setup.toggle_round_mult()                          # bez ×2 / ×3 – savas vērtības
+    for i, v in enumerate([100, 200, 300, 400, 500]):
+        expect(values.nth(i)).to_have_value(str(v))
+        expect(values.nth(i)).to_be_enabled()
+
+    host.setup.round_tabs.first.click()                     # 1. raundā vienmēr labojami
+    host.setup.toggle_round_mult()
+    expect(host.setup.category(0).value_inputs.first).to_be_enabled()

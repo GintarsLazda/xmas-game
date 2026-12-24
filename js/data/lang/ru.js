@@ -358,7 +358,7 @@ export default {
   'Vienā raundā var būt ne vairāk kā {max} tēmas, un raundu – ne vairāk kā {r}. Liekās tēmas neielādēja.': 'В раунде может быть не больше {max} тем, а раундов – не больше {r}. Лишние темы не загружены.',
   'Vienā raundā var būt ne vairāk kā {max} tēmas.': 'В раунде может быть не больше {max} тем.',
   'Vēl viens raunds ar savām tēmām (līdz {max} raundiem)': 'Ещё один раунд со своими темами (до {max} раундов)',
-  'Vērtības raksti kā parasti – uz TV {n}. raundā tās būs ×{x}.': 'Вводите стоимость как обычно – на ТВ в {n}-м раунде она будет ×{x}.',
+  'Vērtības aprēķinātas automātiski (×{x}). Lai rakstītu savas, izņem ķeksīti.': 'Стоимость считается автоматически (×{x}). Чтобы ввести свою, снимите галочку.',
   '{n}. raunds': '{n}-й раунд',
   '{r}. raundā ir tikai {n} jautājumi – dubulto tajā būs {n}.': 'В {r}-м раунде всего {n} вопросов – двойных в нём будет {n}.',
   '{r}. raundā ir {n} tēmas – ne vairāk kā {max}, citādi tabula uz TV būs pārāk šaura.': 'В {r}-м раунде {n} тем – не больше {max}, иначе таблица на ТВ будет слишком узкой.',

@@ -68,7 +68,7 @@ export default c => [
          'When a round’s questions are played, the TV shows “🎬 ROUND 2!” with the scores. The team with the fewest points starts the next round.',
          'Enter / click / remote “Start round →” – the round starts. Esc – back to the board (for example, to undo the last ✓ / ✗).',
          'If time runs out, “⏭ Next round” ends the round early – unplayed questions stay unplayed.']},
-    {tip:'Points ×2 / ×3 in later rounds (can be turned off): enter values as usual (100–500); in round 2 the TV shows 200–1000. Secret doubles are picked in every round.'},
+    {tip:'Points ×2 / ×3 in later rounds (can be turned off): in rounds 2 and 3 the values are calculated for you (200–1000, 300–1500) and cannot be edited; to enter your own, untick the box. Secret doubles are picked in every round.'},
   ]},
   {id:'beigas', title:'End of the game and results', blocks:[
     {tip:'🎖 Awards: about 7 seconds after the champion, fun awards appear one by one on the TV (⚡ Fastest Fingers, 🎯 Snipers, 💥 The Brave, 🔥 Hot Streak, 💣 Bomb Squad, 🧊 Cool Heads, ⏰ Time Catchers) with a short explanation. Only awards someone earned are shown; each team also sees its own on the phone. Tie-break questions do not count.'},

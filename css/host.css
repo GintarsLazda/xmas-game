@@ -94,6 +94,7 @@ select.rsel{width:auto;flex:none}
 .preview .qwrap{background:var(--bg)}
 .pvtag{font-weight:700;color:var(--muted);font-size:15px}
 .preview .qwrap .pvtag{position:absolute;top:12px;left:18px}
+input.autoval{opacity:.6;cursor:default}   /* 2. / 3. raunds ar ×2 / ×3 – aprēķināta vērtība */
 .qnum{display:flex;flex-direction:column;gap:4px;min-width:0}   /* vērtība + ↑ ↓ */
 .qmove{display:flex;gap:4px}
 .qmove button.mv{flex:1;min-width:0;padding:2px 0;font-size:15px}

@@ -358,7 +358,7 @@ export default {
   'Vienā raundā var būt ne vairāk kā {max} tēmas, un raundu – ne vairāk kā {r}. Liekās tēmas neielādēja.': 'A round can have at most {max} topics, and there can be at most {r} rounds. Extra topics were not loaded.',
   'Vienā raundā var būt ne vairāk kā {max} tēmas.': 'A round can have at most {max} topics.',
   'Vēl viens raunds ar savām tēmām (līdz {max} raundiem)': 'Another round with its own topics (up to {max} rounds)',
-  'Vērtības raksti kā parasti – uz TV {n}. raundā tās būs ×{x}.': 'Enter values as usual – in round {n} the TV shows them ×{x}.',
+  'Vērtības aprēķinātas automātiski (×{x}). Lai rakstītu savas, izņem ķeksīti.': 'Values are calculated automatically (×{x}). To enter your own, untick the box.',
   '{n}. raunds': 'Round {n}',
   '{r}. raundā ir tikai {n} jautājumi – dubulto tajā būs {n}.': 'Round {r} has only {n} questions – it will have {n} doubles.',
   '{r}. raundā ir {n} tēmas – ne vairāk kā {max}, citādi tabula uz TV būs pārāk šaura.': 'Round {r} has {n} topics – at most {max}, otherwise the TV board is too narrow.',

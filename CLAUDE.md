@@ -180,7 +180,7 @@ Tēmas max `MAX_CATS` (6) **vienā raundā**: „+ Tēma” 7. reizē – kļūd
 **📚 Bibliotēka** (setup.js `libraryEl`, `addFromLibrary`): tēma pašreizējam raundam, katrai vērtībai nejauši 1 no 3 (vispirms vēl neizmantotie);
 ja raundā ir neaiztikta tukša tēma (bez nosaukuma vai „Jauna tēma” jebkurā valodā – `inAllLangs`) – aizstāj to; tā pati tēma raundā otrreiz – kļūda. Atbildes kodā šifrētas – tas nav īsts slepenums, tikai pret meklēšanu.
 **Raundi** (līdz `MAX_ROUNDS` (3)): katrai tēmai `cat.round` (0…); `fixRounds()` (state.js) sakārto (trūkstošs – pa 6 tēmām, tukšie raundi izlaisti); `H.round` paliek pie tā paša raunda, mainās tikai numurs – pēc katra labojuma iestatījumos un ielādējot.
-Iestatījumos cilnes „1. raunds (n)”, „+ Raunds”, pie tēmas izvēle „Raunds”; `H.roundMult` (noklusējums ieslēgts) – n. raundā vērtība ×n (`qValue`, `curQ()` jau atgriež reizināto).
+Iestatījumos cilnes „1. raunds (n)”, „+ Raunds”, pie tēmas izvēle „Raunds”; `H.roundMult` (noklusējums ieslēgts) – n. raundā vērtība ×n (`qValue`, `curQ()` jau atgriež reizināto); tad iestatījumos 2.–3. raunda vērtību lauki rāda reizināto un ir bloķēti (`.autoval`, glabātās vērtības nemainās).
 Spēlē `H.round` – tabula, pults (`cats[].ci`) un `ctl 'open'` tikai šī raunda tēmām. Raunda pēdējais jautājums aizvērts → `startRoundBreak()` (rounds.js, `st.rb = {round, starter}`,
 sāk komanda ar vismazāk punktiem, vienādi – nejauši) → Enter / pults „Sākt raundu →” (`ctl 'board'`) → `startRound()` (neizmantotā izlozes balva `H.firstAnswer` beidzas); Esc / `ctl 'back'` → atpakaļ (`st.rbUndo` – „Atsaukt” strādā).
 „⏭ Nākamais raunds” (`ctl 'next'`, `canNextRound()`) – agrāk. Pēdējā raundā → rezultāti. `allUsed()` = pašreizējais raunds izspēlēts un nākamā nav. Dubultie – `H.doubleN` katrā raundā.

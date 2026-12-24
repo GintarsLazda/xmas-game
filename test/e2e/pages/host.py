@@ -278,6 +278,10 @@ class SetupView(BasePage):
     def add_round(self) -> None:
         self.page.get_by_text('+ Raunds').click()
 
+    def toggle_round_mult(self) -> None:
+        """Ķeksītis „Nākamajos raundos punkti ×2 / ×3”."""
+        self.page.get_by_label('Nākamajos raundos punkti ×2 / ×3').click()
+
     # jautājumu bibliotēka
     def open_library(self) -> None:
         self.page.get_by_role('button', name='📚 Bibliotēka').click()
@@ -352,6 +356,11 @@ class CategoryBox:
     def answer_widths(self) -> list:
         """Atbildes lauku platums pikseļos."""
         return self.answers.evaluate_all('e => e.map(x => Math.round(x.getBoundingClientRect().width))')
+
+    @property
+    def value_inputs(self):
+        """Jautājumu vērtību lauki."""
+        return self.root.locator('.qnum input')
 
     def move_question(self, index: int, direction: str) -> None:
         """↑ / ↓ pie jautājuma (index – no 0)."""
