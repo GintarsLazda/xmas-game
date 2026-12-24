@@ -78,7 +78,7 @@ Cikliskie importi starp `host/*` moduļiem ir apzināti: funkcijas tiek sauktas 
   Izņēmums: datorā, kura pārlūkā jau ir `xmasHost_v1` (vadītāja dators), atveras vadītāja režīms. Telefonā / planšetē (`pointer: coarse`)
   tukšā adrese vienmēr rāda sākumlapu – vienreiz izvēlēts „Vadīšu spēli šajā telefonā” neiesprūst (spēle saglabājas, „Vadīšu” to turpina).
 - `index.html?host` → **TV / vadītājs** (`hostMain`). Glabā stāvokli `localStorage` atslēgā `xmasHost_v1`
-  (komandas `{id, name, color, emoji}`, punkti, jautājumi, izspēlētie jautājumi, `peerId`, pults `key`).
+  (komandas `{id, name, color, emoji, sound}` – `sound` no `TEAM_SOUNDS` (config.js, sintezētas host/audio.js `TEAM_SOUND`), piešķir automātiski, katrai cita, punkti, jautājumi, izspēlētie jautājumi, `peerId`, pults `key`).
   Komandas netiek iestatītas iepriekš: tās izveidojas, kad telefons piesakās ar nosaukumu (max 8, nosaukumi unikāli).
   QR logā „← Atpakaļ” / Esc (`backFromJoin`): pirms izlozes → iestatījumi (valoda, izskats), spēles laikā → tabula.
 - `index.html?join=<peerId>` → **komandas telefons** (`playerMain`). Ievada nosaukumu → „Gatavi!” → gaida spēles sākumu (`started`) → poga.

@@ -22,11 +22,11 @@ export function resumeAudio(){ try{ const c = audioCtx(); if (c.state !== 'runni
 export function unlockAudioOnInteraction(){ ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, resumeAudio, true)); }
 
 /* ---------- efekti ---------- */
-export function tone(freq, t0, dur, type = 'triangle'){
+export function tone(freq, t0, dur, type = 'triangle', gain = .25){
   try{
     const c = audioCtx(), o = c.createOscillator(), g = c.createGain(), at = c.currentTime + t0;
     o.type = type; o.frequency.value = freq;
-    g.gain.setValueAtTime(.25, at); g.gain.exponentialRampToValueAtTime(.001, at + dur);
+    g.gain.setValueAtTime(gain, at); g.gain.exponentialRampToValueAtTime(.001, at + dur);
     o.connect(g).connect(c.destination); o.start(at); o.stop(at + dur);
   }catch(e){}
 }
@@ -45,7 +45,33 @@ export function hit(t0, dur, gain, freq){
     src.connect(f).connect(g).connect(c.destination); src.start(at); src.stop(at + dur);
   }catch(e){}
 }
-export const buzzerBeep   = teamIndex => tone(330 + 90 * teamIndex, 0, .45, 'square');
+/** Tonis, kura augstums slīd no f0 uz f1 (lāzers, sirēna, „bojing”) */
+function sweep(f0, f1, t0, dur, type = 'sine', gain = .25){
+  try{
+    const c = audioCtx(), o = c.createOscillator(), g = c.createGain(), at = c.currentTime + t0;
+    o.type = type; o.frequency.setValueAtTime(f0, at); o.frequency.exponentialRampToValueAtTime(f1, at + dur);
+    g.gain.setValueAtTime(gain, at); g.gain.exponentialRampToValueAtTime(.001, at + dur);
+    o.connect(g).connect(c.destination); o.start(at); o.stop(at + dur);
+  }catch(e){}
+}
+/** Komandu pogas skaņas (config.js TEAM_SOUNDS) – pašu sintezētas, bez failiem */
+const TEAM_SOUND = {
+  bell:  () => { tone(784, 0, 1, 'sine', .2); tone(1568, 0, .8, 'sine', .15); tone(2349, 0, .5, 'sine', .08); },
+  horn:  () => { tone(392, 0, .18, 'sawtooth', .2); tone(523, .16, .45, 'sawtooth', .2); },
+  laser: () => sweep(1500, 180, 0, .35, 'square', .15),
+  duck:  () => { sweep(560, 330, 0, .13, 'sawtooth', .22); sweep(560, 330, .17, .18, 'sawtooth', .22); },
+  drum:  () => { [0, .13, .26].forEach((t, i) => { tone(i === 2 ? 70 : 95, t, i === 2 ? .35 : .14, 'sine', .5); hit(t, .1, .5, 900); }); },
+  xylo:  () => [1047, 1319, 1568, 2093].forEach((f, i) => tone(f, i * .07, i === 3 ? .45 : .14, 'triangle', .25)),
+  siren: () => { sweep(620, 1150, 0, .25, 'sine', .22); sweep(1150, 620, .25, .3, 'sine', .22); },
+  boing: () => sweep(110, 680, 0, .45, 'sine', .3),
+};
+/** Pēdējā komandas skaņa (testiem) */
+export let lastSound = null;
+/** Komandas pogas skaņa; nezināmai – parasts pīkstiens */
+export function buzzerBeep(sound){
+  lastSound = sound;
+  (TEAM_SOUND[sound] || (() => tone(440, 0, .45, 'square')))();
+}
 export const countTick    = last => tone(last ? 880 : 660, 0, .15);
 export const doubleFanfare = () => [392, 0, 392, 523, 659, 784, 1047].forEach((f, i) => f && tone(f, i * .12, i === 6 ? 1.1 : .14, 'sawtooth'));
 export const awardDing    = () => [784, 988, 1319].forEach((f, i) => tone(f, i * .09, i === 2 ? .7 : .18, 'triangle'));

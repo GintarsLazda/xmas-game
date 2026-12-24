@@ -26,7 +26,7 @@ export function openQ(c, r){
   if (b >= 0){
     // izlozes balva: pirmajā jautājumā uzreiz atbild izlozes uzvarētājs, pārējām pogas atveras tikai pēc kļūdas
     Object.assign(st.G, {c, r, phase: 'answering', answering: b, bonus: true, openAt: performance.now()});
-    buzzerBeep(b); startAnswerTimer();
+    buzzerBeep(H.teams[b].sound); startAnswerTimer();
   } else if (isDouble(c, r)){
     // slepenais dubultais: vispirms uz TV „💣 Dubultais jautājums!” ar skaņu, tad jautājums kā parasti
     Object.assign(st.G, {c, r, phase: 'reading', double: true, splash: true});
@@ -75,7 +75,7 @@ export function buzz(i){
   if (G.early.has(i) && now - G.openAt < TIMING.earlyPenaltyMs) return;
   G.order.push({team: i, ms: Math.round(now - G.openAt)});
   if (G.phase === 'open'){ G.phase = 'answering'; G.answering = i; G.replay = false;   // melodija apstājas
-    buzzerBeep(i); startAnswerTimer(); if (G.tb == null) stat(i).first.push(G.order[G.order.length - 1].ms); }
+    buzzerBeep(H.teams[i].sound); startAnswerTimer(); if (G.tb == null) stat(i).first.push(G.order[G.order.length - 1].ms); }
   update();
 }
 

@@ -1,5 +1,5 @@
 /* Komandu pieteikšanās no telefoniem, noņemšana un jauna spēle */
-import { H, st, save, teamIdx, freeColor, freeEmoji, syncScores, resetQuestion } from './state.js';
+import { H, st, save, teamIdx, freeColor, freeEmoji, freeSound, syncScores, resetQuestion } from './state.js';
 import { buzzerBeep } from './audio.js';
 import { broadcast, changeRemoteKey } from './network.js';
 import { refresh } from './render.js';
@@ -29,8 +29,8 @@ export function joinTeam(d){
     if (H.teams.length >= MAX_TEAMS) return {status: 'error', msg: tk('Komandu skaits ir pilns ({n})'), vars: {n: MAX_TEAMS}};
     if (taken(-1)) return {status: 'error', msg: tk('Šāds nosaukums jau ir – izvēlieties citu')};
     if (emojiTaken(-1)) return {status: 'error', msg: EMOJI_TAKEN};
-    H.teams.push({id, name, color: freeColor(), emoji: emoji || freeEmoji()}); syncScores(); save();
-    buzzerBeep(H.teams.length - 1);   // vadītājs dzird, ka pievienojās jauna komanda
+    H.teams.push({id, name, color: freeColor(), emoji: emoji || freeEmoji(), sound: freeSound()}); syncScores(); save();
+    buzzerBeep(H.teams[H.teams.length - 1].sound);   // vadītājs dzird, ka pievienojās jauna komanda (un kā tā skan)
   } else if (!d.re){                // „Mainīt” telefonā: nosaukums un / vai emocijzīme
     const tm = H.teams[i], newName = name && name !== tm.name, newEmoji = emoji && emoji !== tm.emoji;
     if (newName && taken(i)) return {status: 'error', msg: tk('Šāds nosaukums jau ir – izvēlieties citu')};
@@ -75,6 +75,6 @@ export function stopBtnTest(){ st.btnTest = null; }
 /** Komandas spiediens pārbaudes laikā: skaņa un atzīme (TV un telefonā) */
 export function testPress(i){
   const tm = H.teams[i]; if (!tm || !st.btnTest) return;
-  buzzerBeep(i);
+  buzzerBeep(tm.sound);
   st.btnTest.pressed.add(tm.id); broadcast(); refresh();
 }

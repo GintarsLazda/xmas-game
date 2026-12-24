@@ -37,6 +37,15 @@ class HostPage(BasePage):
         self.page.reload()
 
     # saglabātais stāvoklis (localStorage)
+    def last_team_sound(self) -> str:
+        """Pēdējā atskaņotā komandas pogas skaņa (host/audio.js lastSound)."""
+        return self.page.evaluate("import('./js/host/audio.js').then(m => m.lastSound)")
+
+    def play_every_team_sound(self) -> list:
+        """Atskaņo visas komandu skaņas pēc kārtas; atgriež to nosaukumus."""
+        return self.page.evaluate("""() => Promise.all([import('./js/host/audio.js'), import('./js/config.js')])
+            .then(([a, c]) => c.TEAM_SOUNDS.map(s => { a.buzzerBeep(s); return a.lastSound; }))""")
+
     def stored(self) -> dict:
         return self.page.evaluate(f"JSON.parse(localStorage.getItem('{self.STORAGE_KEY}'))")
 
