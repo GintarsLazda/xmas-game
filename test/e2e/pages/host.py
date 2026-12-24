@@ -268,6 +268,18 @@ class SetupView(BasePage):
         """„⬆ Ielādēt no faila”."""
         self.page.set_input_files('input[accept=".json,application/json"]', path)
 
+    def load_json(self, tmp_path, data, alert: bool = False):
+        """Ielādē failu ar šādu saturu (dict vai JSON teksts). alert=True – sagaida paziņojumu un atgriež tā tekstu."""
+        path = tmp_path / 'jautajumi.json'
+        path.write_text(data if isinstance(data, str) else json.dumps(data, ensure_ascii=False), encoding='utf-8')
+        if not alert:
+            self.load_questions_file(str(path))
+            return None
+        with self.page.expect_event('dialog') as info:
+            self.load_questions_file(str(path))
+        info.value.accept()
+        return info.value.message
+
     def change_remote_key(self) -> None:
         """Vadītāja pults sadaļā: parāda QR kodu un nomaina pults kodu (apstiprinājuma logu apstiprina)."""
         self.page.once('dialog', lambda d: d.accept())
@@ -434,6 +446,16 @@ class BoardView(BasePage):
     @property
     def image(self):
         return self.page.locator('.qwrap .qimg')
+
+    @property
+    def tema_line(self):
+        """Jautājuma augšējā rinda „TĒMA · 100”."""
+        return self.page.locator('.qwrap .qmeta')
+
+    @property
+    def control_buttons(self):
+        """Vadības pogas zem jautājuma (✓, ✗, „Uz tabulu →” …)."""
+        return self.page.locator('.qwrap .ctrls button')
 
     @property
     def music(self):

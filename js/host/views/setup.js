@@ -1,6 +1,6 @@
 /* Iestatījumi (redz tikai vadītājs, pirms spēles): komandas, noteikumi, uzvaras dziesma, pults, jautājumi */
 import { h, mount, qrSvg } from '../../lib/dom.js';
-import { H, st, save, syncScores, isOnline, gameInProgress, remapUsed, playableCount, mediaOf, hasQuestion, roundCount, roundCats, fixRounds } from '../state.js';
+import { H, st, save, syncScores, isOnline, gameInProgress, remapUsed, playableCount, mediaOf, hasQuestion, roundCount, roundCats, fixRounds, cleanValue, cleanScore } from '../state.js';
 import { fileKind, fileProblem, setMedia, removeMedia, dropMediaOf, mediaUrl, mediaMissing, previewClip, stopClip, stopClipOf, clipPlayingOf, clipRange, loadMedia } from '../media.js';
 import { CLIP_MAX_SEC } from '../../config.js';
 import { MAX_NAME, MAX_SONG_BYTES, MAX_QUESTIONS, MAX_CATS, MAX_DOUBLES, MAX_DELAY, MAX_ROUNDS } from '../../config.js';
@@ -79,7 +79,7 @@ function teamsPanelKids(){
         },
         onchange: e => { e.target.value = tm.name; e.target.classList.remove('invalid'); e.target.title = t('Nosaukums'); }}),
       h('input', {type:'color', title:t('Krāsa'), value:tm.color, oninput: e => { tm.color = e.target.value; save(); broadcast(); }}),
-      h('input', {type:'number', title:t('Punkti'), value:H.scores[i] || 0, step:100, oninput: e => { H.scores[i] = +e.target.value || 0; st.tbWinner = null; save(); broadcast(); }}),
+      h('input', {type:'number', title:t('Punkti'), value:H.scores[i] || 0, step:100, oninput: e => { H.scores[i] = cleanScore(e.target.value); st.tbWinner = null; save(); broadcast(); }, onchange: e => { e.target.value = H.scores[i]; }}),
       h('button', {class:'bad', title:t('Noņemt komandu'), onclick: () => { if (confirm(t('Noņemt komandu "{name}"?', {name: tm.name}))) removeTeams([i]); }}, '✕'))),
   ];
 }
@@ -287,7 +287,7 @@ function questionsPanel(){
         }}, t('+ Jautājums')),
         h('button', {class:'bad', disabled: H.cats.length <= 1, onclick: () => { if (confirm(t('Dzēst tēmu "{name}"?', {name: c.name}))) edit(() => { dropMediaOf(H.cats.splice(ci, 1)[0].qs); remapUsed((c, r) => c === ci ? null : [c > ci ? c - 1 : c, r]); })(); }}, t('Dzēst tēmu'))),
       c.qs.flatMap((q, ri) => [h('div', {class:'qrow'},
-        h('input', {type:'number', value:q[0], min:0, step:100, oninput: e => { q[0] = Math.max(0, +e.target.value || 0); saveQ(); }, onchange: e => { e.target.value = q[0]; }}),
+        h('input', {type:'number', value:q[0], min:0, step:100, oninput: e => { q[0] = cleanValue(e.target.value); saveQ(); }, onchange: e => { e.target.value = q[0]; }}),
         h('textarea', {rows:2, placeholder:t('Jautājums'), value:q[1], oninput: e => { q[1] = e.target.value; saveQ(); e.target.parentNode.querySelector('.ans').classList.toggle('invalid', noAns(q)); }}),
         h('div', {style:'display:flex;gap:6px'},
           h('input', {class:'ans' + (noAns(q) ? ' invalid' : ''), placeholder:t('Atbilde'), value:q[2], style:'flex:1;min-width:0', oninput: e => { q[2] = e.target.value; saveQ(); e.target.classList.toggle('invalid', noAns(q)); }}),
@@ -328,16 +328,22 @@ function importJson(e){
   e.target.value = '';   // to pašu failu var ielādēt vēlreiz
   f.text().then(txt => {
     const d = JSON.parse(txt);
-    if (!Array.isArray(d.cats) || !d.cats.every(c => typeof c.name === 'string' && Array.isArray(c.qs))) throw new Error('format');
-    const cut = d.cats.filter(c => c.qs.length > MAX_QUESTIONS).map(c => c.name);
+    if (!d || !Array.isArray(d.cats)) throw new Error('format');
+    // nederīgus ierakstus (tēma bez jautājumu saraksta, jautājums / izšķirošais, kas nav saraksts) izlaiž, pārējo ielādē
+    let skipped = 0;
+    const valid = d.cats.filter(c => (c && typeof c === 'object' && Array.isArray(c.qs)) || (skipped++, false))
+      .map(c => ({...c, qs: c.qs.filter(q => Array.isArray(q) || (skipped++, false))}));
+    if (!valid.length){ alert(t('Failā nav nevienas tēmas – jautājumi netika mainīti.')); return; }
+    const cut = valid.filter(c => c.qs.length > MAX_QUESTIONS).map(c => String(c.name ?? ''));
     // raunds no faila; vecos failos (bez raundiem) – pa MAX_CATS tēmām katrā raundā
-    const cats = d.cats.slice(0, MAX_CATS * MAX_ROUNDS * 2).map(c => ({name:String(c.name), round: Number.isInteger(c.round) ? c.round : null, qs:c.qs.slice(0, MAX_QUESTIONS).map(q => { const x = [Math.max(0, +q[0] || 0), String(q[1] ?? ''), String(q[2] ?? '')], m = cleanMedia(q[3]); if (m) x.push(m); return x; })}));
+    const cats = valid.slice(0, MAX_CATS * MAX_ROUNDS * 2).map(c => ({name:String(c.name ?? ''), round: Number.isInteger(c.round) ? c.round : null, qs:c.qs.slice(0, MAX_QUESTIONS).map(q => { const x = [cleanValue(q[0]), String(q[1] ?? ''), String(q[2] ?? '')], m = cleanMedia(q[3]); if (m) x.push(m); return x; })}));
     const tmp = {cats, round: 0}; fixRounds(tmp);
     const per = {}, kept = tmp.cats.filter(c => (per[c.round] = (per[c.round] || 0) + 1) <= MAX_CATS);
-    if (kept.length < d.cats.length) setTimeout(() => alert(t('Vienā raundā var būt ne vairāk kā {max} tēmas, un raundu – ne vairāk kā {r}. Liekās tēmas neielādēja.', {max: MAX_CATS, r: MAX_ROUNDS})), 0);
+    if (kept.length < valid.length) setTimeout(() => alert(t('Vienā raundā var būt ne vairāk kā {max} tēmas, un raundu – ne vairāk kā {r}. Liekās tēmas neielādēja.', {max: MAX_CATS, r: MAX_ROUNDS})), 0);
     H.cats = kept; fixRounds(); H.round = 0; st.setupRound = 0;
     if (cut.length) setTimeout(() => alert(t('Vienā tēmā var būt ne vairāk kā {max} jautājumi. Lieko neielādēja tēmās: {list}', {max: MAX_QUESTIONS, list: cut.join(', ')})), 0);
-    if (Array.isArray(d.tiebreak)) H.tiebreak = d.tiebreak.slice(0, TIEBREAK_MAX).map(q => [String((q && q[0]) ?? ''), String((q && q[1]) ?? '')]);
+    if (Array.isArray(d.tiebreak)) H.tiebreak = d.tiebreak.filter(q => Array.isArray(q) || (skipped++, false)).slice(0, TIEBREAK_MAX).map(q => [String(q[0] ?? ''), String(q[1] ?? '')]);
+    if (skipped) setTimeout(() => alert(t('Failā bija nederīgi ieraksti – tos neielādēja: {n}.', {n: skipped})), 0);
     if (typeof d.delay === 'number') H.delay = clampDelay(d.delay);
     if (typeof d.minus === 'boolean') H.minus = d.minus;
     if (typeof d.doubleOn === 'boolean') H.doubleOn = d.doubleOn;

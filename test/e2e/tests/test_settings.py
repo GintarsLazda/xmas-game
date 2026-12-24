@@ -7,6 +7,7 @@ from playwright.sync_api import expect
 
 from pages.host import HostPage
 from settings import SCREENS, TEST_SONG
+from waits import wait_until
 
 XMAS_LAST_DAY = datetime.date(2027, 1, 7)
 
@@ -144,3 +145,28 @@ def test_team_list_shows_each_teams_emoji(host):
     host.set_state(teams=[{'id': 'a', 'name': 'Rūķi', 'color': '#e33', 'emoji': '🦊'},
                           {'id': 'b', 'name': 'Brieži', 'color': '#3e3', 'emoji': '🐻'}], scores=[0, 0])
     expect(host.setup.team_emojis).to_have_text(['🦊', '🐻'])     # K-7
+
+
+def test_file_values_are_whole_numbers_within_limits(host, tmp_path):
+    raw = '{"cats": [{"name": "Tēma", "qs": [[1e999, "J1", "A1"], [150.6, "J2", "A2"], [-5, "J3", "A3"], ["teksts", "J4", "A4"]]}]}'
+    host.setup.load_json(tmp_path, raw)
+    wait_until(lambda: host.stored()['cats'][0]['name'] == 'Tēma', 'fails ielādēts')
+    assert [q[0] for q in host.stored()['cats'][0]['qs']] == [100000, 151, 0, 0]   # BUG-27: nav Infinity / null / daļskaitļu
+
+
+def test_file_without_categories_is_rejected(host, tmp_path):
+    before = host.stored()['cats']
+    msg = host.setup.load_json(tmp_path, {'cats': []}, alert=True)
+    assert 'nav nevienas tēmas' in msg
+    assert host.stored()['cats'] == before                # BUG-28: tēmas nepazūd
+
+
+def test_file_invalid_entries_are_skipped(host, tmp_path):
+    data = {'cats': [None, {'name': 'Tēma', 'qs': [[100, 'J1', 'A1'], None, 'jautājums', [200, 'J2', 'A2']]}],
+            'tiebreak': [None, 'str', ['Izšķirošais', 'Atbilde']]}
+    msg = host.setup.load_json(tmp_path, data, alert=True)
+    assert 'neielādēja: 5' in msg                           # BUG-28: izlaiž nederīgos, pārējos ielādē
+    cats = host.stored()['cats']
+    assert [c['name'] for c in cats] == ['Tēma']
+    assert [q[:3] for q in cats[0]['qs']] == [[100, 'J1', 'A1'], [200, 'J2', 'A2']]
+    assert host.stored()['tiebreak'] == [['Izšķirošais', 'Atbilde']]

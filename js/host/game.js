@@ -1,5 +1,5 @@
 /* Jautājuma gaita: board → reading (pogas bloķētas) → open → answering → reveal → board */
-import { H, st, save, curQ, qKey, freshQuestion, resetQuestion, bonusTeam, teamIdx, isBlank, isDouble, isDone, mediaOf, roundOf, roundDone, nextRound } from './state.js';
+import { H, st, save, curQ, qKey, freshQuestion, resetQuestion, bonusTeam, refundOpen, isBlank, isDouble, isDone, mediaOf, roundOf, roundDone, nextRound } from './state.js';
 import { startRoundBreak } from './rounds.js';
 import { buzzerBeep, countTick, timeUpBuzz, doubleFanfare } from './audio.js';
 import { randomInt } from '../lib/util.js';
@@ -179,11 +179,7 @@ export function undo(){
 }
 
 /** „Atcelt” (jautājums aizvērts bez atbildes parādīšanas): kā nebūtu bijis – atdod atņemtos punktus un izlozes balvu */
-function cancelled(G){
-  for (const p of G.penalties){ const j = teamIdx(p.id); if (j >= 0) H.scores[j] = (H.scores[j] || 0) + p.pts; }
-  if (G.bonusOwner && teamIdx(G.bonusOwner) >= 0) H.firstAnswer = G.bonusOwner;
-  if (G.stats0) H.stats = JSON.parse(G.stats0);
-}
+function cancelled(G){ refundOpen(H, G); }
 
 export function toBoard(){
   const G = st.G, closedQ = G.phase !== 'board';

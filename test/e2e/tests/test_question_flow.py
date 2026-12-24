@@ -95,3 +95,19 @@ def test_undo_takes_back_a_mistaken_correct(game):
     game.remote.correct()
     wait_until(lambda: host.scores == after_correct, 'atkārtots ✓ dod tos pašus punktus')
 
+
+
+def test_tv_reload_after_wrong_answer_refunds_points(game):
+    host, rukis = game.host, game.phone('Rūķi')
+    scores = host.scores
+
+    host.board.open_next_unused()
+    host.board.open_buzzers()
+    rukis.buzz_in()
+    game.remote.wrong()
+    wait_until(lambda: host.scores != scores, 'nepareizā atbilde atņem punktus')
+
+    host.reload()                                          # BUG-26: nejauši F5 jautājuma vidū
+    expect(host.body).to_contain_text('Komandas')
+    assert host.scores == scores                           # sods atdots, kā pie „Atcelt”
+    assert not host.stored()['used']                       # jautājums neizspēlēts – var atvērt vēlreiz

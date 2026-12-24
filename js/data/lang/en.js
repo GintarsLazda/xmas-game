@@ -109,6 +109,8 @@ export default {
   'Nav savienojuma ar serveri – mēģina vēlreiz…': 'No connection to the server – retrying…',
   'Nav savienojuma – mēģiniet vēlreiz': 'No connection – please try again',
   'Neizdevās ielādēt savienojuma bibliotēku': 'Could not load the connection library',
+  'Failā nav nevienas tēmas – jautājumi netika mainīti.': 'The file has no categories – the questions were not changed.',
+  'Failā bija nederīgi ieraksti – tos neielādēja: {n}.': 'The file had invalid entries – they were not loaded: {n}.',
   'Neizdevās nolasīt failu – tam jābūt šīs spēles saglabātajam .json failam.': "Could not read the file – it must be a .json file saved by this game.",
   'Neizdevās pievienoties – mēģiniet vēlreiz': 'Could not join – please try again',
   'Neizdevās saglabāt failu šajā pārlūkā.': 'Could not save the file in this browser.',

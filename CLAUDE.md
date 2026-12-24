@@ -186,7 +186,8 @@ Ielādējot no faila: līdz 6 tēmām katrā raundā (lieko nogriež ar paziņoj
 tukšs jautājums, > MAX_CATS tēmas, 1 komanda, nav izšķirošo / bez atbildes. Ja kas atrasts – logs (`st.preflight`) ar „← Labot” / „Sākt tik un tā →” (`goGame`);
 nav neviena jautājuma → tikai „← Labot” (`block`). Atbildes lauks bez atbildes iestatījumos sarkans. QR logā „Aiziet!” ar 1 komandu prasa apstiprinājumu.
 Vecos datos ar vairāk jautājumiem tēmā redzams brīdinājums (dati netiek dzēsti paši).
-Jautājums bez teksta (`isBlank`) tabulā ir pelēks, nav atverams un neskaitās spēles beigām (`isDone`, `allUsed`). Vērtības ≥ 0.
+Jautājums bez teksta (`isBlank`) tabulā ir pelēks, nav atverams un neskaitās spēles beigām (`isDone`, `allUsed`). Vērtības – veseli skaitļi 0…`MAX_VALUE` (100 000; `cleanValue` state.js, arī no faila un ielādējot); punkti – `cleanScore`.
+Ielāde no faila: nederīgas tēmas / jautājumus / izšķirošos izlaiž (paziņo, cik); ja nav nevienas derīgas tēmas – fails netiek ielādēts.
 Komandas nosaukumu iestatījumos nevar padarīt tukšu vai tādu pašu kā citai (lauks iekrāsojas sarkans, saglabājas iepriekšējais).
 TV punktu josla vienmēr vienā rindā (8 komandas uz 720p neaizsedz tabulu); tēmas nosaukums max 3 rindas (telefonā 4).
 Tēmu virsraksti (`fitTitles`, lib/fit.js): visām tēmām viens burtu izmērs, vārdus nepārrauj; ja neietilpst – pārnes pa zilbēm ar defisi (`syllables`), min 9 px (pultī 8).
@@ -206,7 +207,8 @@ Paraugi iestatījumos („▶ Klausīties” – `previewClip`, `clipPlayingOf(m
   vai ✗ (−punkti, ja `H.minus`; komanda bloķēta; atpakaļ uz `open` pārējām) → `reveal` → `board`.
 Ja visas komandas atbildējušas nepareizi, atbilde tiek parādīta automātiski.
 „Atcelt” / Esc pirms atbildes parādīšanas: jautājums paliek neizspēlēts, par nepareizām atbildēm atņemtie punkti (`G.penalties`)
-un šajā jautājumā iztērētā izlozes balva (`G.bonusOwner`) tiek atdoti. Pēc atbildes parādīšanas punkti paliek.
+un šajā jautājumā iztērētā izlozes balva (`G.bonusOwner`) tiek atdoti (`refundOpen` state.js). Pēc atbildes parādīšanas punkti paliek.
+TV pārlāde jautājuma vidū – tāpat kā „Atcelt”: `save()` glabā `H.openQ` (sods, balva, statistika), `loadHost()` to atdod.
 
 ## Testēšana
 ```bash

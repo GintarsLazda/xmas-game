@@ -18,6 +18,7 @@ export const TEAM_EMOJI = ['🦊','🐻','🐼','🐸','🦁','🐯','🐨','�
 /** Ziņu ierobežojums no viena savienojuma (telefons / pults): pārējās tiek ignorētas, lai viens telefons nevarētu noslogot TV */
 export const RATE = { perSec: 20, joinsPer10s: 5 };
 export const MAX_NAME = 24;
+export const MAX_VALUE = 100000;   // jautājuma vērtība: 0…MAX_VALUE, vesels skaitlis (arī no faila)
 export const MAX_QUESTIONS = 5;   // jautājumi vienā tēmā (vairāk tabulā neizskatās labi)
 export const MAX_DELAY = 20;        // pogu bloķēšanas laiks (s) pēc jautājuma parādīšanās – ne vairāk
 export const MAX_DOUBLES = 3;       // dubultie jautājumi (×2) – ne vairāk

@@ -1,8 +1,10 @@
 """Attēlu un melodiju jautājumi: fails tikai šajā pārlūkā, attēls uz TV, melodija skan, līdz kāds nospiež pogu."""
 import re
 
+import pytest
 from playwright.sync_api import expect
 
+from media_files import make_png
 from waits import wait_until
 
 
@@ -181,3 +183,23 @@ def test_removing_another_tune_keeps_the_playing_one(host, media_files):
     expect(host.setup.media_row(0, 1).get_by_text('🎵 Melodija')).to_be_visible()
     assert host.clip_playing()                             # K-8: 1. jautājuma melodija skan tālāk
     expect(first).to_have_text('⏹ Apturēt')
+
+
+@pytest.mark.parametrize('size', [(1280, 720), (1366, 768)])
+def test_long_image_question_fits_the_screen(host, tmp_path, size):
+    host.page.set_viewport_size({'width': size[0], 'height': size[1]})
+    host.setup.add_image(0, 0, make_png(tmp_path / 'foto.png', 1600, 1200))   # liels kā fotogrāfija
+    cats = host.stored()['cats']
+    cats[0]['qs'][0][1] = 'Šis ir garš jautājums ar attēlu, lai pārbaudītu, vai viss ietilpst ekrānā: ' * 3   # ~250 zīmes
+    cats[0]['qs'][0][2] = 'Gara atbilde, kas aizņem vairāk vietas uz ekrāna nekā parasti ' * 1 + '– tā ir'
+    host.set_state(cats=cats, teams=[{'id': 'a', 'name': 'Rūķi', 'color': '#e33', 'emoji': '🦊'}], scores=[0], drawn=True)
+    host.setup.go_to_game()
+    if host.setup.preflight_items.count():
+        host.setup.start_anyway()
+    host.join.back()
+    host.board.open_cell(0)
+    host.press('a')                                        # „Rādīt atbildi”
+    expect(host.board.answer).to_be_visible()
+    expect(host.board.tema_line).to_be_in_viewport(ratio=1)   # BUG-25: augšējā rinda redzama
+    expect(host.board.control_buttons.last).to_be_in_viewport(ratio=1)   # „Uz tabulu →”
+    expect(host.board.image).to_be_visible()

@@ -2,7 +2,7 @@
    H        – saglabājamie dati (localStorage): komandas, punkti, jautājumi, iestatījumi
    st       – īslaicīgais stāvoklis: ekrāns, pašreizējais jautājums (st.G), izloze, rezultāti
    teamConn – team.id → PeerJS savienojums */
-import { STORAGE, TEAM_COLORS, TEAM_EMOJI, TEAM_SOUNDS, MAX_DELAY, MAX_CATS, MAX_ROUNDS } from '../config.js';
+import { STORAGE, TEAM_COLORS, TEAM_EMOJI, TEAM_SOUNDS, MAX_DELAY, MAX_CATS, MAX_ROUNDS, MAX_VALUE } from '../config.js';
 import { DEFAULT_CATEGORIES, DEFAULT_TIEBREAK } from '../data/questions.js';
 import { lsGet, lsSet } from '../lib/storage.js';
 import { rand } from '../lib/util.js';
@@ -53,12 +53,30 @@ function loadHost(){
   if (!H.peerId) H.peerId = 'lvxmas-' + rand(8);
   if (!H.key) H.key = rand(10);
   if (typeof H.roundMult !== 'boolean') H.roundMult = true;   // nākamajos raundos punkti ×2 / ×3
+  H.scores = (Array.isArray(H.scores) ? H.scores : []).map(cleanScore);   // vecos datos varēja būt null (Infinity saglabājas kā null)
+  if (Array.isArray(H.cats)) H.cats.forEach(c => Array.isArray(c.qs) && c.qs.forEach(q => { if (Array.isArray(q)) q[0] = cleanValue(q[0]); }));
+  if (H.openQ){ refundOpen(H, H.openQ); delete H.openQ; lsSet(STORAGE.host, H); }   // TV pārlādēta jautājuma vidū – kā „Atcelt”
   fixRounds(H);
   return H;
 }
+/** Jautājuma vērtība: vesels skaitlis 0…MAX_VALUE (1e999 no faila → MAX_VALUE, teksts → 0) */
+export function cleanValue(v){ return Math.min(MAX_VALUE, Math.max(0, Math.round(+v) || 0)); }   // function – loadHost to izsauc pirms moduļa beigām
+/** Punkti: galīgs vesels skaitlis (arī negatīvs) */
+export function cleanScore(v){ return v !== null && Number.isFinite(+v) ? Math.max(-1e9, Math.min(1e9, Math.round(+v))) : 0; }
+/** Atvērta jautājuma atcelšana: atdod atņemtos punktus, izlozes balvu un statistiku (game.js „Atcelt” un pārlāde) */
+export function refundOpen(H, o){
+  for (const p of o.penalties || []){ const j = H.teams.findIndex(tm => tm.id === p.id); if (j >= 0) H.scores[j] = (H.scores[j] || 0) + p.pts; }
+  if (o.bonusOwner && H.teams.some(tm => tm.id === o.bonusOwner)) H.firstAnswer = o.bonusOwner;
+  if (o.stats0) H.stats = JSON.parse(o.stats0);
+}
 
 export function clone(x){ return JSON.parse(JSON.stringify(x)); }
-export function save(){ lsSet(STORAGE.host, H); }
+export function save(){
+  // atvērts jautājums ar sodu / iztērētu izlozes balvu: ja TV pārlādē, to atdod (loadHost) – citādi sods paliktu, bet jautājums atkal neizspēlēts
+  const G = st.G, open = G.c != null && G.tb == null && G.phase !== 'board' && G.phase !== 'reveal' && (G.penalties.length || G.bonusOwner);
+  H.openQ = open ? {penalties: G.penalties, bonusOwner: G.bonusOwner, stats0: G.stats0} : undefined;
+  lsSet(STORAGE.host, H);
+}
 
 /* ---------- jautājums ---------- */
 export function freshQuestion(){

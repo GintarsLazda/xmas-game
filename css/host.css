@@ -49,7 +49,7 @@ select.rsel{width:auto;flex:none}
 .team .on{position:absolute;top:8px;right:8px}
 
 /* ---------- jautājums ---------- */
-.qwrap{position:fixed;inset:0;background:var(--overlay);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;gap:22px;z-index:10}
+.qwrap{position:fixed;inset:0;background:var(--overlay);display:flex;flex-direction:column;align-items:center;justify-content:safe center;padding:30px;gap:22px;z-index:10;overflow-y:auto}
 .qmeta{font-size:clamp(16px,2vw,28px);color:var(--accent);font-weight:700;text-transform:uppercase}
 .qtext{font-family:var(--font-d);font-size:clamp(26px,4vw,62px);font-weight:800;text-align:center;max-width:1300px;line-height:1.2}
 .qanswer{font-size:clamp(24px,3.6vw,54px);font-weight:800;color:var(--ok);text-align:center}
@@ -101,6 +101,8 @@ select.rsel{width:auto;flex:none}
 .teamrow .tested{font-size:22px;width:28px;text-align:center}
 /* attēlu / melodiju jautājumi */
 .qwrap.media{gap:14px}
+.qwrap.media > *{flex-shrink:0}
+.qwrap.media > .qimg{flex-shrink:1;min-height:0}   /* attēls samazinās, lai teksts un pogas vienmēr ietilpst ekrānā */
 .qwrap.media .qtext{font-size:clamp(22px,2.8vw,44px)}
 .qimg{max-width:min(1200px,92vw);max-height:48vh;object-fit:contain;border-radius:var(--radius);box-shadow:0 12px 40px rgba(0,0,0,.45);background:var(--card)}
 .qmusic{display:flex;align-items:center;gap:16px;font-family:var(--font-d);font-weight:800;font-size:clamp(22px,2.6vw,40px);color:var(--muted)}
