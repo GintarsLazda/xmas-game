@@ -75,18 +75,20 @@ function doubleSplashEl(q){
     h('div', {class:'qmeta', text:`${H.cats[st.G.c].name} · ${q[0]} → ${q[0] * 2}`}));
 }
 
-function boardEl(){
-  const cis = roundCats(H.round), cats = cis.map(ci => H.cats[ci]);   // tikai pašreizējā raunda tēmas
+const boardEl = () => boardGrid(H.round, openQ);
+/** Raunda tabula (TV un priekšskatījums iestatījumos). onCell(ci, r) – klikšķis uz jautājuma; fresh – kā spēles sākumā (bez izspēlētajiem) */
+export function boardGrid(round, onCell, fresh = false){
+  const cis = roundCats(round), cats = cis.map(ci => H.cats[ci]);   // tikai šī raunda tēmas
   const cols = cats.length, rows = Math.max(...cats.map(c => c.qs.length));
   const board = h('div', {class:'board', style:`grid-template-columns:repeat(${cols},minmax(0,1fr));grid-template-rows:auto repeat(${rows},minmax(0,1fr))`});
   cats.forEach(c => board.append(h('div', {class:'cat', title:c.name}, h('span', {text:c.name}))));
   for (let r = 0; r < rows; r++) cis.forEach(ci => {
     const c = H.cats[ci], q = c.qs[r];
     if (!q){ board.append(h('div')); return; }
-    const used = !!H.used[qKey(ci, r)], blank = isBlank(q);
+    const used = !fresh && !!H.used[qKey(ci, r)], blank = isBlank(q);
     const dbl = used && isDouble(ci, r);
     board.append(h('div', {class:'cell' + (used ? ' used' + (dbl ? ' dbl' : '') : blank ? ' blank' : ''), text: String(qValue(ci, r)),
-      title: blank ? t('Jautājums vēl nav ierakstīts') : null, 'aria-disabled': used || blank ? 'true' : null, onclick: used || blank ? null : () => openQ(ci, r)}, dbl ? h('span', {text:'💣'}) : null));
+      title: blank ? t('Jautājums vēl nav ierakstīts') : null, 'aria-disabled': used || blank ? 'true' : null, onclick: used || blank ? null : () => onCell(ci, r)}, dbl ? h('span', {text:'💣'}) : null));
   });
   return board;
 }
@@ -101,7 +103,7 @@ function scoresEl(){
 }
 
 /** Attēls / melodija jautājumā (TV): attēls liels; melodijai – 🎵, kas kustas, kamēr skan */
-function mediaEl(m){
+export function mediaEl(m){
   if (!m) return null;
   if (mediaMissing(m)) return h('div', {class:'warn', text: m.type === 'img' ? t('⚠ Attēla fails nav atrasts šajā pārlūkā.') : t('⚠ Melodijas fails nav atrasts šajā pārlūkā.')});
   if (m.type === 'img'){ const url = mediaUrl(m); return url ? h('img', {class:'qimg', src:url, alt:''}) : null; }

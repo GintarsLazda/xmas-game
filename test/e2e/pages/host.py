@@ -178,9 +178,44 @@ class SetupView(BasePage):
         self.media_row(category, question).locator('input[accept="audio/*"]').set_input_files(path)
         expect(self.media_row(category, question).get_by_text('▶ Klausīties')).to_be_visible()
 
+    # priekšskatījums „tā izskatīsies uz TV”
+    def open_preview(self) -> None:
+        self.page.get_by_role('button', name='👁 Priekšskatījums').click()
+
+    def preview_question(self, category: int, question: int) -> None:
+        """👁 pie jautājuma (attēla / melodijas rindā)."""
+        self.media_row(category, question).get_by_role('button', name='Priekšskatīt uz TV').click()
+
+    @property
+    def preview(self):
+        return self.page.locator('.preview')
+
+    @property
+    def preview_cells(self):
+        return self.page.locator('.preview .board .cell')
+
+    @property
+    def preview_meta(self):
+        return self.page.locator('.preview .qmeta')
+
+    @property
+    def preview_text(self):
+        return self.page.locator('.preview .qtext')
+
+    @property
+    def preview_answer(self):
+        return self.page.locator('.preview .qanswer')
+
+    @property
+    def preview_music(self):
+        return self.page.locator('.preview .qmusic')
+
+    def preview_button(self, name: str):
+        return self.page.locator('.preview').get_by_role('button', name=name)
+
     def tune_button(self, category: int, question: int):
         """Melodijas „▶ Klausīties” / „⏹ Apturēt” poga pie jautājuma."""
-        return self.media_row(category, question).locator('button:not(.bad)')
+        return self.media_row(category, question).locator('button:not(.bad):not(.pv)')
 
     def remove_media(self, category: int, question: int) -> None:
         self.media_row(category, question).locator('button.bad').click()

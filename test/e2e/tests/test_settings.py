@@ -214,3 +214,41 @@ def test_reordering_during_the_game_keeps_played_and_double_marks(host):
     stored = host.stored()
     assert [c['name'] for c in stored['cats']] == ['Otrā', 'Pirmā']
     assert stored['used'] == {'1-1': True} and stored['doubles'] == ['0-2']
+
+
+# ---------- priekšskatījums „tā izskatīsies uz TV” ----------
+def test_preview_shows_the_board_and_questions_like_the_tv(host):
+    before = host.stored()
+    host.setup.open_preview()
+    expect(host.setup.preview_cells).to_have_count(25)     # testa jautājumi: 5 tēmas × 5
+    expect(host.setup.preview_cells.first).to_have_text('100')
+
+    host.setup.preview_cells.first.click()
+    expect(host.setup.preview_meta).to_have_text('Tradīcijas · 100')
+    expect(host.setup.preview_text).to_contain_text('Kādu koka gabalu')
+    expect(host.setup.preview_answer).to_be_hidden()
+    host.press('a')
+    expect(host.setup.preview_answer).to_have_text('Atbilde: Bluķi')
+
+    host.setup.preview_button('Nākamais →').click()
+    expect(host.setup.preview_meta).to_have_text('Tradīcijas · 200')
+    expect(host.setup.preview_answer).to_be_hidden()      # nākamajam atbilde atkal paslēpta
+    host.shot('s_preview_question')
+
+    host.press('Escape')                                    # → tabula
+    expect(host.setup.preview_cells.first).to_be_visible()
+    host.press('Escape')                                    # → aizvērts
+    expect(host.setup.preview).to_be_hidden()
+    after = host.stored()
+    assert (after['used'], after['scores']) == (before['used'], before['scores'])   # spēlei nekas nemainās
+
+
+def test_preview_plays_the_tune_like_on_the_tv(host, media_files):
+    host.setup.add_tune(0, 1, media_files['tune'])
+    host.setup.preview_question(0, 1)
+    expect(host.setup.preview_meta).to_have_text('Tradīcijas · 200')
+    wait_until(host.clip_playing, 'melodija skan')
+    expect(host.setup.preview_music).to_have_class(re.compile('on'))
+    host.setup.preview_button('✕ Aizvērt').click()
+    expect(host.setup.preview).to_be_hidden()
+    wait_until(lambda: not host.clip_playing(), 'melodija apstājas, aizverot')

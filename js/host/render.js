@@ -22,7 +22,7 @@ export function startGame(){
 }
 /** Uz spēli bez pārbaudēm: ja visas komandas savienotas – izloze, citādi vispirms QR logs */
 export function goGame(){
-  if (st.view === 'setup'){ stopClip(); stopSongPreview(); }   // iestatījumu paraugi (melodija / uzvaras dziesma) spēlē neskan
+  if (st.view === 'setup'){ stopClip(); stopSongPreview(); st.preview = null; }   // iestatījumu paraugi (melodija / uzvaras dziesma) spēlē neskan
   st.preflight = null; stopBtnTest();
   st.view = 'game';
   topUpDoubles();   // iestatījumos pēc izlozes pievienots raunds / tēma – arī tur dubultie

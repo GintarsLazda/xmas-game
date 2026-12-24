@@ -89,6 +89,11 @@ select.rsel{width:auto;flex:none}
   .teamrow input[type=color]{width:48px}
   .teamrow input[type=number]{width:96px}
 }
+/* priekšskatījums iestatījumos (views/preview.js): virs iestatījumiem, kā TV ekrāns */
+.preview{position:fixed;inset:0;z-index:30;background:var(--bg)}
+.preview .qwrap{background:var(--bg)}
+.pvtag{font-weight:700;color:var(--muted);font-size:15px}
+.preview .qwrap .pvtag{position:absolute;top:12px;left:18px}
 .qnum{display:flex;flex-direction:column;gap:4px;min-width:0}   /* vērtība + ↑ ↓ */
 .qmove{display:flex;gap:4px}
 .qmove button.mv{flex:1;min-width:0;padding:2px 0;font-size:15px}
@@ -124,6 +129,7 @@ select.rsel{width:auto;flex:none}
 .qmedia .fname{font-weight:700;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .qmedia input[type=number],.qmedia input.t{width:72px;padding:6px 8px}
 .qmedia button{padding:6px 10px}
+.qmedia button.pv{margin-left:auto}   /* 👁 priekšskatījums – rindas labajā malā */
 .qmedia.drop{outline:2px dashed var(--accent);outline-offset:4px;border-radius:8px}
 @media (max-width:800px){.qmedia{margin-left:0}}
 /* jautājumu bibliotēka iestatījumos */

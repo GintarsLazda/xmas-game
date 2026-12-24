@@ -17,6 +17,7 @@ import { brandEl, applyTheme, effectiveTheme, appName } from '../../lib/theme.js
 import { availableThemes, XMAS_UNTIL } from '../../config.js';
 import { statusEl } from './board.js';
 import { t, tk, langSwitch, inAllLangs } from '../../lib/i18n.js';
+import { previewEl, openPreview, fitPreview } from './preview.js';
 
 export function renderSetup(){
   syncScores();
@@ -35,7 +36,9 @@ export function renderSetup(){
       themePanel(),
       h('div', {class:'panel', id:'teamsPanel'}, ...teamsPanelKids()),
       rulesPanel(), songPanel(), remotePanel(), questionsPanel(), tiebreakPanel(),
-      h('div', {class:'row'}, h('button', {class:'gold', onclick: startGame}, t('▶ Uz spēli')))));
+      h('div', {class:'row'}, h('button', {class:'gold', onclick: startGame}, t('▶ Uz spēli')))),
+    previewEl());
+  fitPreview();
 }
 
 /** Atjauno tikai statusu un komandu sarakstu (telefoni piesakās, kamēr vadītājs ir iestatījumos) */
@@ -275,6 +278,7 @@ function questionsPanel(){
         if (cis.length >= MAX_CATS){ tooManyCats(); return; }
         edit(() => H.cats.push(newCat(cur)))();
       }}, t('+ Tēma')),
+      h('button', {onclick: () => openPreview(cur), title:t('Tabula un jautājumi tieši tā, kā tos redzēs uz TV')}, t('👁 Priekšskatījums')),
       h('button', {class: st.libOpen ? 'gold' : null, 'aria-pressed': st.libOpen ? 'true' : 'false',
         onclick: () => { st.libOpen = !st.libOpen; renderSetup(); }}, t('📚 Bibliotēka')),
       h('button', {onclick: exportJson}, t('⬇ Saglabāt failā')),
@@ -320,7 +324,7 @@ function questionsPanel(){
         h('div', {class:'qans'},
           h('input', {class:'ans' + (noAns(q) ? ' invalid' : ''), placeholder:t('Atbilde'), value:q[2], style:'flex:1;min-width:0', oninput: e => { q[2] = e.target.value; saveQ(); e.target.classList.toggle('invalid', noAns(q)); }}),
           h('button', {title:t('Dzēst jautājumu'), disabled: c.qs.length <= 1, onclick: edit(() => { dropMediaOf(c.qs.splice(ri, 1)); remapUsed((cc, r) => cc !== ci ? [cc, r] : r === ri ? null : [cc, r > ri ? r - 1 : r]); })}, '✕'))),
-        mediaRow(q)]),
+        mediaRow(q, h('button', {class:'pv', title:t('Priekšskatīt uz TV'), 'aria-label':t('Priekšskatīt uz TV'), disabled: !hasQuestion(q), onclick: () => openPreview(cur, ci, ri)}, '👁'))]),
       err); }),
     H.cats.some(c => c.qs.some(mediaOf)) ? h('div', {class:'muted', text:t('🖼 🎵 Attēli un melodijas glabājas tikai šajā pārlūkā – „⬇ Saglabāt failā” saglabā tikai to nosaukumus. Citā datorā tie jāpievieno vēlreiz.')}) : null);
 }
@@ -388,7 +392,8 @@ function importJson(e){
 const noAns = q => hasQuestion(q) && !String(q[2] ?? '').trim();
 
 /* ---------- attēls / melodija pie jautājuma (fails paliek tikai šajā pārlūkā) ---------- */
-function mediaRow(q){
+/** extra – poga rindas beigās (👁 priekšskatījums) */
+function mediaRow(q, extra){
   const m = mediaOf(q);
   const use = f => {
     if (!f) return;
@@ -401,7 +406,7 @@ function mediaRow(q){
       ondragover: e => { e.preventDefault(); row.classList.add('drop'); },
       ondragleave: () => row.classList.remove('drop'),
       ondrop: e => { e.preventDefault(); row.classList.remove('drop'); use(e.dataTransfer.files[0]); }},
-    !m ? [pick(t('🖼 Attēls'), 'image/*'), pick(t('🎵 Melodija'), 'audio/*')] : mediaControls(q, m, pick));
+    !m ? [pick(t('🖼 Attēls'), 'image/*'), pick(t('🎵 Melodija'), 'audio/*')] : mediaControls(q, m, pick), extra);
   return row;
 }
 function mediaControls(q, m, pick){

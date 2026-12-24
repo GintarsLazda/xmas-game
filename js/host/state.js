@@ -29,6 +29,7 @@ export const st = {
   rbUndo: [],             // pēdējā jautājuma „Atsaukt”, kamēr rāda starpekrānu (Esc → atpakaļ uz tabulu)
   setupRound: 0,          // iestatījumos atvērtā raunda cilne
   libOpen: false,         // iestatījumos atvērta jautājumu bibliotēka
+  preview: null,          // iestatījumos „👁 Priekšskatījums” (views/preview.js)
 };
 
 function loadHost(){

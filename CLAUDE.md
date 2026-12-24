@@ -49,7 +49,8 @@ js/
     controls.js         pults komandas (ctl) un taustiņi
     links.js            QR / saišu adreses
     render.js           kurš ekrāns redzams, pārejas starp tiem
-    views/              board.js (spēles ekrāns), join.js (QR), show.js (izloze, rezultāti), setup.js (iestatījumi)
+    views/              board.js (spēles ekrāns, `boardGrid` – arī priekšskatījumam), join.js (QR), show.js (izloze, rezultāti), setup.js (iestatījumi),
+                        preview.js (iestatījumos „👁 Priekšskatījums” – tabula un jautājumi kā uz TV)
 test/
   pytest.ini, requirements.txt   pytest + Playwright E2E testi (`python -m pytest test`)
   e2e/
@@ -194,7 +195,8 @@ Komandas nosaukumu iestatījumos nevar padarīt tukšu vai tādu pašu kā citai
 TV punktu josla vienmēr vienā rindā (8 komandas uz 720p neaizsedz tabulu); tēmas nosaukums max 3 rindas (telefonā 4).
 Tēmu virsraksti (`fitTitles`, lib/fit.js): visām tēmām viens burtu izmērs, vārdus nepārrauj; ja neietilpst – pārnes pa zilbēm ar defisi (`syllables`), min 9 px (pultī 8).
 Jautājuma / tēmas dzēšana spēles laikā izspēlētos nezaudē: `H.used` atslēgas pārbīda `remapUsed()`.
-**Pārkārtošana** (setup.js `swapQs` / `swapCats`, pogas ↑ ↓): jautājumi tēmā apmainās vietām, **vērtības paliek vietā**; tēmas – tikai sava raunda robežās. Izspēlētie, dubultie un atvērtais jautājums (`remapAll`) pārvietojas līdzi. Punktu labošana iestatījumos atceļ veco izšķirošā jautājuma uzvarētāju (`st.tbWinner`).
+**Pārkārtošana** (setup.js `swapQs` / `swapCats`, pogas ↑ ↓): jautājumi tēmā apmainās vietām, **vērtības paliek vietā**; tēmas – tikai sava raunda robežās. Izspēlētie, dubultie un atvērtais jautājums (`remapAll`) pārvietojas līdzi.
+**👁 Priekšskatījums** (views/preview.js, `st.preview = {round, c, r, answer}`): raunda tabula (`boardGrid(round, go, fresh=true)`) un jautājums ar tām pašām klasēm kā TV (`.qwrap`, `mediaEl`); melodija – `previewClip` (fragments kā spēlē). Spēlei un telefoniem neko nemaina; aizveras ar Esc / „✕ Aizvērt” un ejot uz spēli (`goGame`). Punktu labošana iestatījumos atceļ veco izšķirošā jautājuma uzvarētāju (`st.tbWinner`).
 
 **Attēlu / melodiju jautājumi** (`host/media.js`): jautājumā `q[3] = {type:'img'|'audio', id, name, start?, dur?}` (`mediaOf`, `hasQuestion` state.js – jautājums ar failu bez teksta arī ir derīgs).
 Fails – tikai pārlūka IndexedDB (`media:<id>` → `{name, blob}`), failā (⬇ Saglabāt) tikai apraksts; ja faila nav (`mediaMissing`) – sarkans iestatījumos un pārbaudēs pirms spēles.
