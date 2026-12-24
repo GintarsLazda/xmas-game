@@ -41,5 +41,13 @@ class BasePage:
         """Par cik pikseļiem lapa ir platāka par ekrānu (0 – nekas neiziet ārpus)."""
         return self.page.evaluate('document.documentElement.scrollWidth - innerWidth')
 
+    def track_overflow(self) -> None:
+        """Sāk mērīt katrā kadrā, par cik lapa ir platāka par ekrānu (arī īslaicīgi – animāciju laikā)."""
+        self.page.evaluate("""() => { window.__maxOver = 0; const f = () => { window.__maxOver = Math.max(window.__maxOver,
+            document.documentElement.scrollWidth - innerWidth); requestAnimationFrame(f); }; f(); }""")
+
+    def max_overflow(self) -> int:
+        return self.page.evaluate('window.__maxOver')
+
     def switch_language(self, code: str) -> None:
         self.page.locator('.langsw').get_by_text(code, exact=True).click()

@@ -46,3 +46,15 @@ def test_draw_winner_answers_the_first_question_without_pressing(party):
     party.remote.correct()
 
     assert not party.host.stored().get('firstAnswer'), 'balva iztērēta'
+
+
+def test_draw_winner_animation_stays_inside_the_phone_screen(party):
+    """Uzvarētāja bloks parādās ar „atlecošu” animāciju – tā nedrīkst uz brīdi padarīt lapu platāku par ekrānu."""
+    for phone in party.phones:
+        phone.page.set_viewport_size({'width': 414, 'height': 896})
+        phone.set_language('en')            # garākais teksts zem nosaukuma
+        phone.track_overflow()
+    party.host.join.start()
+    winner = party.phone(party.host.show.wait_draw_winner())
+    winner.page.wait_for_timeout(1000)      # animācija 0,8 s
+    assert winner.max_overflow() == 0

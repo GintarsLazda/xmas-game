@@ -1,7 +1,7 @@
 /* Telefoni: komandas poga (player) un vadītāja pults / vadītāja logs (remote) */
 
 /* ---------- komandas telefons ---------- */
-.ph{height:100vh;height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:16px;gap:10px;text-align:center}
+.ph{height:100vh;height:100dvh;overflow-x:clip;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:16px;gap:10px;text-align:center}
 .ph .hdr{width:100%;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:20px}
 .ph .hdr .sc{color:var(--accent);font-family:var(--font-d);font-size:26px}
 .ph .msg{font-size:24px;font-weight:700;min-height:1.4em}
