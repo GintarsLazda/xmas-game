@@ -196,9 +196,9 @@ Ielāde no faila: nederīgas tēmas / jautājumus / izšķirošos izlaiž (pazi�
 Komandas nosaukumu iestatījumos nevar padarīt tukšu vai tādu pašu kā citai (lauks iekrāsojas sarkans, saglabājas iepriekšējais).
 TV punktu josla vienmēr vienā rindā (8 komandas uz 720p neaizsedz tabulu); tēmas nosaukums max 3 rindas (telefonā 4).
 Tēmu virsraksti (`fitTitles`, lib/fit.js): visām tēmām viens burtu izmērs, vārdus nepārrauj; ja neietilpst – pārnes pa zilbēm ar defisi (`syllables`), min 9 px (pultī 8).
-Jautājuma / tēmas dzēšana spēles laikā izspēlētos nezaudē: `H.used` atslēgas pārbīda `remapUsed()`.
-**Pārkārtošana** (setup.js `swapQs` / `swapCats`, pogas ↑ ↓): jautājumi tēmā apmainās vietām, **vērtības paliek vietā**; tēmas – tikai sava raunda robežās. Izspēlētie, dubultie un atvērtais jautājums (`remapAll`) pārvietojas līdzi.
-**👁 Priekšskatījums** (views/preview.js, `st.preview = {round, c, r, answer}`): raunda tabula (`boardGrid(round, go, fresh=true)`) un jautājums ar tām pašām klasēm kā TV (`.qwrap`, `mediaEl`); melodija – `previewClip` (fragments kā spēlē). Spēlei un telefoniem neko nemaina; aizveras ar Esc / „✕ Aizvērt” un ejot uz spēli (`goGame`). Punktu labošana iestatījumos atceļ veco izšķirošā jautājuma uzvarētāju (`st.tbWinner`).
+Jautājuma / tēmas dzēšana un pārkārtošana spēles laikā – vienmēr caur `remapAll()` (state.js): pārbīda `H.used`, `H.doubles`, atvērto `st.G` un „Atsaukt” sarakstus (`st.undo`, `rbUndo`, `finUndo`); izdzēsts atvērtais jautājums → kā „Atcelt”. Jauns stāvoklis ar jautājuma pozīciju (c, r vai qKey) jāpārbīda tur.
+**Pārkārtošana** (setup.js `swapQs` / `swapCats`, pogas ↑ ↓): jautājumi tēmā apmainās vietām, **vērtības paliek vietā**; tēmas – tikai sava raunda robežās. Izspēlētie, dubultie, atvērtais jautājums un „Atsaukt” (`remapAll`) pārvietojas līdzi.
+**👁 Priekšskatījums** (views/preview.js, `st.preview = {round, c, r, answer}`): raunda tabula (`boardGrid(round, go, fresh=true)`) un jautājums ar tām pašām klasēm kā TV (`.qwrap`, `mediaEl`); melodija – `previewClip` (fragments kā spēlē). Spēlei un telefoniem neko nemaina; aizveras ar Esc / „✕ Aizvērt”, ejot uz spēli (`goGame`), un katru reizi atverot iestatījumus (`showSetup`). Šaurā ekrānā (vadītājs telefonā) uzraksts un ✕ ir augšā (`.pvbar`, `.pvx`), redzami arī ritinot; attēls jautājumā min. `min(25vh,160px)`. Punktu labošana iestatījumos atceļ veco izšķirošā jautājuma uzvarētāju (`st.tbWinner`).
 
 **Attēlu / melodiju jautājumi** (`host/media.js`): jautājumā `q[3] = {type:'img'|'audio', id, name, start?, dur?}` (`mediaOf`, `hasQuestion` state.js – jautājums ar failu bez teksta arī ir derīgs).
 Fails – tikai pārlūka IndexedDB (`media:<id>` → `{name, blob}`), failā (⬇ Saglabāt) tikai apraksts; ja faila nav (`mediaMissing`) – sarkans iestatījumos un pārbaudēs pirms spēles.
@@ -215,7 +215,7 @@ Paraugi iestatījumos („▶ Klausīties” – `previewClip`, `clipPlayingOf(m
 Ja visas komandas atbildējušas nepareizi, atbilde tiek parādīta automātiski.
 „Atcelt” / Esc pirms atbildes parādīšanas: jautājums paliek neizspēlēts, par nepareizām atbildēm atņemtie punkti (`G.penalties`)
 un šajā jautājumā iztērētā izlozes balva (`G.bonusOwner`) tiek atdoti (`refundOpen` state.js). Pēc atbildes parādīšanas punkti paliek.
-TV pārlāde jautājuma vidū – tāpat kā „Atcelt”: `save()` glabā `H.openQ` (sods, balva, statistika), `loadHost()` to atdod.
+TV pārlāde jautājuma vidū – tāpat kā „Atcelt”: `save()` glabā `H.openQ` (sods, balva, statistika – arī ja mainījusies tikai statistika), `loadHost()` to atdod.
 
 ## Testēšana
 ```bash

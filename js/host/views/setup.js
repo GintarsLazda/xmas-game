@@ -1,6 +1,6 @@
 /* Iestatījumi (redz tikai vadītājs, pirms spēles): komandas, noteikumi, uzvaras dziesma, pults, jautājumi */
 import { h, mount, qrSvg } from '../../lib/dom.js';
-import { H, st, save, syncScores, isOnline, gameInProgress, remapUsed, playableCount, mediaOf, hasQuestion, roundCount, roundCats, fixRounds, cleanValue, cleanScore, qValue } from '../state.js';
+import { H, st, save, syncScores, isOnline, gameInProgress, remapAll as moveQuestions, playableCount, mediaOf, hasQuestion, roundCount, roundCats, fixRounds, cleanValue, cleanScore, qValue } from '../state.js';
 import { fileKind, fileProblem, setMedia, removeMedia, dropMediaOf, mediaUrl, mediaMissing, previewClip, stopClip, stopClipOf, clipPlayingOf, clipRange, loadMedia } from '../media.js';
 import { CLIP_MAX_SEC } from '../../config.js';
 import { MAX_NAME, MAX_SONG_BYTES, MAX_QUESTIONS, MAX_CATS, MAX_DOUBLES, MAX_DELAY, MAX_ROUNDS } from '../../config.js';
@@ -247,12 +247,7 @@ function addFromLibrary(tp, cur, edit){
 }
 
 /* ---------- pārkārtošana (↑ ↓): izspēlētie, dubultie un atvērtais jautājums pārvietojas līdzi ---------- */
-function remapAll(f){
-  remapUsed(f);
-  const G = st.G;
-  if (G.c != null && G.tb == null){ const n = f(G.c, G.r); if (n){ G.c = n[0]; G.r = n[1]; } }
-  broadcast();
-}
+function remapAll(f){ moveQuestions(f); broadcast(); }
 /** Divi jautājumi tēmā apmainās vietām; vērtības paliek savās vietās (100 vietā joprojām 100) */
 function swapQs(ci, a, b){
   const qs = H.cats[ci].qs, A = qs[a], B = qs[b];
@@ -313,7 +308,7 @@ function questionsPanel(){
           onclick: edit(() => swapCats(ci, cis[pos - 1]))}, '↑'),
         h('button', {class:'mv', title:t('Tēmu zemāk (uz TV – pa labi)'), 'aria-label':t('Tēmu zemāk (uz TV – pa labi)'), disabled: pos === cis.length - 1,
           onclick: edit(() => swapCats(ci, cis[pos + 1]))}, '↓'),
-        h('button', {class:'bad', disabled: H.cats.length <= 1, onclick: () => { if (confirm(t('Dzēst tēmu "{name}"?', {name: c.name}))) edit(() => { dropMediaOf(H.cats.splice(ci, 1)[0].qs); remapUsed((c, r) => c === ci ? null : [c > ci ? c - 1 : c, r]); })(); }}, t('Dzēst tēmu'))),
+        h('button', {class:'bad', disabled: H.cats.length <= 1, onclick: () => { if (confirm(t('Dzēst tēmu "{name}"?', {name: c.name}))) edit(() => { dropMediaOf(H.cats.splice(ci, 1)[0].qs); remapAll((c, r) => c === ci ? null : [c > ci ? c - 1 : c, r]); })(); }}, t('Dzēst tēmu'))),
       c.qs.flatMap((q, ri) => [h('div', {class:'qrow'},
         h('div', {class:'qnum'},
           auto   // ×2 / ×3 ieslēgts: 2. / 3. raundā rāda vērtību, kāda būs uz TV, un to nelabo (dati paliek, kā ierakstīti)
@@ -325,7 +320,7 @@ function questionsPanel(){
         h('textarea', {rows:2, placeholder:t('Jautājums'), value:q[1], oninput: e => { q[1] = e.target.value; saveQ(); e.target.parentNode.querySelector('.ans').classList.toggle('invalid', noAns(q)); }}),
         h('div', {class:'qans'},
           h('input', {class:'ans' + (noAns(q) ? ' invalid' : ''), placeholder:t('Atbilde'), value:q[2], style:'flex:1;min-width:0', oninput: e => { q[2] = e.target.value; saveQ(); e.target.classList.toggle('invalid', noAns(q)); }}),
-          h('button', {title:t('Dzēst jautājumu'), disabled: c.qs.length <= 1, onclick: edit(() => { dropMediaOf(c.qs.splice(ri, 1)); remapUsed((cc, r) => cc !== ci ? [cc, r] : r === ri ? null : [cc, r > ri ? r - 1 : r]); })}, '✕'))),
+          h('button', {title:t('Dzēst jautājumu'), disabled: c.qs.length <= 1, onclick: edit(() => { dropMediaOf(c.qs.splice(ri, 1)); remapAll((cc, r) => cc !== ci ? [cc, r] : r === ri ? null : [cc, r > ri ? r - 1 : r]); })}, '✕'))),
         mediaRow(q, h('button', {class:'pv', title:t('Priekšskatīt uz TV'), 'aria-label':t('Priekšskatīt uz TV'), disabled: !hasQuestion(q), onclick: () => openPreview(cur, ci, ri)}, '👁'))]),
       err); }),
     H.cats.some(c => c.qs.some(mediaOf)) ? h('div', {class:'muted', text:t('🖼 🎵 Attēli un melodijas glabājas tikai šajā pārlūkā – „⬇ Saglabāt failā” saglabā tikai to nosaukumus. Citā datorā tie jāpievieno vēlreiz.')}) : null);

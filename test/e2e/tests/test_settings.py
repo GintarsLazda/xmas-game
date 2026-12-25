@@ -5,6 +5,7 @@ import re
 import pytest
 from playwright.sync_api import expect
 
+from media_files import make_png
 from pages.host import HostPage
 from settings import SCREENS, TEST_SONG
 from waits import wait_until
@@ -216,6 +217,37 @@ def test_reordering_during_the_game_keeps_played_and_double_marks(host):
     assert stored['used'] == {'1-1': True} and stored['doubles'] == ['0-2']
 
 
+def test_undo_after_moving_the_played_question_restores_it_in_its_new_place(game):
+    """BUG-30: „Atsaukt” pēc pārkārtošanas atjauno to pašu jautājumu jaunajā vietā, nevis citu."""
+    host = game.host
+    game.play(('Rūķi', True))                               # „Tradīcijas · 100” – Bluķis
+    host.open_settings()
+    host.setup.category(0).move_question(0, 'down')        # tagad 200 vietā
+    host.setup.go_to_game()
+    host.press('u')
+    expect(host.board.question).to_contain_text('Kādu koka gabalu')
+    game.remote.correct()
+    wait_until(lambda: host.stored()['used'] == {'0-1': True}, 'izspēlēts pārvietotais jautājums')
+
+
+def test_undo_after_deleting_an_earlier_question(game):
+    """BUG-30: arī pēc iepriekšēja jautājuma dzēšanas „Atsaukt” atjauno pareizo jautājumu."""
+    host = game.host
+    host.board.open_cell(5)                                # „Tradīcijas · 200” (2. rinda, 1. kolonna)
+    expect(host.board.question).to_contain_text('maskotos')
+    host.board.open_buzzers()
+    game.phone('Rūķi').buzz_in()
+    game.remote.correct()
+    game.remote.to_board()
+    host.open_settings()
+    host.setup.category(0).delete_question(0)              # jautājums pārbīdās uz 1. vietu
+    host.setup.go_to_game()
+    host.press('u')
+    expect(host.board.question).to_contain_text('maskotos')
+    game.remote.correct()
+    wait_until(lambda: host.stored()['used'] == {'0-0': True}, 'izspēlēts tas pats jautājums')
+
+
 # ---------- priekšskatījums „tā izskatīsies uz TV” ----------
 def test_preview_shows_the_board_and_questions_like_the_tv(host):
     before = host.stored()
@@ -252,3 +284,39 @@ def test_preview_plays_the_tune_like_on_the_tv(host, media_files):
     host.setup.preview_button('✕ Aizvērt').click()
     expect(host.setup.preview).to_be_hidden()
     wait_until(lambda: not host.clip_playing(), 'melodija apstājas, aizverot')
+
+
+def test_preview_fits_a_phone_screen(host, tmp_path):
+    """BUG-31: vadītāja telefonā uzraksts nepārklāj tēmu, ✕ vienmēr redzams, attēls nesaraujas (K-10)."""
+    host.page.set_viewport_size({'width': 360, 'height': 640})
+    host.setup.add_image(0, 0, make_png(tmp_path / 'foto.png', 1600, 1200))
+    cats = host.stored()['cats']
+    cats[0]['qs'][0][1] = 'Šis ir garš jautājums ar attēlu, lai pārbaudītu, vai viss ietilpst telefonā: ' * 3
+    host.set_state(cats=cats)
+    host.set_language('ru')
+    host.setup.media_row(0, 0).locator('button.pv').click()
+    host.page.keyboard.press('a')                          # ar atbildi
+    expect(host.setup.preview_answer).to_be_visible()
+    bar, meta = host.setup.preview_bar.bounding_box(), host.setup.preview_meta.bounding_box()
+    assert bar['y'] + bar['height'] <= meta['y'], 'uzraksts pārklāj tēmu'
+    expect(host.setup.preview_close_x).to_be_in_viewport(ratio=1)
+    assert host.setup.preview_image.bounding_box()['height'] >= 100, 'attēls saraujies'
+    host.setup.preview.locator('.qwrap').evaluate('w => w.scrollTop = w.scrollHeight')
+    expect(host.setup.preview_close_x).to_be_in_viewport(ratio=1)   # arī noritinot uz leju
+    host.setup.preview_close_x.click()
+    expect(host.setup.preview).to_have_count(0)
+
+
+def test_preview_is_closed_after_results_from_the_remote(game):
+    """K-9: pults „🏆 Rezultāti” priekšskatījuma laikā → atgriežoties iestatījumos, priekšskatījums vairs nav atvērts."""
+    host = game.host
+    host.set_state(scores=[100, 0])                        # bez neizšķirta
+    host.open_settings()
+    host.setup.open_preview()
+    expect(host.setup.preview).to_be_visible()
+    game.remote.show_results()
+    expect(host.show.finale).to_be_visible()
+    host.show.close_finale()
+    host.open_settings()
+    expect(host.setup.category(0).questions.first).to_be_visible()
+    expect(host.setup.preview).to_have_count(0)

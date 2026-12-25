@@ -213,6 +213,20 @@ class SetupView(BasePage):
         return self.page.locator('.preview .qmeta')
 
     @property
+    def preview_bar(self):
+        """Uzraksts „👁 Priekšskatījums…” (šaurā ekrānā kopā ar ✕)."""
+        return self.page.locator('.preview .pvbar')
+
+    @property
+    def preview_close_x(self):
+        """✕ augšā – tikai šaurā ekrānā (telefonā)."""
+        return self.page.locator('.preview .pvx')
+
+    @property
+    def preview_image(self):
+        return self.page.locator('.preview .qimg')
+
+    @property
     def preview_text(self):
         return self.page.locator('.preview .qtext')
 
@@ -390,6 +404,9 @@ class CategoryBox:
         """Izvēle „Raunds”: pārceļ tēmu uz n. raundu (1…)."""
         self.root.locator('select.rsel').select_option(str(number - 1))
 
+    def delete_question(self, index: int) -> None:
+        self.root.get_by_title('Dzēst jautājumu').nth(index).click()
+
     def delete(self) -> None:
         """„Dzēst tēmu” (apstiprinājuma logu apstiprina)."""
         self.root.page.once('dialog', lambda d: d.accept())
@@ -487,6 +504,11 @@ class BoardView(BasePage):
     @property
     def answer(self):
         return self.page.locator('.qanswer')
+
+    @property
+    def question(self):
+        """Jautājuma teksts uz TV."""
+        return self.page.locator('.qwrap .qtext')
 
     @property
     def order(self):

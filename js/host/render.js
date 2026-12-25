@@ -30,7 +30,7 @@ export function goGame(){
   broadcast(); renderGame();
   if (!st.showJoin) maybeDraw();
 }
-export function showSetup(){ st.view = 'setup'; stopClip(); broadcast(); renderSetup(); }
+export function showSetup(){ st.view = 'setup'; st.preview = null; stopClip(); broadcast(); renderSetup(); }
 export function openJoin(){ st.showJoin = true; broadcast(); renderGame(); }
 /** „Aiziet!” QR logā – spēle sākas (telefoni kļūst par pogām) */
 export function closeJoin(){

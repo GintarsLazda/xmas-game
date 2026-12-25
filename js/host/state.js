@@ -73,8 +73,8 @@ export function refundOpen(H, o){
 
 export function clone(x){ return JSON.parse(JSON.stringify(x)); }
 export function save(){
-  // atvērts jautājums ar sodu / iztērētu izlozes balvu: ja TV pārlādē, to atdod (loadHost) – citādi sods paliktu, bet jautājums atkal neizspēlēts
-  const G = st.G, open = G.c != null && G.tb == null && G.phase !== 'board' && G.phase !== 'reveal' && (G.penalties.length || G.bonusOwner);
+  // atvērts jautājums ar sodu / iztērētu izlozes balvu / mainītu statistiku: ja TV pārlādē, to atdod (loadHost) – citādi sods paliktu, bet jautājums atkal neizspēlēts
+  const G = st.G, open = G.c != null && G.tb == null && G.phase !== 'board' && G.phase !== 'reveal' && (G.penalties.length || G.bonusOwner || (G.stats0 && JSON.stringify(H.stats) !== G.stats0));
   H.openQ = open ? {penalties: G.penalties, bonusOwner: G.bonusOwner, stats0: G.stats0} : undefined;
   lsSet(STORAGE.host, H);
 }
@@ -123,10 +123,24 @@ export const roundDone = rd => roundCats(rd).every(ci => H.cats[ci].qs.every((_,
 export function nextRound(){ for (let rd = H.round + 1; rd < roundCount(); rd++) if (!roundDone(rd)) return rd; return null; }
 /** Izspēlēto jautājumu atslēgas pēc tēmas / jautājuma dzēšanas: f(c, r) → [c, r] jaunajā vietā vai null (dzēsts) */
 export function remapUsed(f){
-  const u = {};
-  for (const k of Object.keys(H.used)){ const [c, r] = k.split('-').map(Number); const n = f(c, r); if (n) u[qKey(n[0], n[1])] = true; }
-  H.used = u;
+  H.used = remapKeys(H.used, f);
   H.doubles = H.doubles.map(k => { const [c, r] = k.split('-').map(Number); const n = f(c, r); return n ? qKey(n[0], n[1]) : null; }).filter(Boolean);
+}
+function remapKeys(used, f){
+  const u = {};
+  for (const k of Object.keys(used)){ const [c, r] = k.split('-').map(Number); const n = f(c, r); if (n) u[qKey(n[0], n[1])] = true; }
+  return u;
+}
+/** Jautājumi pārkārtoti / dzēsti (f kā remapUsed): pārbīda arī atvērto jautājumu un „Atsaukt” sarakstus.
+ *  Atvērtais jautājums izdzēsts → kā „Atcelt”; „Atsaukt” par izdzēstu jautājumu vairs nav. */
+export function remapAll(f){
+  remapUsed(f);
+  const move = G => { if (G.c == null || G.tb != null) return true; const n = f(G.c, G.r); if (!n) return false; G.c = n[0]; G.r = n[1]; return true; };
+  for (const list of new Set([st.undo, st.rbUndo, st.finUndo])){   // starpekrāns var glabāt to pašu sarakstu
+    const keep = list.filter(u => { u.used = remapKeys(u.used, f); return move(u.G); });
+    list.splice(0, list.length, ...keep);
+  }
+  if (!move(st.G)){ if (st.G.phase !== 'reveal') refundOpen(H, st.G); resetQuestion(); }   // pēc atbildes parādīšanas punkti paliek
 }
 /** Attēls / melodija pie jautājuma: q[3] = {type:'img'|'audio', id, name, start?, dur?} (fails – media.js) vai null */
 export const mediaOf = q => q && q[3] && (q[3].type === 'img' || q[3].type === 'audio') && typeof q[3].id === 'string' ? q[3] : null;

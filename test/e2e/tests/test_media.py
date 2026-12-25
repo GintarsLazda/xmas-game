@@ -203,3 +203,22 @@ def test_long_image_question_fits_the_screen(host, tmp_path, size):
     expect(host.board.tema_line).to_be_in_viewport(ratio=1)   # BUG-25: augšējā rinda redzama
     expect(host.board.control_buttons.last).to_be_in_viewport(ratio=1)   # „Uz tabulu →”
     expect(host.board.image).to_be_visible()
+
+
+def test_long_image_question_keeps_the_picture_on_a_host_phone(host, tmp_path):
+    """K-10: vadītāja telefonā ar garu jautājumu attēls nesaraujas līdz nullei (pārējo var ritināt)."""
+    host.page.set_viewport_size({'width': 360, 'height': 640})
+    host.setup.add_image(0, 0, make_png(tmp_path / 'foto.png', 1600, 1200))
+    cats = host.stored()['cats']
+    cats[0]['qs'][0][1] = 'Šis ir garš jautājums ar attēlu, lai pārbaudītu, vai viss ietilpst ekrānā: ' * 3   # ~250 zīmes
+    host.set_state(cats=cats, teams=[{'id': 'a', 'name': 'Rūķi', 'color': '#e33', 'emoji': '🦊'}], scores=[0], drawn=True)
+    host.setup.go_to_game()
+    if host.setup.preflight_items.count():
+        host.setup.start_anyway()
+    host.join.back()
+    host.board.open_cell(0)
+    expect(host.board.image).to_be_visible()
+    assert host.board.image.bounding_box()['height'] >= 100
+    host.press('a')                                        # „Rādīt atbildi”
+    expect(host.board.answer).to_be_visible()
+    assert host.board.image.bounding_box()['height'] >= 100

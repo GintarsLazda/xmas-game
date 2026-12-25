@@ -40,7 +40,7 @@ export function previewEl(){
   const all = list(p.round), i = all.findIndex(([c, r]) => c === p.c && r === p.r);
   return h('div', {class:'preview'},
     h('div', {class:'qwrap' + (m ? ' media' : '')},
-      tag,
+      h('div', {class:'pvbar'}, tag, h('button', {class:'pvx', title:t('✕ Aizvērt'), onclick: closePreview}, '✕')),   // šaurā ekrānā – augšā, vienmēr redzams
       h('div', {class:'qmeta', text:`${H.cats[p.c].name} · ${qValue(p.c, p.r)}`}),
       String(q[1] ?? '').trim() ? h('div', {class:'qtext', text:q[1]}) : null,
       mediaEl(m),

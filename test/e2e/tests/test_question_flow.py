@@ -111,3 +111,21 @@ def test_tv_reload_after_wrong_answer_refunds_points(game):
     expect(host.body).to_contain_text('Komandas')
     assert host.scores == scores                           # sods atdots, kā pie „Atcelt”
     assert not host.stored()['used']                       # jautājums neizspēlēts – var atvērt vēlreiz
+
+
+def test_tv_reload_without_penalty_restores_stats(game):
+    """BUG-29: bez soda (mīnuss izslēgts) pārlāde jautājuma vidū tāpat atjauno statistiku kā pirms jautājuma."""
+    host, rukis = game.host, game.phone('Rūķi')
+    host.set_state(minus=False)
+    stats = host.stored().get('stats') or {}
+
+    host.board.open_next_unused()
+    host.board.open_buzzers()
+    rukis.buzz_in()
+    game.remote.wrong()
+    wait_until(lambda: (host.stored().get('stats') or {}) != stats, 'statistikā ✗ un spiešanas laiks')
+
+    host.reload()
+    expect(host.body).to_contain_text('Komandas')
+    assert (host.stored().get('stats') or {}) == stats     # kā pie „Atcelt”
+    assert not host.stored()['used']

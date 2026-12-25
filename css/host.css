@@ -93,7 +93,8 @@ select.rsel{width:auto;flex:none}
 .preview{position:fixed;inset:0;z-index:30;background:var(--bg)}
 .preview .qwrap{background:var(--bg)}
 .pvtag{font-weight:700;color:var(--muted);font-size:15px}
-.preview .qwrap .pvtag{position:absolute;top:12px;left:18px}
+.preview .qwrap .pvbar{position:absolute;top:12px;left:18px}
+.pvx{display:none}
 input.autoval{opacity:.6;cursor:default}   /* 2. / 3. raunds ar ×2 / ×3 – aprēķināta vērtība */
 .qnum{display:flex;flex-direction:column;gap:4px;min-width:0}   /* vērtība + ↑ ↓ */
 .qmove{display:flex;gap:4px}
@@ -115,6 +116,12 @@ input.autoval{opacity:.6;cursor:default}   /* 2. / 3. raunds ar ×2 / ×3 – ap
 .qwrap.media > *{flex-shrink:0}
 .qwrap.media > .qimg{flex-shrink:1;min-height:0}   /* attēls samazinās, lai teksts un pogas vienmēr ietilpst ekrānā */
 .qwrap.media .qtext{font-size:clamp(22px,2.8vw,44px)}
+@media (max-width:800px), (max-height:500px){   /* vadītājs telefonā: uzraksts un ✕ plūsmā augšā (nepārklāj tēmu), paliek redzami, ritinot */
+  .preview .qwrap{padding-top:0}
+  .preview .qwrap .pvbar{position:sticky;top:0;z-index:1;align-self:stretch;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 -30px;padding:10px 14px;background:var(--bg)}
+  .pvx{display:inline-flex;flex-shrink:0;padding:6px 12px}
+  .qwrap.media > .qimg{min-height:min(25vh,160px)}   /* attēls nesaraujas līdz nullei; pārējo var ritināt */
+}
 .qimg{max-width:min(1200px,92vw);max-height:48vh;object-fit:contain;border-radius:var(--radius);box-shadow:0 12px 40px rgba(0,0,0,.45);background:var(--card)}
 .qmusic{display:flex;align-items:center;gap:16px;font-family:var(--font-d);font-weight:800;font-size:clamp(22px,2.6vw,40px);color:var(--muted)}
 .qmusic .notes{font-size:2.6em;line-height:1;filter:drop-shadow(0 0 12px var(--glow))}
