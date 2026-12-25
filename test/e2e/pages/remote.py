@@ -39,6 +39,11 @@ class RemotePage(BasePage):
 
     # „✏️ Labot punktus”
     @property
+    def scores_row(self):
+        """Augšējā punktu rinda."""
+        return self.page.locator('.rm .rscores')
+
+    @property
     def fix_button(self):
         return self.page.locator('.rm .fixbtn')
 

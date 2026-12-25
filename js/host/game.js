@@ -178,14 +178,23 @@ export function undo(){
   save(); update();
 }
 
-/** Pults „✏️ Labot punktus” – tikai tabulā / jautājumā (izlozē, starpekrānā, izšķirošajā un rezultātos vietas jau aprēķinātas) */
-export const canAdjust = () => st.view === 'game' && !st.fin && !st.draw && !st.tb && !st.rb && H.teams.length > 0;
+/** Pults „✏️ Labot punktus” – tikai starp jautājumiem: tabulā vai pēc atbildes parādīšanas
+ *  (jautājuma laikā – ✓ / ✗ / „Atsaukt”; izlozē, starpekrānā, izšķirošajā un rezultātos vietas jau aprēķinātas) */
+export const canAdjust = () => st.view === 'game' && !st.fin && !st.draw && !st.tb && !st.rb && H.teams.length > 0
+  && (st.G.phase === 'board' || st.G.phase === 'reveal');
 /** Komandai i (nosaukums name – pārbaude, ka tā pati komanda) ± d punktu. „Atsaukt” labojumu neatceļ: tas pieskaitīts arī saglabātajiem stāvokļiem */
 export function adjustScore(i, name, d){
   d = Math.round(+d);
   if (!canAdjust() || !H.teams[i] || H.teams[i].name !== name || !SCORE_STEPS.includes(Math.abs(d))) return;
   H.scores[i] = cleanScore((H.scores[i] || 0) + d);
-  for (const list of new Set([st.undo, st.rbUndo, st.finUndo])) for (const u of list) if (i < u.scores.length) u.scores[i] = cleanScore((u.scores[i] || 0) + d);
+  const lists = [...new Set([st.undo, st.rbUndo, st.finUndo])];
+  for (const list of lists) for (const u of list) if (i < u.scores.length) u.scores[i] = cleanScore((u.scores[i] || 0) + d);
+  // pieskaitītais sedz vēl neatdoto sodu (ja pēc „Atsaukt” jautājumu atceļ, sodu neatdod otrreiz)
+  if (d > 0) for (const G of [st.G, ...lists.flatMap(l => l.map(u => u.G))]){
+    let left = d;
+    for (const p of G.penalties || []) if (p.id === H.teams[i].id && left > 0){ const x = Math.min(p.pts, left); p.pts -= x; left -= x; }
+    G.penalties = (G.penalties || []).filter(p => p.pts > 0);
+  }
   st.tbWinner = null;   // punkti mainījušies – vecais izšķirošā jautājuma rezultāts vairs neder
   save(); update();
 }

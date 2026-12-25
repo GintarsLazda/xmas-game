@@ -51,7 +51,7 @@ export default c => [
     {tip:'🎲 Slepenie dubultie jautājumi (Iestatījumos „Noteikumi”): spēles sākumā nejauši tiek izvēlēti 1–3 jautājumi, kas dod ×2 punktus (un ×2 mīnuspunktus, ja tie ieslēgti). Kad komanda tādu izvēlas, uz TV parādās „💣 DUBULTAIS JAUTĀJUMS!”. Kur tie ir, iepriekš redz tikai vadītāja pults telefonā.'},
     {tip:'Atbildes taimeris: kad komanda nospiež pogu, uz TV, tās telefonā un vadītāja logā skaitās laiks (pēdējās 3 sekundes – sarkans un tikšķ). Kad laiks beidzies, atskan signāls un „⏰ Laiks!” – ✓ vai ✗ joprojām izlemj vadītājs.'},
     {tip:'Nejauši nospiedi ✓ vai ✗? „↶ Atsaukt” (vai U) atgriež punktus, un komanda atkal atbild. Strādā, kamēr nav atvērts nākamais jautājums.'},
-    {tip:'Punkti jāizlabo agrākam jautājumam? Pultī „✏️ Labot punktus”: izvēlies soli (10 / 50 / 100 / 500) un spied −/+ pie komandas. „Atsaukt” labojumu neatceļ. Izlozes, starpekrāna, izšķirošā jautājuma un rezultātu laikā labošana nav pieejama.'},
+    {tip:'Punkti jāizlabo agrākam jautājumam? Pultī „✏️ Labot punktus”: izvēlies soli (10 / 50 / 100 / 500) un spied −/+ pie komandas. Labot var starp jautājumiem (tabulā vai pēc atbildes parādīšanas); „Atsaukt” labojumu neatceļ. Ja ✗ nospiests kļūdaini, ērtāk ir „↶ Atsaukt”. Izlozes, starpekrāna, izšķirošā jautājuma un rezultātu laikā labošana nav pieejama.'},
     {ol:['Komanda, kurai ir uzraksts „Izvēlas”, skaļi pasaka tēmu un vērtību, piemēram „Latvija par 300”. Vadītājs to uzklikšķina tabulā.',
          'Jautājums parādās uz ekrāna. Dažas sekundes pogas ir bloķētas („Gatavojieties…”), lai visi paspēj izlasīt.',
          'Kad parādās „SPIEDIET!”, telefonos pogas kļūst krāsainas. Kura komanda pirmā nospiež, tā atbild – uz ekrāna „Atbild: …”, un tās telefonā „JŪS!”.',

@@ -38,6 +38,42 @@ def test_undo_keeps_the_score_fix(game):
     wait_until(lambda: host.scores == [400, 0], '✗ atņem 100')
 
 
+def test_score_fix_only_between_questions(game):
+    """BUG-32 / K-11: jautājuma laikā labošanas nav (panelis aizveras, ✓ / ✗ nenobīdās); pēc atbildes parādīšanas – atkal ir."""
+    host, remote = game.host, game.remote
+    expect(remote.scores_row).to_be_visible()
+    remote.open_fix()
+    expect(remote.scores_row).to_have_count(0)             # K-11: punkti redzami tikai panelī
+    host.board.open_next_unused()
+    expect(remote.fix_panel).to_have_count(0)
+    expect(remote.fix_button).to_have_count(0)
+    expect(remote.scores_row).to_be_visible()
+    remote.reveal()
+    expect(remote.fix_button).to_be_visible()
+
+
+def test_cancel_after_undo_does_not_refund_a_fixed_penalty(game):
+    """BUG-32: ✗ sods izlabots ar roku, tad „Atsaukt” un „Atcelt” – sodu neatdod otrreiz."""
+    host, remote = game.host, game.remote
+    host.board.open_next_unused()                          # 100
+    host.board.open_buzzers()
+    game.phone('Rūķi').buzz_in()
+    remote.wrong()                                         # Rūķi −100 (mīnuss ieslēgts)
+    game.phone('Brieži').buzz_in()
+    remote.correct()
+    remote.to_board()
+    wait_until(lambda: host.scores == [-100, 100], '✗ un ✓')
+    remote.open_fix()
+    remote.add_points('Rūķi')                              # vadītājs izlabo ✗ ar roku
+    wait_until(lambda: host.scores == [0, 100], 'labojums')
+    remote.undo()                                          # atsauc Brieži ✓
+    wait_until(lambda: host.scores == [0, 0], 'atsaukts ✓')
+    remote.cancel()                                        # jautājums atcelts
+    expect(host.board.grid).to_be_visible()
+    host.page.wait_for_timeout(300)
+    assert host.scores == [0, 0], 'Rūķu sods jau izlabots – otrreiz to neatdod'
+
+
 def test_score_fix_closes_for_results_and_comes_back(game):
     host, remote = game.host, game.remote
     host.set_state(scores=[100, 0])                        # bez neizšķirta

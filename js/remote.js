@@ -71,7 +71,7 @@ export function remoteMain(hostId, key, local){
       return;
     }
     const T=S.teams;
-    const scores = h('div',{class:'row'}, T.map((tm,i)=> h('span',{style:`padding:4px 10px;border-radius:8px;background:var(--bg2);border-left:5px solid ${tm.color}`},
+    const scores = h('div',{class:'row rscores'}, T.map((tm,i)=> h('span',{style:`padding:4px 10px;border-radius:8px;background:var(--bg2);border-left:5px solid ${tm.color}`},
       (tm.online?'':'⚠ ') + teamLabel(tm) + ': ', h('b',{text:String(tm.score)}))));
     if (!S.canScore) editing = false;   // izloze / starpekrāns / izšķirošais / rezultāti – labošana aizveras
     const fix = !S.canScore ? null : !editing
@@ -155,7 +155,7 @@ export function remoteMain(hostId, key, local){
       ];
     }
     const soundWarn = S.audioOk === false ? h('div',{class:'warn',text:t('🔇 Spēles logā (uz TV) skaņa vēl nav ieslēgta. Noklikšķini vienreiz jebkur spēles logā – citādi nebūs bungu un dziesmas.')}) : null;
-    mount(h('div',{class:cls}, title(), intro(), soundWarn, scores, fix, ...body,
+    mount(h('div',{class:cls}, title(), intro(), soundWarn, editing ? null : scores, fix, ...body,   // panelī punkti jau redzami
       local ? h('div',{class:'muted',style:'font-size:13px',text:t('Taustiņi: Enter = pareizi · N = nepareizi · A = atbilde · U = atsaukt · Esc = uz tabulu · Atstarpe = atvērt pogas')}) : null));
     fitTopics();
   }

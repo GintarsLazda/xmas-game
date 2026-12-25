@@ -149,8 +149,9 @@ TV taustiņi rezultātos: Esc – uz tabulu, M – mūzika pauze/turpināt.
 
 ## Drošība spēles laikā
 - **„✏️ Labot punktus”** (pults, `ctl 'score'` `{i, n, d}`, game.js `adjustScore`): komandai i (nosaukums n – pārbaude) ± d, d tikai no `SCORE_STEPS` (config.js; pultī izvēlas soli).
-  Tikai, kad `canAdjust()` (spēle, ne izloze / starpekrāns / izšķirošais / rezultāti); pultij `canScore`, ja nav – panelis aizveras. Labojums tiek pieskaitīts arī
-  „Atsaukt” sarakstiem, tāpēc U to neatceļ; notīra `st.tbWinner`.
+  Tikai, kad `canAdjust()`: starp jautājumiem (`G.phase` board / reveal), ne izlozē / starpekrānā / izšķirošajā / rezultātos; pultij `canScore`, ja nav – panelis aizveras
+  (atvērts panelis slēpj augšējo punktu rindu). Labojums tiek pieskaitīts arī „Atsaukt” sarakstiem, tāpēc U to neatceļ; pieskaitītais sedz šīs komandas
+  vēl neatdoto sodu (`G.penalties`, arī sarakstos) – „Atcelt” / pārlāde to neatdod otrreiz; notīra `st.tbWinner`.
 - **„↶ Atsaukt”** (U, pults `ctl 'undo'`): pirms katra ✓/✗ `snapshot()` (game.js) saglabā `st.G`, punktus, `used`, `chooser`, `firstAnswer` → `st.undo`.
   `undo()` atjauno pēdējo (komanda atkal atbild), arī pēc „Uz tabulu”. `st.undo` notīra `resetQuestion()` (nākamais jautājums, rezultāti, komandu noņemšana)
   un izšķirošā jautājuma aizvēršana. Pultij stāvoklī `canUndo`.
