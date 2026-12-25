@@ -14,7 +14,7 @@ import { drawEl, finaleEl, tiebreakEl, roundEl } from './show.js';
 import { tiebreakQuestions } from '../tiebreak.js';
 import { t } from '../../lib/i18n.js';
 import { buzzTime, teamLabel } from '../../lib/util.js';
-import { fitTitles } from '../../lib/fit.js';
+import { fitTitles, fitLine } from '../../lib/fit.js';
 
 export function renderGame(){
   const G = st.G;
@@ -26,8 +26,8 @@ export function renderGame(){
   fitCats();
 }
 
-/** Tēmu nosaukumi: vienāds burtu izmērs, vārdi netiek pārrauti (lib/fit.js) */
-const fitCats = () => fitTitles(document.querySelectorAll('.board .cat span'));
+/** Tēmu nosaukumi: vienāds burtu izmērs, vārdi netiek pārrauti (lib/fit.js); gari komandu nosaukumi apbalvojumu kartītēs – mazākiem burtiem */
+const fitCats = () => { fitTitles(document.querySelectorAll('.board .cat span')); fitLine(document.querySelectorAll('.award .ateams span'), {min: 16}); };
 addEventListener('resize', () => { if (st.view === 'game') fitCats(); });
 if (document.fonts) document.fonts.ready.then(() => { if (st.view === 'game') fitCats(); });
 

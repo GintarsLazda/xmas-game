@@ -25,7 +25,7 @@ js/
   data/lang/en.js, ru.js  UI tulkojumi: atslēga = latviskais teksts
   data/help/lv|en|ru.js instrukcijas saturs katrā valodā (tāda pati uzbūve)
   lib/                  dom.js (h, mount, qrSvg, confetti, countdownEl), storage.js (localStorage, IndexedDB), util.js,
-                        theme.js (applyTheme, logo brandEl, tēmas emocijzīmes), fit.js (fitTitles: tēmu virsraksti šaurās kolonnās – TV tabula un pults),
+                        theme.js (applyTheme, logo brandEl, tēmas emocijzīmes), fit.js (fitTitles: tēmu virsraksti šaurās kolonnās – TV tabula un pults; fitLine: gari komandu nosaukumi apbalvojumu kartītēs),
                         i18n.js (t, tk, valodas pārslēgs langSwitch, onLangChange)
   net/peer.js           PeerJS iestatījumi un makeClient (telefona / pults savienojums, kas pats atjaunojas)
   vendor/               PeerJS 1.5.5 un qrcode-generator 1.4.4 (MIT), jsQR 1.4.0 (Apache-2.0, QR lasītājs) – iebūvēti, nevis no CDN; nelabo

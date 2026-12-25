@@ -17,6 +17,17 @@ export function syllables(word){
   return out;
 }
 
+/** Teksts vienā rindā (komandas nosaukums kartītē): burti mazāki, līdz ietilpst, bet ne mazāki par min (px);
+    ja arī tad neietilpst – klase .wrap (CSS ļauj pārnest). */
+export function fitLine(els, {min = 14} = {}){
+  const over = e => e.scrollWidth > e.clientWidth + 1;
+  for (const e of els){
+    e.style.fontSize = ''; e.classList.remove('wrap');
+    for (let px = Math.round(parseFloat(getComputedStyle(e).fontSize)); px > min && over(e); px--) e.style.fontSize = (px - 1) + 'px';
+    if (over(e)) e.classList.add('wrap');
+  }
+}
+
 /** spans – virsrakstu elementi (jau lapā). min – mazākais burtu izmērs (px); hyph – zem šī izmēra drīkst pārnest pa zilbēm, ja tad burti lielāki. */
 export function fitTitles(spans, {min = 9, hyph = 12} = {}){
   spans = [...spans];

@@ -50,6 +50,24 @@ def test_awards_appear_one_by_one_with_explanations(game):
     game.remote.shot('r_awards')
 
 
+@pytest.mark.parametrize('size', [(1280, 720), (1920, 1080)])
+def test_long_team_names_stay_inside_award_cards(game, size):
+    host = game.host
+    host.page.set_viewport_size({'width': size[0], 'height': size[1]})
+    _play_briezi_win(game)
+    host.rename_teams('ApenesZemJostasVietasXYZ', 'MMMMMMMMMMMMMMMMMMMMMMMM')   # garākie iespējamie (24 zīmes), bez atstarpēm
+    host.set_timing(awardsDelayMs=300, awardStepMs=300)
+
+    game.remote.show_results()
+
+    expect(host.show.champions).to_have_count(1)
+    assert host.show.names_sticking_out() == []                # čempions un pārējās vietas
+    expect(game.remote.all_awards_shown).to_be_visible(timeout=20_000)
+    host.page.wait_for_timeout(800)                            # pēdējās kartītes animācija
+    host.shot(f's_awards_long_{size[0]}')
+    assert host.show.names_sticking_out() == []
+
+
 @pytest.mark.skipif(not TEST_SONG, reason='TEST_SONG nav norādīts')
 def test_victory_song_plays_for_the_champion(host, join_party):
     host.setup.set_song(TEST_SONG, '0:02')

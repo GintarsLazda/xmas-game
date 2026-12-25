@@ -84,7 +84,7 @@ function awardsEl(){
       return h('div', {class:'award' + (n === list.length - 1 ? ' new' : '')},
         h('div', {class:'aicon', text:x.icon}),
         h('div', {class:'atitle', text:x.title}),
-        h('div', {class:'ateams'}, a.teams.map(i => h('span', {style:'--c:' + T[i].color, text:teamLabel(T[i])}))),
+        h('div', {class:'ateams'}, a.teams.map(i => h('span', {style:'--c:' + T[i].color, text:teamLabel(T[i]).replace(' ', '\u00a0')}))),
         h('div', {class:'adesc', text:x.desc}),
         h('div', {class:'adetail', text:x.detail}));
     })),

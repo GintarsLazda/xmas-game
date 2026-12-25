@@ -76,6 +76,11 @@ class HostPage(BasePage):
         return self.page.evaluate("import('./js/host/state.js').then(m => m.st.rb && m.H.teams[m.st.rb.starter].name)")
 
     # sagatavošana testiem: tieši maina spēles stāvokli (H) un izsūta to ierīcēm
+    def rename_teams(self, *names: str) -> None:
+        """Komandām (pēc kārtas) citi nosaukumi."""
+        teams = self.page.evaluate("import('./js/host/state.js').then(m => m.H.teams)")
+        self.set_state(teams=[{**tm, 'name': n} for tm, n in zip(teams, names)] + teams[len(names):])
+
     def set_state(self, **values) -> None:
         """Piemēram set_state(scores=[500, 500]) – saglabā un izsūta visiem."""
         self.page.evaluate("""v => import('./js/host/state.js')
@@ -650,6 +655,13 @@ class ShowView(BasePage):
 
     def close_finale(self) -> None:
         self.page.keyboard.press('Escape')
+
+    def names_sticking_out(self) -> list:
+        """Rezultātos / apbalvojumos komandu nosaukumi, kas neietilpst savā kartītē vai ekrānā."""
+        return self.page.evaluate("""() => [...document.querySelectorAll('.fin .ateams span, .fin .wname, .fin .finrow, .fin .champline')]
+            .filter(e => { const r = e.getBoundingClientRect(), box = (e.closest('.award') || document.documentElement).getBoundingClientRect();
+                return r.left < box.left - 1 || r.right > box.right + 1 || e.scrollWidth > e.clientWidth + 1; })
+            .map(e => e.textContent)""")
 
     # izšķirošais jautājums
     def expect_tiebreak_intro(self) -> None:
