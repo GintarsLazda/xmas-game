@@ -144,6 +144,7 @@ input.autoval{opacity:.6;cursor:default}   /* 2. / 3. raunds ar ×2 / ×3 – ap
 .library{display:flex;flex-direction:column;gap:10px;padding:12px;border:1px dashed var(--line);border-radius:12px}
 .libhead{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .libhead .liblang{padding:6px 12px;min-width:48px}
+.libhead .liblangs{display:inline-flex;gap:6px;flex-wrap:nowrap}   /* LV EN RU vienmēr vienā rindā */
 .libgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 .libtopic{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 10px}
 .libtopic .ic{font-size:30px;line-height:1}

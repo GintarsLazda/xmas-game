@@ -326,6 +326,10 @@ class SetupView(BasePage):
         """Bibliotēkas jautājumu valoda: LV / EN / RU."""
         self.page.locator('.libhead .liblang').get_by_text(code, exact=True).click()
 
+    def library_language_rows(self) -> int:
+        """Cik rindās izkārtotas bibliotēkas valodu pogas (LV / EN / RU)."""
+        return self.page.evaluate("new Set([...document.querySelectorAll('.libhead .liblang')].map(b => Math.round(b.getBoundingClientRect().top))).size")
+
     def library_source(self) -> str:
         """js/data/library.js teksts, kā to saņem pārlūks."""
         return self.page.evaluate("fetch('js/data/library.js').then(r => r.text())")

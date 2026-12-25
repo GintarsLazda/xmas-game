@@ -162,3 +162,26 @@ def test_library_fits_a_host_phone(host):
     expect(host.setup.library_topics.filter(has_text='Музыка')).to_be_visible()
     expect(host.page.locator('.libhead .liblang')).to_have_count(3)
     assert host.setup.horizontal_overflow() == 0
+
+
+def test_duplicate_topic_message_names_the_topic_as_it_is_in_the_game(host):
+    """K-12: raundā ir „Music” (EN); RU „Музыка” → paziņojumā „Music”, nevis „Музыка”."""
+    host.setup.open_library()
+    host.setup.add_round()
+    host.setup.library_language('EN')
+    host.setup.add_from_library('Music')
+    seen = host.answer_next_dialog(accept=True)
+    host.setup.library_language('RU')
+    host.setup.add_from_library('Музыка')
+    wait_until(lambda: seen, 'brīdinājuma logs')
+    assert '„Music”' in seen[0], seen[0]
+
+
+@pytest.mark.parametrize('lang', ['lv', 'en', 'ru'])
+def test_library_language_buttons_stay_on_one_line(host, lang):
+    """K-13: 320 px ekrānā LV / EN / RU pogas vienā rindā (nelūzt pa vienai)."""
+    host.page.set_viewport_size({'width': 320, 'height': 640})
+    host.setup.open_library()
+    host.set_language(lang)
+    assert host.setup.library_language_rows() == 1
+    assert host.setup.horizontal_overflow() == 0

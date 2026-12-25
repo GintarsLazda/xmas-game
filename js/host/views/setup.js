@@ -226,8 +226,9 @@ function libraryEl(cur, edit){
   const lang = st.libLang || getLang();   // sākumā – kā šīs ierīces valoda; jautājumi tiek pievienoti izvēlētajā valodā
   return h('div', {class:'library'},
     h('div', {class:'libhead'}, h('span', {class:'muted', text:t('Jautājumu valoda:')}),
-      LANGS.map(L => h('button', {class:'liblang' + (L.id === lang ? ' gold' : ''), 'aria-pressed': L.id === lang ? 'true' : 'false', title:L.name,
-        onclick: () => { st.libLang = L.id; renderSetup(); }}, L.short))),
+      h('span', {class:'liblangs'},   // pogas kopā – šaurā ekrānā nelūzt pa vienai
+        LANGS.map(L => h('button', {class:'liblang' + (L.id === lang ? ' gold' : ''), 'aria-pressed': L.id === lang ? 'true' : 'false', title:L.name,
+          onclick: () => { st.libLang = L.id; renderSetup(); }}, L.short)))),
     h('div', {class:'muted', text:t('Pievienojot tēmu, katrai vērtībai (100–500) nejauši tiek izvēlēts viens no 3 jautājumiem.')}),
     h('div', {class:'libgrid'}, libMod.LIBRARY.map(tp => h('button', {class:'libtopic', onclick: () => addFromLibrary(tp, lang, cur, edit)},
       h('span', {class:'ic', text:tp.icon}), h('b', {text:tp.name[lang]}),
@@ -237,7 +238,8 @@ function libraryEl(cur, edit){
     Ja raundā ir neaiztikta tukša tēma (jaunas spēles veidne, „+ Raunds” / „+ Tēma” „Jauna tēma”) – aizstāj to. */
 function addFromLibrary(tp, lang, cur, edit){
   const cis = roundCats(cur), name = tp.name[lang], names = Object.values(tp.name).map(n => n.toLowerCase());
-  if (cis.some(ci => names.includes(H.cats[ci].name.trim().toLowerCase()))){ alert(t('Tēma „{name}” jau ir šajā raundā.', {name})); return; }
+  const dup = cis.find(ci => names.includes(H.cats[ci].name.trim().toLowerCase()));
+  if (dup != null){ alert(t('Tēma „{name}” jau ir šajā raundā.', {name: H.cats[dup].name.trim()})); return; }   // nosaukums, kā tas ir spēlē (var būt citā valodā)
   const untitled = n => !n.trim() || inAllLangs(NEW_CAT).includes(n.trim());
   const blank = ci => untitled(H.cats[ci].name) && H.cats[ci].qs.every(q => !hasQuestion(q) && !String(q[2] ?? '').trim());
   const replace = cis.find(blank) ?? -1;
