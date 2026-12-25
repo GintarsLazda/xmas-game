@@ -20,7 +20,7 @@ css/
 js/
   main.js               ieejas punkts: izvēlas režīmu pēc URL un ielādē tikai tā kodu (dynamic import)
   config.js             visas konstantes: glabātuves atslēgas, krāsas, limiti, laiki (TIMING)
-  data/library.js       jautājumu bibliotēka (📚): 6 tēmas × 15 jautājumi, teksts šifrēts (XOR + base64) – ĢENERĒ tools/library.py, nelabo ar roku
+  data/library.js       jautājumu bibliotēka (📚): 6 tēmas × 15 jautājumi × 3 valodas (LV/EN/RU – tulkojumi tajā pašā secībā), teksts šifrēts (XOR + base64) – ĢENERĒ tools/library.py, nelabo ar roku
   data/questions.js     jaunas spēles tukšā veidne (DEFAULT_CATEGORIES: 1 tukša tēma; DEFAULT_TIEBREAK: []) – repo ir publisks, tāpēc īstu jautājumu ar atbildēm kodā nav
   data/lang/en.js, ru.js  UI tulkojumi: atslēga = latviskais teksts
   data/help/lv|en|ru.js instrukcijas saturs katrā valodā (tāda pati uzbūve)
@@ -183,8 +183,9 @@ spēli, vadītājam jautā: turpināt / jauna spēle ar tām pašām komandām /
 ## Jautājumi
 Vienā tēmā max `MAX_QUESTIONS` (5) jautājumi: „+ Jautājums” 6. reizē rāda kļūdu tēmā; ielādējot no faila, liekos nogriež (ar paziņojumu).
 Tēmas max `MAX_CATS` (6) **vienā raundā**: „+ Tēma” 7. reizē – kļūda.
-**📚 Bibliotēka** (setup.js `libraryEl`, `addFromLibrary`): tēma pašreizējam raundam, katrai vērtībai nejauši 1 no 3 (vispirms vēl neizmantotie);
-ja raundā ir neaiztikta tukša tēma (bez nosaukuma vai „Jauna tēma” jebkurā valodā – `inAllLangs`) – aizstāj to; tā pati tēma raundā otrreiz – kļūda. Atbildes kodā šifrētas – tas nav īsts slepenums, tikai pret meklēšanu.
+**📚 Bibliotēka** (setup.js `libraryEl`, `addFromLibrary`): tēma pašreizējam raundam izvēlētajā valodā (`st.libLang`, sākumā – ierīces valoda; tēmas nosaukums `tp.name[lang]`, dati `tp.data[lang]`),
+katrai vērtībai nejauši 1 no 3 (vispirms vēl neizmantotie – jebkurā valodā, tāpēc tā pati tēma citā valodā neatkārto jautājumus); tā pati tēma raundā otrreiz (arī citā valodā) – kļūda;
+ja raundā ir neaiztikta tukša tēma (bez nosaukuma vai „Jauna tēma” jebkurā valodā – `inAllLangs`) – aizstāj to. Atbildes kodā šifrētas – tas nav īsts slepenums, tikai pret meklēšanu.
 **Raundi** (līdz `MAX_ROUNDS` (3)): katrai tēmai `cat.round` (0…); `fixRounds()` (state.js) sakārto (trūkstošs – pa 6 tēmām, tukšie raundi izlaisti); `H.round` paliek pie tā paša raunda, mainās tikai numurs – pēc katra labojuma iestatījumos un ielādējot.
 Iestatījumos cilnes „1. raunds (n)”, „+ Raunds”, pie tēmas izvēle „Raunds”; `H.roundMult` (noklusējums ieslēgts) – n. raundā vērtība ×n (`qValue`, `curQ()` jau atgriež reizināto); tad iestatījumos 2.–3. raunda vērtību lauki rāda reizināto un ir bloķēti (`.autoval`, glabātās vērtības nemainās).
 Spēlē `H.round` – tabula, pults (`cats[].ci`) un `ctl 'open'` tikai šī raunda tēmām. Raunda pēdējais jautājums aizvērts → `startRoundBreak()` (rounds.js, `st.rb = {round, starter}`,
@@ -229,6 +230,7 @@ python -m pytest test                         # serverus (9000, 8080) palaiž pa
 python -m pytest test -k tiebreak             # viens tests / tēma
 python -m pytest test -m rehearsal -s         # spēles mēģinājums (~45 s): 8 telefoni + pults, pilna spēle → test/screens/rehearsal/report.md
 # TEST_SONG=/ceļš/uz/faila.wav – pārbauda arī uzvaras dziesmu; CHROME_PATH=… – izmanto instalēto Chrome
+# TEST_HTTP_PORT=8081 – ja 8080 jau aizņem cita projekta kopija (testi izmanto jau palaistu serveri – tad ielādētu TĀ kodu)
 ```
 Visiem testiem jābūt `passed` (dziesmas testi `skipped` bez TEST_SONG).
 **Spēles mēģinājums** (`test_rehearsal.py`, pirms īstas spēles vai pēc lielām izmaiņām): 8 telefoni (320…414 px, LV/EN/RU) un pults spēlē visu spēli –

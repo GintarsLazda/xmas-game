@@ -322,14 +322,18 @@ class SetupView(BasePage):
     def add_from_library(self, name: str) -> None:
         self.library_topics.filter(has_text=name).click()
 
+    def library_language(self, code: str) -> None:
+        """Bibliotēkas jautājumu valoda: LV / EN / RU."""
+        self.page.locator('.libhead .liblang').get_by_text(code, exact=True).click()
+
     def library_source(self) -> str:
         """js/data/library.js teksts, kā to saņem pārlūks."""
         return self.page.evaluate("fetch('js/data/library.js').then(r => r.text())")
 
     def library_decoded(self) -> list:
-        """Visu tēmu jautājumi atšifrēti: [{name, qs: [[punkti, jautājums, atbilde], …]}]."""
+        """Visu tēmu jautājumi atšifrēti: [{name: {lv, en, ru}, qs: {lv: [[punkti, jautājums, atbilde], …], en: …, ru: …}}]."""
         return self.page.evaluate("""import('./js/data/library.js')
-            .then(m => m.LIBRARY.map(tp => ({name: tp.name, qs: m.unpack(tp.data)})))""")
+            .then(m => m.LIBRARY.map(tp => ({name: tp.name, qs: Object.fromEntries(Object.entries(tp.data).map(([l, d]) => [l, m.unpack(d)]))})))""")
 
     def load_questions_file(self, path: str) -> None:
         """„⬆ Ielādēt no faila”."""

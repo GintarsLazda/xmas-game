@@ -41,7 +41,7 @@ def servers():
     started = []
     for port, cmd, name in [
         (PEER_PORT, ['node', 'test/peer-server.js'], 'PeerJS serveris (vai palaists npm install?)'),
-        (HTTP_PORT, [sys.executable, 'test/serve.py'], 'HTTP serveris'),
+        (HTTP_PORT, [sys.executable, 'test/serve.py', str(HTTP_PORT)], 'HTTP serveris'),
     ]:
         if _port_open(port):
             continue

@@ -16,7 +16,7 @@ import { TIEBREAK_MAX } from '../tiebreak.js';
 import { brandEl, applyTheme, effectiveTheme, appName } from '../../lib/theme.js';
 import { availableThemes, XMAS_UNTIL } from '../../config.js';
 import { statusEl } from './board.js';
-import { t, tk, langSwitch, inAllLangs } from '../../lib/i18n.js';
+import { t, tk, langSwitch, inAllLangs, getLang, LANGS } from '../../lib/i18n.js';
 import { previewEl, openPreview, fitPreview } from './preview.js';
 
 export function renderSetup(){
@@ -223,27 +223,32 @@ let libMod = null;
 function libraryEl(cur, edit){
   if (!st.libOpen) return null;
   if (!libMod){ import('../../data/library.js').then(m => { libMod = m; renderSetup(); }); return h('div', {class:'library muted', text:'…'}); }
+  const lang = st.libLang || getLang();   // sākumā – kā šīs ierīces valoda; jautājumi tiek pievienoti izvēlētajā valodā
   return h('div', {class:'library'},
-    h('div', {class:'muted', text:t('Pievienojot tēmu, katrai vērtībai (100–500) nejauši tiek izvēlēts viens no 3 jautājumiem. Bibliotēkas jautājumi ir latviski.')}),
-    h('div', {class:'libgrid'}, libMod.LIBRARY.map(tp => h('button', {class:'libtopic', onclick: () => addFromLibrary(tp, cur, edit)},
-      h('span', {class:'ic', text:tp.icon}), h('b', {text:tp.name}),
+    h('div', {class:'libhead'}, h('span', {class:'muted', text:t('Jautājumu valoda:')}),
+      LANGS.map(L => h('button', {class:'liblang' + (L.id === lang ? ' gold' : ''), 'aria-pressed': L.id === lang ? 'true' : 'false', title:L.name,
+        onclick: () => { st.libLang = L.id; renderSetup(); }}, L.short))),
+    h('div', {class:'muted', text:t('Pievienojot tēmu, katrai vērtībai (100–500) nejauši tiek izvēlēts viens no 3 jautājumiem.')}),
+    h('div', {class:'libgrid'}, libMod.LIBRARY.map(tp => h('button', {class:'libtopic', onclick: () => addFromLibrary(tp, lang, cur, edit)},
+      h('span', {class:'ic', text:tp.icon}), h('b', {text:tp.name[lang]}),
       h('small', {text: roundCount() > 1 ? t('+ Pievienot {n}. raundam', {n: cur + 1}) : t('+ Pievienot')})))));
 }
-/** Tēma no bibliotēkas pašreizējam raundam: katrai vērtībai nejauši viens jautājums (vispirms tie, kuru spēlē vēl nav).
+/** Tēma no bibliotēkas pašreizējam raundam valodā lang: katrai vērtībai nejauši viens jautājums (vispirms tie, kuru spēlē vēl nav – jebkurā valodā).
     Ja raundā ir neaiztikta tukša tēma (jaunas spēles veidne, „+ Raunds” / „+ Tēma” „Jauna tēma”) – aizstāj to. */
-function addFromLibrary(tp, cur, edit){
-  const cis = roundCats(cur);
-  if (cis.some(ci => H.cats[ci].name.trim().toLowerCase() === tp.name.toLowerCase())){ alert(t('Tēma „{name}” jau ir šajā raundā.', {name: tp.name})); return; }
+function addFromLibrary(tp, lang, cur, edit){
+  const cis = roundCats(cur), name = tp.name[lang], names = Object.values(tp.name).map(n => n.toLowerCase());
+  if (cis.some(ci => names.includes(H.cats[ci].name.trim().toLowerCase()))){ alert(t('Tēma „{name}” jau ir šajā raundā.', {name})); return; }
   const untitled = n => !n.trim() || inAllLangs(NEW_CAT).includes(n.trim());
   const blank = ci => untitled(H.cats[ci].name) && H.cats[ci].qs.every(q => !hasQuestion(q) && !String(q[2] ?? '').trim());
   const replace = cis.find(blank) ?? -1;
   if (replace < 0 && cis.length >= MAX_CATS){ tooManyCats(); return; }
-  const all = libMod.unpack(tp.data), have = new Set(H.cats.flatMap(c => c.qs.map(q => q[1])));
+  const per = Object.values(tp.data).map(d => libMod.unpack(d)), all = libMod.unpack(tp.data[lang]);   // valodās – tie paši jautājumi tajā pašā secībā
+  const have = new Set(H.cats.flatMap(c => c.qs.map(q => q[1]))), used = k => per.some(qs => have.has(qs[k][1]));
   const qs = [100, 200, 300, 400, 500].map(v => {
-    const opts = all.filter(q => q[0] === v), fresh = opts.filter(q => !have.has(q[1])), from = fresh.length ? fresh : opts;
-    return from[randomInt(from.length)].slice(0, 3);
+    const opts = all.map((q, k) => k).filter(k => all[k][0] === v), fresh = opts.filter(k => !used(k)), from = fresh.length ? fresh : opts;
+    return all[from[randomInt(from.length)]].slice(0, 3);
   });
-  edit(() => { const cat = {name: tp.name, round: cur, qs}; if (replace >= 0) H.cats[replace] = cat; else H.cats.push(cat); })();
+  edit(() => { const cat = {name, round: cur, qs}; if (replace >= 0) H.cats[replace] = cat; else H.cats.push(cat); })();
 }
 
 /* ---------- pārkārtošana (↑ ↓): izspēlētie, dubultie un atvērtais jautājums pārvietojas līdzi ---------- */
@@ -275,7 +280,7 @@ function questionsPanel(){
       }}, t('+ Tēma')),
       h('button', {onclick: () => openPreview(cur), title:t('Tabula un jautājumi tieši tā, kā tos redzēs uz TV')}, t('👁 Priekšskatījums')),
       h('button', {class: st.libOpen ? 'gold' : null, 'aria-pressed': st.libOpen ? 'true' : 'false',
-        onclick: () => { st.libOpen = !st.libOpen; renderSetup(); }}, t('📚 Bibliotēka')),
+        onclick: () => { st.libOpen = !st.libOpen; st.libLang = null; renderSetup(); }}, t('📚 Bibliotēka')),
       h('button', {onclick: exportJson}, t('⬇ Saglabāt failā')),
       h('label', {class:'btn'}, t('⬆ Ielādēt no faila'),
         h('input', {type:'file', accept:'.json,application/json', onchange: importJson}))),

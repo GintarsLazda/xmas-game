@@ -6,7 +6,7 @@ ROOT = Path(__file__).resolve().parents[2]          # projekta sakne
 SCREENS = ROOT / 'test' / 'screens'                 # ekrānšāviņi (gitignore)
 FAILURES = SCREENS / 'failures'                     # ekrānšāviņi no visām ierīcēm, ja tests krīt
 
-HTTP_PORT = 8080
+HTTP_PORT = int(os.environ.get('TEST_HTTP_PORT') or 8080)   # cits ports, ja 8080 aizņem cita kopija (citādi testi ielādētu tās kodu)
 PEER_PORT = 9000
 BASE_URL = f'http://127.0.0.1:{HTTP_PORT}/index.html'
 PEER_PARAM = f'ps=127.0.0.1:{PEER_PORT}'            # lokāls PeerJS serveris, nevis mākonis
