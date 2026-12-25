@@ -37,6 +37,42 @@ class RemotePage(BasePage):
     def double_buttons(self):
         return self.page.locator('.rgrid button.dbl')
 
+    # „✏️ Labot punktus”
+    @property
+    def fix_button(self):
+        return self.page.locator('.rm .fixbtn')
+
+    @property
+    def fix_panel(self):
+        return self.page.locator('.rm .rscore')
+
+    def open_fix(self) -> None:
+        self.fix_button.click()
+        expect(self.fix_panel).to_be_visible()
+
+    def set_step(self, value: int) -> None:
+        self.fix_panel.locator('.steps').get_by_role('button', name=str(value), exact=True).click()
+
+    def fix_row(self, name: str):
+        return self.fix_panel.locator('.srow').filter(has_text=name)
+
+    def add_points(self, name: str) -> None:
+        self.fix_row(name).locator('button.plus').click()
+
+    def subtract_points(self, name: str) -> None:
+        self.fix_row(name).locator('button.minus').click()
+
+    def close_fix(self) -> None:
+        self.fix_panel.get_by_role('button', name='✓ Gatavs').click()
+
+    def fix_rows_fit(self) -> list:
+        """Katrai rindai: vai nosaukums, pogas un punkti ietilpst rindā (nekas neiziet ārpus, nepārklājas)."""
+        return self.fix_panel.locator('.srow').evaluate_all("""rows => rows.map(r => { const b = r.getBoundingClientRect();
+            const kids = [...r.children].map(c => c.getBoundingClientRect());
+            const name = r.querySelector('.sn'), inside = kids.every(k => k.left >= b.left - 1 && k.right <= b.right + 1);
+            const ctrls = [...r.querySelectorAll('button, .sv')].map(c => c.getBoundingClientRect()).sort((a, z) => a.left - z.left);
+            return inside && name.scrollWidth <= name.clientWidth + 1 && ctrls.every((k, i) => i === 0 || k.left >= ctrls[i - 1].right - 1); })""")
+
     def open_question(self, index: int) -> None:
         self.grid_buttons.nth(index).click()
 

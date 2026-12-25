@@ -98,7 +98,7 @@ Cikliskie importi starp `host/*` moduļiem ir apzināti: funkcijas tiek sauktas 
 ## Tīkls
 TV dators ir PeerJS "serveris" ar fiksētu ID `lvxmas-xxxxxxxx`. Telefoni ar to savienojas caur WebRTC DataChannel.
 - Telefons → TV: `{t:'join', id, name, emoji?, re?}` (`emoji` – tikai no `TEAM_EMOJI` config.js, katrai komandai cita; citādi TV izvēlas brīvu; uz TV / telefoniem / pultī `teamLabel(tm)` = „🦊 Rūķi”) (atbilde kļūdas gadījumā `{t:'err', msg, vars?}` – `msg` ir latviskā atslēga, telefons to tulko), `{t:'buzz'}`, `{t:'remote', k}`,
-  `{t:'ctl', a:'open'|'ok'|'bad'|'reveal'|'undo'|'board'|'unlock'|'final'|'music'|'replay'|'next'|'back', c?, r?}` ('open' tikai, kad TV rāda spēli, nevis iestatījumus / QR logu, un tikai pašreizējā raunda tēmai)
+  `{t:'ctl', a:'open'|'ok'|'bad'|'reveal'|'undo'|'board'|'unlock'|'final'|'music'|'replay'|'next'|'back'|'score', c?, r?, i?, n?, d?}` ('open' tikai, kad TV rāda spēli, nevis iestatījumus / QR logu, un tikai pašreizējā raunda tēmai)
 - TV → telefons: `{t:'state', me, started, ...}` (pilns publiskais stāvoklis; `me` = šī telefona komandas indekss; `clock` – atbildes taimeris; `test` – pogu pārbaude), pultij `{t:'host', ...}` (ar jautājumu, atbildi, tabulu un `canUndo`).
   Vadītāja logam caur BroadcastChannel: tas pats `host` stāvoklis; `hello`/`ping`/`bye` → TV, `alive`/`hostHere` → logam.
 - Izšķirošā jautājuma laikā pogu spiedienus pieņem tikai no neizšķirtajām komandām (arī ja kāda pievienojas tagad).
@@ -148,6 +148,9 @@ Pārlūks atļauj skaņu tikai pēc klikšķa spēles logā – ja tā nav, TV u
 TV taustiņi rezultātos: Esc – uz tabulu, M – mūzika pauze/turpināt.
 
 ## Drošība spēles laikā
+- **„✏️ Labot punktus”** (pults, `ctl 'score'` `{i, n, d}`, game.js `adjustScore`): komandai i (nosaukums n – pārbaude) ± d, d tikai no `SCORE_STEPS` (config.js; pultī izvēlas soli).
+  Tikai, kad `canAdjust()` (spēle, ne izloze / starpekrāns / izšķirošais / rezultāti); pultij `canScore`, ja nav – panelis aizveras. Labojums tiek pieskaitīts arī
+  „Atsaukt” sarakstiem, tāpēc U to neatceļ; notīra `st.tbWinner`.
 - **„↶ Atsaukt”** (U, pults `ctl 'undo'`): pirms katra ✓/✗ `snapshot()` (game.js) saglabā `st.G`, punktus, `used`, `chooser`, `firstAnswer` → `st.undo`.
   `undo()` atjauno pēdējo (komanda atkal atbild), arī pēc „Uz tabulu”. `st.undo` notīra `resetQuestion()` (nākamais jautājums, rezultāti, komandu noņemšana)
   un izšķirošā jautājuma aizvēršana. Pultij stāvoklī `canUndo`.

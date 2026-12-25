@@ -1,5 +1,5 @@
 /* Jautājuma gaita: board → reading (pogas bloķētas) → open → answering → reveal → board */
-import { H, st, save, curQ, qKey, freshQuestion, resetQuestion, bonusTeam, refundOpen, isBlank, isDouble, isDone, mediaOf, roundOf, roundDone, nextRound } from './state.js';
+import { H, st, save, curQ, qKey, freshQuestion, resetQuestion, bonusTeam, refundOpen, cleanScore, isBlank, isDouble, isDone, mediaOf, roundOf, roundDone, nextRound } from './state.js';
 import { startRoundBreak } from './rounds.js';
 import { buzzerBeep, countTick, timeUpBuzz, doubleFanfare } from './audio.js';
 import { randomInt } from '../lib/util.js';
@@ -7,7 +7,7 @@ import { emptyStats } from '../lib/awards.js';
 import { broadcast } from './network.js';
 import { refresh } from './render.js';
 import { startFinale } from './finale.js';
-import { TIMING } from '../config.js';
+import { TIMING, SCORE_STEPS } from '../config.js';
 import { tiebreakDone } from './tiebreak.js';
 
 const update = () => { broadcast(); refresh(); };
@@ -175,6 +175,18 @@ export function undo(){
   H.scores = H.scores.map((s, i) => i < u.scores.length ? u.scores[i] : s);   // tikmēr pievienojušās komandas paliek
   H.used = u.used; H.chooser = u.chooser; H.firstAnswer = u.firstAnswer; H.stats = JSON.parse(u.stats);
   st.qid++;
+  save(); update();
+}
+
+/** Pults „✏️ Labot punktus” – tikai tabulā / jautājumā (izlozē, starpekrānā, izšķirošajā un rezultātos vietas jau aprēķinātas) */
+export const canAdjust = () => st.view === 'game' && !st.fin && !st.draw && !st.tb && !st.rb && H.teams.length > 0;
+/** Komandai i (nosaukums name – pārbaude, ka tā pati komanda) ± d punktu. „Atsaukt” labojumu neatceļ: tas pieskaitīts arī saglabātajiem stāvokļiem */
+export function adjustScore(i, name, d){
+  d = Math.round(+d);
+  if (!canAdjust() || !H.teams[i] || H.teams[i].name !== name || !SCORE_STEPS.includes(Math.abs(d))) return;
+  H.scores[i] = cleanScore((H.scores[i] || 0) + d);
+  for (const list of new Set([st.undo, st.rbUndo, st.finUndo])) for (const u of list) if (i < u.scores.length) u.scores[i] = cleanScore((u.scores[i] || 0) + d);
+  st.tbWinner = null;   // punkti mainījušies – vecais izšķirošā jautājuma rezultāts vairs neder
   save(); update();
 }
 

@@ -468,6 +468,11 @@ class BoardView(BasePage):
     def team_names(self):
         return self.page.locator('.scores .team .n')
 
+    @property
+    def team_scores(self):
+        """Punkti TV punktu joslā (komandu secībā)."""
+        return self.page.locator('.scores .team .s')
+
     def topic_title_fit(self) -> list:
         """Katram tēmas virsrakstam: {text, px, hyphens, broken} – hyphens = vārds pārnests pa zilbēm ar defisi,
         broken = vārds pārrauts bez defises vai teksts neietilpst."""

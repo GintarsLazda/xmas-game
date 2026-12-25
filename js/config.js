@@ -19,6 +19,8 @@ export const TEAM_EMOJI = ['🦊','🐻','🐼','🐸','🦁','🐯','🐨','�
 export const RATE = { perSec: 20, joinsPer10s: 5 };
 export const MAX_NAME = 24;
 export const MAX_VALUE = 100000;   // jautājuma vērtība: 0…MAX_VALUE, vesels skaitlis (arī no faila)
+/** Pults „✏️ Labot punktus”: soļi, par cik var mainīt komandas punktus (noklusējums – 100) */
+export const SCORE_STEPS = [10, 50, 100, 500];
 export const MAX_QUESTIONS = 5;   // jautājumi vienā tēmā (vairāk tabulā neizskatās labi)
 export const MAX_DELAY = 20;        // pogu bloķēšanas laiks (s) pēc jautājuma parādīšanās – ne vairāk
 export const MAX_DOUBLES = 3;       // dubultie jautājumi (×2) – ne vairāk

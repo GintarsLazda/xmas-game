@@ -6,11 +6,12 @@ import { awardText } from './lib/awards.js';
 import { fitTitles } from './lib/fit.js';
 import { makeClient } from './net/peer.js';
 import { applyTheme, appName } from './lib/theme.js';
-import { PRESENTER_CHANNEL, TIMING } from './config.js';
+import { PRESENTER_CHANNEL, TIMING, SCORE_STEPS } from './config.js';
 import { t, tk, onLangChange, langSwitch } from './lib/i18n.js';
 
 export function remoteMain(hostId, key, local){
   let S=null, online=false, status=tk('Savienojas…'), denied=null, client;
+  let editing=false, step=100;   // „✏️ Labot punktus” atvērts šajā pultī; solis
   if (local){
     // vadītāja logs tajā pašā datorā: bez interneta, caur BroadcastChannel
     status = tk('Gaida spēles logu… (atver spēli citā logā vai cilnē)');
@@ -72,6 +73,18 @@ export function remoteMain(hostId, key, local){
     const T=S.teams;
     const scores = h('div',{class:'row'}, T.map((tm,i)=> h('span',{style:`padding:4px 10px;border-radius:8px;background:var(--bg2);border-left:5px solid ${tm.color}`},
       (tm.online?'':'⚠ ') + teamLabel(tm) + ': ', h('b',{text:String(tm.score)}))));
+    if (!S.canScore) editing = false;   // izloze / starpekrāns / izšķirošais / rezultāti – labošana aizveras
+    const fix = !S.canScore ? null : !editing
+      ? h('button',{class:'fixbtn', onclick:()=>{ editing = true; render(); }}, t('✏️ Labot punktus'))
+      : h('div',{class:'rscore'},
+          h('div',{class:'steps'}, h('span',{class:'muted',text:t('Solis:')}),
+            SCORE_STEPS.map(v=> h('button',{class: v===step ? 'gold' : '', onclick:()=>{ step = v; render(); }}, String(v)))),
+          T.map((tm,i)=> h('div',{class:'srow', style:'border-left-color:'+tm.color},
+            h('span',{class:'sn',text:teamLabel(tm)}),
+            h('button',{class:'minus', title:t('Atņemt {n} punktus', {n: step}), onclick:()=>ctl('score',{i, n:tm.name, d:-step})}, '−' + step),
+            h('b',{class:'sv',text:String(tm.score)}),
+            h('button',{class:'plus', title:t('Pieskaitīt {n} punktus', {n: step}), onclick:()=>ctl('score',{i, n:tm.name, d:step})}, '+' + step))),
+          h('button',{class:'gold', onclick:()=>{ editing = false; render(); }}, t('✓ Gatavs')));
     let body;
     if (S.final){
       const F = S.final, shownRows = F.rows.slice(F.rows.length - F.shown);
@@ -142,7 +155,7 @@ export function remoteMain(hostId, key, local){
       ];
     }
     const soundWarn = S.audioOk === false ? h('div',{class:'warn',text:t('🔇 Spēles logā (uz TV) skaņa vēl nav ieslēgta. Noklikšķini vienreiz jebkur spēles logā – citādi nebūs bungu un dziesmas.')}) : null;
-    mount(h('div',{class:cls}, title(), intro(), soundWarn, scores, ...body,
+    mount(h('div',{class:cls}, title(), intro(), soundWarn, scores, fix, ...body,
       local ? h('div',{class:'muted',style:'font-size:13px',text:t('Taustiņi: Enter = pareizi · N = nepareizi · A = atbilde · U = atsaukt · Esc = uz tabulu · Atstarpe = atvērt pogas')}) : null));
     fitTopics();
   }

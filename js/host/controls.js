@@ -1,7 +1,7 @@
 /* Vadība: komandas no vadītāja pults / vadītāja loga un TV tastatūras saīsnes */
 import { H, st, isDone, roundOf } from './state.js';
 import { startRoundBreak, startRound, cancelRoundBreak, canNextRound } from './rounds.js';
-import { openQ, openBuzzers, correct, wrong, reveal, toBoard, undo } from './game.js';
+import { openQ, openBuzzers, correct, wrong, reveal, toBoard, undo, adjustScore } from './game.js';
 import { endDraw } from './draw.js';
 import { startFinale, endFinale } from './finale.js';
 import { toggleSong } from './audio.js';
@@ -13,7 +13,7 @@ import { replayClip } from './media.js';
 
 const music = () => { toggleSong(H.songStart, !!(st.fin && st.fin.champ)); setTimeout(broadcast, 50); };
 
-/** {t:'ctl', a:'open'|'ok'|'bad'|'reveal'|'undo'|'board'|'unlock'|'final'|'music'|'replay'|'next'|'back', c?, r?} */
+/** {t:'ctl', a:'open'|'ok'|'bad'|'reveal'|'undo'|'board'|'unlock'|'final'|'music'|'replay'|'next'|'back'|'score', c?, r?, i?, n?, d?} */
 export function handleCtl(d){
   const G = st.G;
   switch (d.a){
@@ -26,6 +26,7 @@ export function handleCtl(d){
     case 'bad':    wrong(); break;
     case 'reveal': reveal(); break;
     case 'undo':   undo(); break;
+    case 'score':  adjustScore(+d.i, String(d.n ?? ''), d.d); break;   // pults „✏️ Labot punktus”
     case 'unlock': openBuzzers(); break;
     case 'final':  startFinale(); break;
     case 'music':  music(); break;

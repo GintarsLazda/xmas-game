@@ -5,7 +5,7 @@ import { canNextRound } from './rounds.js';
 import { mediaMissing, clipPlaying } from './media.js';
 import { audioReady, songInfo, songPlaying } from './audio.js';
 import { joinTeam, testPress } from './teams.js';
-import { buzz, canUndo, answerClock } from './game.js';
+import { buzz, canUndo, canAdjust, answerClock } from './game.js';
 import { handleCtl } from './controls.js';
 import { refresh } from './render.js';
 import { peerOpts } from '../net/peer.js';
@@ -85,6 +85,7 @@ export function remoteState(secret){
   return Object.assign(s, {
     t: 'host', q: q ? q[1] : null, a: q ? q[2] : null,
     canUndo: canUndo(),
+    canScore: canAdjust(),                         // „✏️ Labot punktus” pieejams
     hasSong: !!songInfo().name, songOn: songPlaying(), audioOk: audioReady(),
     double: !!st.G.double,                         // atvērtais jautājums ir dubultais (×2)
     media: m ? {type: m.type, name: m.name, missing: mediaMissing(m)} : null,   // attēls / melodija atvērtajā jautājumā
