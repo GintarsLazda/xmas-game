@@ -59,10 +59,14 @@
 .landing .tagline{margin:-6px 0 6px;font-size:21px;line-height:1.4;max-width:620px;text-wrap:balance;color:var(--muted)}
 .landing .hostbtn{font-size:26px;padding:18px 48px}
 .landing .msg{font-size:17px;font-weight:600;max-width:420px;color:var(--muted)}
+.landing{justify-content:safe center;gap:22px}   /* safe: ja neietilpst, augša (logo) netiek nogriezta – lapu var ritināt */
+.landing>*{flex-shrink:0}   /* neietilpst – ritina, nevis saspiež (teksts uzklātos pogai) */
 .landing h2{margin:0;font-size:24px}
 .landing .choice{display:flex;flex-direction:column;gap:14px;width:min(100%,380px)}
 .landing .choice button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px 16px;font-size:21px}
 .landing .choice small{font-size:14px;font-weight:500;opacity:.8}
+@media (max-height:640px){ .landing{gap:14px} .landing .choice{gap:10px} .landing .choice button{padding:11px 14px;font-size:19px} }
+.landing .scanhint{margin:0;max-width:380px;text-align:center;font-size:15px;line-height:1.35;opacity:.85}
 .landing button.back{background:none;color:var(--muted)}
 .landing .scanbox{position:relative;width:min(82vw,340px);aspect-ratio:1;border-radius:18px;overflow:hidden;background:#000;
   display:flex;align-items:center;justify-content:center;font-size:56px}

@@ -200,6 +200,7 @@ function remotePanel(){
       : h('div', {class:'row', style:'align-items:flex-start'}, qrSvg(url, 4),
           h('div', {style:'flex:1;min-width:240px;display:flex;flex-direction:column;gap:8px'},
             h('p', {text:t('Noskenē ar savu telefonu: tur redzēsi pareizo atbildi un varēsi spiest ✓ / ✗ un izvēlēties jautājumus, nestaigājot pie datora.')}),
+            h('p', {class:'muted', text:t('Telefonā: {site} → „▶ Sākt spēli” → „🎛 Esmu vadītājs, spēle ir datorā”. Der arī telefona kameras lietotne.', {site: location.host})}),
             h('p', {class:'muted', text:t('Nerādi šo kodu citiem – ar to var vadīt spēli.')}),
             h('div', {class:'url', text:url}),
             h('div', {class:'row'}, h('button', {onclick: () => { if (confirm(t('Mainīt pults kodu? Pieslēgtajai pultij būs jānoskenē jaunais QR kods.'))){ changeRemoteKey(); renderSetup(); } }}, t('🔄 Mainīt pults kodu'))),

@@ -9,7 +9,7 @@ Pilna instrukcija spēlētājiem un vadītājam: `…/?help` (saite **📖 Instr
 
 ## Palaišana
 1. Datorā, kas pieslēgts TV, atver `https://kurszina.lv` un spied **▶ Sākt spēli** (tas pats, kas `…/?host`). Nākamreiz tajā pašā pārlūkā spēle atveras uzreiz. Jautājumi glabājas tikai šī datora pārlūkā – cita ierīce, kas nospiež pogu, redz tikai savu tukšo spēli.
-   Telefonā / planšetē „▶ Sākt spēli” piedāvā izvēli: **📷 Esmu dalībnieks** (QR kodu skenē kamera lapā) vai **🎮 Vadīšu spēli šajā telefonā**; tur sākumlapa rādās vienmēr.
+   Telefonā / planšetē „▶ Sākt spēli” piedāvā izvēli: **📷 Esmu dalībnieks** (komandu QR kodu skenē kamera lapā) vai **🎛 Esmu vadītājs, spēle ir datorā** (kamera lapā noskenē pults QR kodu no datora Iestatījumiem – telefons kļūst par pulti); tur sākumlapa rādās vienmēr.
 2. Iestatījumos sagatavo jautājumus (max 6 tēmas raundā, vienā tēmā max 5; gatavas tēmas – **📚 Bibliotēka**, latviski / angliski / krieviski) un izšķirošos jautājumus, tad spied **▶ Uz spēli**.
    Ar **↑ ↓** jautājumu pārvieto citā vietā tēmā (vērtība paliek vietā) vai maina tēmu secību. **👁 Priekšskatījums** rāda raunda tabulu un katru jautājumu (ar attēlu / melodiju) tieši tā, kā uz TV – spēlei tas neko nemaina.
    Spēle pārbauda, vai nekas nav aizmirsts (jautājumi bez atbildēm, tukšas tēmas, izšķirošie jautājumi, tikai 1 komanda), un parāda sarakstu: **← Labot** vai **Sākt tik un tā →**.

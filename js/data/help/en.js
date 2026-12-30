@@ -13,7 +13,6 @@ export default c => [
          'Speakers (the TV sound is fine) – for the drumroll, buzzer sounds and the victory song.',
          'One phone per team with internet and a camera to scan the QR code. Nothing to install – the game opens in the browser.',
          'Recommended: a phone or second screen for the host showing the correct answers (see “Host window and remote”).']},
-    {tip:'No computer: you can also host from a phone or tablet – kurszina.lv → “▶ Start the game” → “🎮 I’ll host the game on this phone”. The board is then only on that screen, so with a TV a computer is more convenient.'},
     {tip:'📶 Best if all phones are on the same Wi-Fi as the computer: then the connection is direct and fastest. On mobile data or another network a phone connects through a relay server – it works, but a buzz may arrive a little later.'},
   ]},
   {id:'sagatavot', title:'Preparation (before the guests arrive)', blocks:[
@@ -89,7 +88,7 @@ export default c => [
   {id:'vaditajs', title:'Host window and remote', blocks:[
     {p:'Correct answers appear on the TV only when the host reveals them. To see the answer in advance, the host has two options:'},
     {ul:['Host window (for a computer with a TV): in Settings, “🖥 Open host window”. The computer display must be set to extended (not mirrored). Drag the game window to the TV and make it full screen, and keep the host window on the computer screen. It shows the question, the correct answer, the buzz order and all controls. While the host window is open, the TV doesn’t show the control buttons.',
-         'Host remote (for a phone): in Settings under “Host remote” press “📱 Show QR code” and scan it with your phone while nobody else is looking. The phone shows the answer and ✓ / ✗ buttons, and you can pick questions. The remote code changes for every new game (scan again); if the code got to someone else, press “🔄 Change remote code”.']},
+         'Host remote (for a phone): in Settings under “Host remote” press “📱 Show QR code” and scan it with your phone while nobody else is looking: on the phone open kurszina.lv → “▶ Start the game” → “🎛 I’m the host, the game is on a computer” (the camera opens right in the page), or use the phone’s camera app. The phone shows the answer and ✓ / ✗ buttons, and you can pick questions. The remote code changes for every new game (scan again); if the code got to someone else, press “🔄 Change remote code”.']},
   ]},
   {id:'taustini', title:'Keys (in the game window and host window)', blocks:[
     {keys:[['Enter or P', 'Correct'], ['N or Backspace', 'Wrong'], ['A', 'Show answer'], ['U', 'Undo the last ✓ / ✗ (pressed by mistake)'], ['R', 'In a tune question – play the clip again from the start'], ['Esc', 'To the board / cancel question'],
@@ -103,8 +102,7 @@ export default c => [
          'When you open the game with an unfinished game, it asks: continue, new game with the same teams (points to 0) or new game with new teams.',
          'You can choose the same at any time with “↺ New game” in Settings.',
          'Only one browser tab controls the game at a time. If you open it in another tab, the old one stops (“The game is open in another tab or window”).',
-         'A game opened on another computer is completely separate – with its own QR code, teams and questions.',
-         'On a phone or tablet kurszina.lv always opens the start page (even if a game was hosted there). That game is saved – “▶ Start the game” → “🎮 I’ll host the game on this phone” continues it.']},
+         'A game opened on another computer is completely separate – with its own QR code, teams and questions.']},
   ]},
   {id:'problemas', title:'If something doesn’t work', blocks:[
     {ul:['No sound: click once anywhere in the game window (on the TV). Browsers allow sound only after a click. Until then a 🔇 warning is shown.',

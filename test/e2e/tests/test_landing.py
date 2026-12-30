@@ -5,6 +5,7 @@ from playwright.sync_api import expect
 
 from pages.landing import LandingPage
 from pages.phone import PhonePage
+from pages.remote import RemotePage
 from settings import CONNECT_MS
 
 ANSWER_FROM_SAMPLES = 'Bluķi'   # piemēra jautājumu atbilde – nekur publiski nedrīkst parādīties
@@ -41,23 +42,24 @@ def test_host_button_opens_the_game_on_a_new_computer(devices):
     landing.shot('tv_landing_to_host')
 
 
-def test_phone_start_asks_player_or_host(devices):
-    page = devices.open('phone', phone=True)
+def test_phone_start_asks_player_or_host_with_remote(devices):
+    """Telefonā tikai 2 izvēles: dalībnieks vai vadītājs ar pulti (spēle ir datorā). Vadīt bez datora sākumlapa nepiedāvā."""
+    page = devices.open('phone', phone=True, viewport={'width': 320, 'height': 568})
     landing = LandingPage(page).open()
 
     landing.start()
-    expect(landing.player_choice).to_be_visible()
-    landing.shot('p_choose')
-    landing.host_choice.click()
 
-    expect(page).to_have_url(re.compile(r'\?host'))
+    expect(landing.player_choice).to_be_visible()
+    expect(landing.remote_choice).to_be_in_viewport(ratio=1)
+    expect(page.locator('.choice button')).to_have_count(2)
+    landing.shot('p_choose')
 
 
 def test_phone_that_hosted_once_still_gets_landing_page(devices):
-    """Telefons, kas reiz izvēlējās „Vadīšu spēli”, pēc atkārtotas atvēršanas atkal redz sākumlapu, nevis vadītāja lapu."""
+    """Telefons, kurā reiz atvērts ?host, pēc atkārtotas atvēršanas atkal redz sākumlapu, nevis vadītāja lapu."""
     page = devices.open('phone', phone=True)
-    landing = LandingPage(page).open()
-    landing.choose_host()
+    landing = LandingPage(page)
+    page.goto(landing.url('host'))
     expect(landing.text('Gaida komandas')).to_be_visible(timeout=15_000)
 
     landing.open()
@@ -89,6 +91,33 @@ def test_player_scans_qr_with_camera_and_joins(host, devices):
     expect(phone.name_input).to_be_visible(timeout=CONNECT_MS)
     phone.join('Rūķi')
     host.join.expect_ready('Rūķi')
+
+
+def test_host_scans_remote_qr_in_the_page_and_gets_the_remote(game, devices):
+    """Spēle uz datora, vadītājs telefonā: „Esmu vadītājs, spēle ir datorā” → kamera lapā → pults (bez kameras lietotnes)."""
+    host = game.host
+    landing = LandingPage(devices.open('remote', phone=True))
+    landing.fake_camera(PhonePage.url(f'join={host.peer_id}&k={host.remote_key}')).open()
+
+    landing.choose_remote()
+
+    remote = RemotePage(landing.page)
+    expect(remote.grid_buttons.first).to_be_visible(timeout=CONNECT_MS)
+    landing.shot('p_remote_scanned')
+
+
+def test_remote_scan_explains_where_the_remote_code_is_and_ignores_team_code(host, devices):
+    """Pults skenēšanā komandu QR neatver (citādi vadītājs kļūtu par komandu), bet pasaka, kur atrast pults kodu."""
+    landing = LandingPage(devices.open('phone', phone=True, viewport={'width': 320, 'height': 568}))
+    landing.fake_camera(PhonePage.url(f'join={host.peer_id}')).open()
+
+    landing.choose_remote()
+
+    expect(landing.scan_hint).to_contain_text('Vadītāja pults')
+    expect(landing.scan_status).to_contain_text('komandu QR kods')
+    expect(landing.camera).to_be_visible()
+    assert 'join=' not in landing.page.url
+    landing.shot('p_remote_team_code')
 
 
 def test_qr_from_same_site_with_or_without_index_html_is_accepted(devices):

@@ -14,7 +14,6 @@ export default c => [
          'Skaļruņi (TV skaņa der) – bungu rīboņai, pogu skaņām un uzvaras dziesmai.',
          'Katrai komandai viens telefons ar internetu un kameru QR koda skenēšanai. Nekas nav jāinstalē – spēle atveras pārlūkā.',
          'Ieteicams: vadītāja telefons vai otrs ekrāns, kur redzamas pareizās atbildes (sk. „Vadītāja logs un pults”).']},
-    {tip:'Bez datora: spēli var vadīt arī no telefona vai planšetes – kurszina.lv → „▶ Sākt spēli” → „🎮 Vadīšu spēli šajā telefonā”. Tabulu tad redz tikai šajā ekrānā, tāpēc ar TV ērtāk ir dators.'},
     {tip:'📶 Labāk, ja visi telefoni ir tajā pašā Wi-Fi, kur dators: tad savienojums ir tiešs un ātrākais. Ar mobilajiem datiem vai citā tīklā telefons savienojas caur starpniekserveri – tas strādā, bet spiediens var pienākt mazliet vēlāk.'},
   ]},
   {id:'sagatavot', title:'Sagatavošana (pirms viesi ierodas)', blocks:[
@@ -90,7 +89,7 @@ export default c => [
   {id:'vaditajs', title:'Vadītāja logs un pults', blocks:[
     {p:'Pareizās atbildes uz TV parādās tikai tad, kad vadītājs tās atklāj. Lai vadītājs atbildi redzētu iepriekš, ir divas iespējas:'},
     {ul:['Vadītāja logs (datoram ar TV): Iestatījumos „🖥 Atvērt vadītāja logu”. Datora displejam jābūt iestatītam kā paplašinātam (nevis spoguļotam). Spēles logu pārvelc uz TV un ieslēdz pilnekrānu, bet vadītāja logu atstāj datora ekrānā. Tajā redzams jautājums, pareizā atbilde, pogu secība un visas vadības pogas. Kamēr vadītāja logs ir atvērts, uz TV vadības pogas netiek rādītas.',
-         'Vadītāja pults (telefonam): Iestatījumos sadaļā „Vadītāja pults” spied „📱 Rādīt QR kodu” un noskenē ar savu telefonu, kamēr citi neredz ekrānu. Telefonā redzama atbilde un pogas ✓ / ✗, var izvēlēties jautājumus. Katrai jaunai spēlei pults kods mainās (jānoskenē vēlreiz); ja kods nonācis pie citiem, spied „🔄 Mainīt pults kodu”.']},
+         'Vadītāja pults (telefonam): Iestatījumos sadaļā „Vadītāja pults” spied „📱 Rādīt QR kodu” un noskenē ar savu telefonu, kamēr citi neredz ekrānu: telefonā kurszina.lv → „▶ Sākt spēli” → „🎛 Esmu vadītājs, spēle ir datorā” (kamera atveras tepat lapā) vai ar telefona kameras lietotni. Telefonā redzama atbilde un pogas ✓ / ✗, var izvēlēties jautājumus. Katrai jaunai spēlei pults kods mainās (jānoskenē vēlreiz); ja kods nonācis pie citiem, spied „🔄 Mainīt pults kodu”.']},
   ]},
   {id:'taustini', title:'Taustiņi (spēles logā un vadītāja logā)', blocks:[
     {keys:[['Enter vai P', 'Pareizi'], ['N vai Backspace', 'Nepareizi'], ['A', 'Rādīt atbildi'], ['U', 'Atsaukt pēdējo ✓ / ✗ (nejauši nospiests)'], ['R', 'Melodijas jautājumā – atskaņot fragmentu vēlreiz no sākuma'], ['Esc', 'Uz tabulu / atcelt jautājumu'],
@@ -104,8 +103,7 @@ export default c => [
          'Atverot spēli ar nepabeigtu spēli, tiek jautāts: turpināt, jauna spēle ar tām pašām komandām (punkti uz 0) vai jauna spēle ar jaunām komandām.',
          'To pašu var izvēlēties jebkurā brīdī ar „↺ Jauna spēle” Iestatījumos.',
          'Spēli vienlaikus vada tikai viena pārlūka cilne. Ja to atver vēl vienā cilnē, vecā apstājas („Spēle ir atvērta citā cilnē vai logā”).',
-         'Citā datorā atvērta spēle ir pilnīgi atsevišķa – ar savu QR kodu, komandām un jautājumiem.',
-         'Telefonā vai planšetē kurszina.lv vienmēr atver sākumlapu (arī ja tajā reiz vadīta spēle). Spēle tur ir saglabāta – „▶ Sākt spēli” → „🎮 Vadīšu spēli šajā telefonā” to turpina.']},
+         'Citā datorā atvērta spēle ir pilnīgi atsevišķa – ar savu QR kodu, komandām un jautājumiem.']},
   ]},
   {id:'problemas', title:'Ja kaut kas nestrādā', blocks:[
     {ul:['Nav skaņas: noklikšķini vienreiz jebkur spēles logā (uz TV). Pārlūki atļauj skaņu tikai pēc klikšķa. Kamēr skaņa nav ieslēgta, redzams 🔇 brīdinājums.',

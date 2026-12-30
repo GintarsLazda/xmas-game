@@ -76,11 +76,13 @@ Cikliskie importi starp `host/*` moduļiem ir apzināti: funkcijas tiek sauktas 
 
 ## Režīmi (pēc URL)
 - `index.html` bez parametriem → **sākumlapa** (`landingMain`): apraksts, poga „▶ Sākt spēli” un (tikai datorā) „Komanda? Noskenē QR kodu”.
-  Datorā poga uzreiz atver `?host`; skārienierīcē (`pointer: coarse`) – izvēle „📷 Esmu dalībnieks” (kamera lapā, `scan.js`) vai „🎮 Vadīšu spēli šajā telefonā”.
+  Datorā poga uzreiz atver `?host`; skārienierīcē (`pointer: coarse`) – izvēle „📷 Esmu dalībnieks” (kamera lapā, `scan.js`) vai „🎛 Esmu vadītājs, spēle ir datorā”
+  (tā pati kamera, bet pieņem tikai pults saiti ar `&k=`; komandu kodam – paskaidrojums, kur datorā ir pults QR). Telefonā vadīt spēli bez datora
+  sākumlapa nepiedāvā (lietotāja lēmums – 2 izvēles ir skaidrākas); `?host` telefonā joprojām strādā, ja atver tieši.
   Telefona kameras lietotni no lapas atvērt nevar, tāpēc QR kodu lasa pati lapa (`getUserMedia` + jsQR).
   Poga ir droša: jautājumi glabājas vadītāja pārlūkā, cita ierīce redz tikai savu tukšo spēli.
   Izņēmums: datorā, kura pārlūkā jau ir `xmasHost_v1` (vadītāja dators), atveras vadītāja režīms. Telefonā / planšetē (`pointer: coarse`)
-  tukšā adrese vienmēr rāda sākumlapu – vienreiz izvēlēts „Vadīšu spēli šajā telefonā” neiesprūst (spēle saglabājas, „Vadīšu” to turpina).
+  tukšā adrese vienmēr rāda sākumlapu (arī ja telefonā reiz atvērts `?host`).
 - `index.html?host` → **TV / vadītājs** (`hostMain`). Glabā stāvokli `localStorage` atslēgā `xmasHost_v1`
   (komandas `{id, name, color, emoji, sound}` – `sound` no `TEAM_SOUNDS` (config.js, sintezētas host/audio.js `TEAM_SOUND`), piešķir automātiski, katrai cita, punkti, jautājumi, izspēlētie jautājumi, `peerId`, pults `key`).
   Komandas netiek iestatītas iepriekš: tās izveidojas, kad telefons piesakās ar nosaukumu (max 8, nosaukumi unikāli).

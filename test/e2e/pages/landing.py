@@ -25,16 +25,20 @@ class LandingPage(BasePage):
         return self.page.get_by_role('button', name='Esmu dalībnieks')
 
     @property
-    def host_choice(self):
-        return self.page.get_by_role('button', name='Vadīšu spēli šajā telefonā')
+    def remote_choice(self):
+        return self.page.get_by_role('button', name='Esmu vadītājs, spēle ir datorā')
+
+    def choose_remote(self) -> None:
+        self.start()
+        self.remote_choice.click()
+
+    @property
+    def scan_hint(self):
+        return self.page.locator('.scanhint')
 
     def choose_player(self) -> None:
         self.start()
         self.player_choice.click()
-
-    def choose_host(self) -> None:
-        self.start()
-        self.host_choice.click()
 
     @property
     def camera(self):
