@@ -93,6 +93,11 @@ class PhonePage(BasePage):
     def expect_can_press(self, timeout: int = 8000) -> None:
         expect(self.page.locator('.buzz.go')).to_be_visible(timeout=timeout)
 
+    def expect_cannot_press(self) -> None:
+        """Pogas vēl bloķētas (jautājums tikko atvērts)."""
+        expect(self.page.locator('.buzz')).to_be_visible()
+        expect(self.page.locator('.buzz.go')).to_have_count(0)
+
     def expect_answering(self) -> None:
         expect(self.page.locator('.buzz.win')).to_be_visible()
 

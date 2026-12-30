@@ -115,7 +115,7 @@ export function syncClip(){
     a.src = url; seek(a, r.start);
     a.addEventListener('loadedmetadata', () => { if (clip.start >= a.duration) a.currentTime = 0; }, {once: true});
   }
-  const want = !G.splash && (G.phase === 'open' || (G.phase === 'answering' && G.bonus) || G.replay);
+  const want = !G.splash && (G.phase === 'reading' || G.phase === 'open' || (G.phase === 'answering' && G.bonus) || G.replay);   // skan jau, kamēr pogas bloķētas
   if (want && !a.ended && a.currentTime < endOf(a) - 0.05) play(a); else if (!a.paused) a.pause();
 }
 /** „🔁 Vēlreiz” (R): fragments no sākuma, arī kamēr komanda atbild vai atbilde parādīta */

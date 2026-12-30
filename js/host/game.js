@@ -1,5 +1,5 @@
 /* Jautājuma gaita: board → reading (pogas bloķētas) → open → answering → reveal → board */
-import { H, st, save, curQ, qKey, freshQuestion, resetQuestion, bonusTeam, refundOpen, cleanScore, isBlank, isDouble, isDone, mediaOf, roundOf, roundDone, nextRound } from './state.js';
+import { H, st, save, curQ, qKey, freshQuestion, resetQuestion, bonusTeam, refundOpen, cleanScore, isBlank, isDouble, isDone, roundOf, roundDone, nextRound } from './state.js';
 import { startRoundBreak } from './rounds.js';
 import { buzzerBeep, countTick, timeUpBuzz, doubleFanfare } from './audio.js';
 import { randomInt } from '../lib/util.js';
@@ -20,7 +20,6 @@ export function openQ(c, r){
   st.qid++;
   st.G.stats0 = JSON.stringify(H.stats);   // ja jautājumu atceļ – statistika kā pirms tā
   st.G.clip = ++clipSeq;
-  const m = mediaOf(H.cats[c].qs[r]), music = !!m && m.type === 'audio';   // melodija: pogas atveras uzreiz, kamēr skan
   const b = bonusTeam();
   if (b >= 0 && isDouble(c, r)) moveDouble(c, r);   // pirmais jautājums (izlozes balva) nav dubultais – ×2 pārceļ citur
   if (b >= 0){
@@ -33,11 +32,10 @@ export function openQ(c, r){
     doubleFanfare();
     st.G.timer = setTimeout(() => {
       st.G.splash = false; update();
-      st.G.timer = setTimeout(openBuzzers, music ? 0 : Math.max(0, H.delay) * 1000);
+      st.G.timer = setTimeout(openBuzzers, Math.max(0, H.delay) * 1000);
     }, TIMING.doubleSplashMs);
   } else {
-    Object.assign(st.G, {c, r, phase: 'reading'});
-    if (music){ openBuzzers(); return; }
+    Object.assign(st.G, {c, r, phase: 'reading'});   // arī melodijai: tā jau skan (syncClip), pogas atveras pēc H.delay
     st.G.timer = setTimeout(openBuzzers, Math.max(0, H.delay) * 1000);
   }
   update();

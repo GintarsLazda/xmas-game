@@ -25,7 +25,9 @@ def test_image_question_shows_the_picture_only_on_tv(host, join_party, media_fil
 
 
 def test_tune_plays_until_someone_buzzes_and_resumes_after_wrong(host, join_party, media_files):
+    """Melodija skan uzreiz, bet pogas atveras pēc tā paša bloķēšanas laika kā citiem jautājumiem (Ziemassvētku spēlē – uzreiz)."""
     host.setup.add_tune(0, 0, media_files['tune'])
+    host.setup.set_delay(4)
     game = join_party(host)
     game.start()
     game.skip_draw_prize()
@@ -33,8 +35,10 @@ def test_tune_plays_until_someone_buzzes_and_resumes_after_wrong(host, join_part
 
     host.board.open_cell(0)
 
-    rukis.expect_can_press(timeout=1500)                   # pogas atveras uzreiz, bez lasīšanas laika
-    wait_until(host.clip_playing, 'melodija skan')
+    wait_until(host.clip_playing, 'melodija skan jau, kamēr pogas bloķētas')
+    rukis.expect_cannot_press()
+    rukis.expect_can_press(timeout=6000)
+    assert host.clip_playing()
     expect(host.board.music).to_have_class(re.compile('on'))
     host.shot('s_tune_question')
 

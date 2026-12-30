@@ -214,7 +214,7 @@ Jautājuma / tēmas dzēšana un pārkārtošana spēles laikā – vienmēr cau
 **Attēlu / melodiju jautājumi** (`host/media.js`): jautājumā `q[3] = {type:'img'|'audio', id, name, start?, dur?}` (`mediaOf`, `hasQuestion` state.js – jautājums ar failu bez teksta arī ir derīgs).
 Fails – tikai pārlūka IndexedDB (`media:<id>` → `{name, blob}`), failā (⬇ Saglabāt) tikai apraksts; ja faila nav (`mediaMissing`) – sarkans iestatījumos un pārbaudēs pirms spēles.
 Dzēšot jautājumu / tēmu / failu – `dropMediaOf` / `removeMedia` izdzēš failu; ielāde no faila failus NEdzēš (atkārtota ielāde tos atgūst).
-Attēls: uz TV liels (`.qimg`), lasīšanas laiks kā parasti. Melodija: pogas atveras uzreiz (`openQ` → `openBuzzers`), `syncClip()` (render.js `refresh`) skan, kamēr `open`
+Attēls: uz TV liels (`.qimg`), lasīšanas laiks kā parasti. Melodija: skan uzreiz, pogas atveras pēc tā paša `H.delay` kā citiem jautājumiem (arī dubultajam), `syncClip()` (render.js `refresh`) skan, kamēr `reading` / `open`
 (vai izlozes balva / `G.replay`), apstājas pie spiediena, pēc ✗ turpinās; `G.clip` – atskaņojuma nr. (jauns jautājums = no sākuma); „🔁 Melodija vēlreiz” (R, `ctl 'replay'`).
 Atskaņo ar `HTMLAudioElement` (lieli faili netiek atkodēti atmiņā).
 Paraugi iestatījumos („▶ Klausīties” – `previewClip`, `clipPlayingOf(m)` tikai skanošajai; uzvaras dziesma – `playSong(start, true)`) skan pa vienam un apstājas, ejot uz spēli (`goGame`: `stopClip`, `stopSongPreview`). Telefoni attēlu / melodiju nesaņem; pultij `media`, `clipOn`, tabulā `md`.
