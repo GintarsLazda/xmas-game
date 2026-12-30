@@ -76,6 +76,12 @@ class HostPage(BasePage):
         return self.page.evaluate("import('./js/host/state.js').then(m => m.st.rb && m.H.teams[m.st.rb.starter].name)")
 
     # sagatavošana testiem: tieši maina spēles stāvokli (H) un izsūta to ierīcēm
+    def use_theme(self, theme: str) -> None:
+        """Izskats uzreiz (arī spēles laikā, bez iestatījumiem): neon / studio / paper / xmas."""
+        self.page.evaluate("""t => Promise.all([import('./js/host/state.js'), import('./js/lib/theme.js')])
+            .then(([s, th]) => { s.H.theme = t; s.save(); th.applyTheme(t); })""", theme)
+        self.expect_theme(theme)
+
     def rename_teams(self, *names: str) -> None:
         """Komandām (pēc kārtas) citi nosaukumi."""
         teams = self.page.evaluate("import('./js/host/state.js').then(m => m.H.teams)")
