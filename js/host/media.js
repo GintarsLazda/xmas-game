@@ -5,6 +5,7 @@
 import { idbGet, idbPut } from '../lib/storage.js';
 import { MAX_IMAGE_BYTES, MAX_SONG_BYTES, CLIP_SEC, CLIP_MAX_SEC } from '../config.js';
 import { H, st, curQ, mediaOf } from './state.js';
+import { openBuzzers } from './game.js';
 import { tk } from '../lib/i18n.js';
 
 const files = new Map();             // id → {url, missing}
@@ -83,11 +84,15 @@ function el(){
   if (clip.el) return clip.el;
   const a = clip.el = new Audio();
   a.preload = 'auto';
-  a.addEventListener('timeupdate', () => { if (a.currentTime >= endOf(a) - 0.05 && !a.paused){ a.pause(); st.G.replay = false; } });
-  a.addEventListener('ended', () => { st.G.replay = false; changed(); });   // fails īsāks par fragmentu – nospēlēts, pa apli neskan
+  a.addEventListener('timeupdate', () => { if (a.currentTime >= endOf(a) - 0.05 && !a.paused){ a.pause(); st.G.replay = false; clipDone(); } });
+  a.addEventListener('ended', () => { st.G.replay = false; clipDone(); changed(); });   // fails īsāks par fragmentu – nospēlēts, pa apli neskan
   a.addEventListener('play', changed);
   a.addEventListener('pause', changed);
   return a;
+}
+/** Jautājuma melodija nospēlēta, bet pogas vēl bloķētas (fragments īsāks par H.delay) – atver tās uzreiz, lai nav klusuma (K-14) */
+function clipDone(){
+  if (!clip.preview && clip.token === st.G.clip && st.G.phase === 'reading' && !st.G.splash && st.view === 'game') openBuzzers();
 }
 /** Fragmenta beigas, bet ne tālāk par faila beigām */
 const endOf = a => Math.min(clip.end, Number.isFinite(a.duration) ? a.duration : Infinity);

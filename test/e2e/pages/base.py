@@ -41,6 +41,11 @@ class BasePage:
         """Par cik pikseļiem lapa ir platāka par ekrānu (0 – nekas neiziet ārpus)."""
         return self.page.evaluate('document.documentElement.scrollWidth - innerWidth')
 
+    def sticking_out(self, width: int) -> list:
+        """Teksti, kas sniedzas pāri ekrāna platumam width (telefona emulācijā lapa var pati paplašināties, tāpēc mēra pret doto platumu)."""
+        return self.page.evaluate("""w => [...document.querySelectorAll('#app *')].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())
+            && e.getBoundingClientRect().right > w + 1).map(e => e.textContent.trim().slice(0, 40))""", width)
+
     def track_overflow(self) -> None:
         """Sāk mērīt katrā kadrā, par cik lapa ir platāka par ekrānu (arī īslaicīgi – animāciju laikā)."""
         self.page.evaluate("""() => { window.__maxOver = 0; const f = () => { window.__maxOver = Math.max(window.__maxOver,

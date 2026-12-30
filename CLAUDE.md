@@ -111,7 +111,7 @@ TV dators ir PeerJS "serveris" ar fiksētu ID `lvxmas-xxxxxxxx`. Telefoni ar to 
   PeerJS bezmaksas TURN vairs neeksistē. TURN paroles (6 h; max 60 pieprasījumi / 10 min vienai IP) izsniedz mūsu Cloudflare Worker `https://kurszina-turn.gintarss-lazda.workers.dev/` (`TURN_URL` config.js, kods `tools/turn-worker.js`,
   atslēga tikai Cloudflare: `TURN_KEY_ID`, `TURN_KEY_API_TOKEN`; tikai Origin kurszina.lv). net/peer.js `loadIce()` pirms pirmā savienojuma (TV `startPeer`, `makeClient`),
   gaida max `TIMING.iceFetchMs`; ja neatbild – tikai STUN (`FALLBACK_ICE`); atjauno ik stundu (`refreshIce` maina `iceConfig` saturu – PeerJS to lasa katram jaunam savienojumam). Testos (`&ps=`) – bez TURN.
-  Telefons pēc `TIMING.wifiHintMs` (10 s) bez savienojuma rāda 📶 padomu „tas pats Wi-Fi, kur dators” (player.js `wifiHint`; ne pie „Gaida spēles datoru…”). Instrukcijā – tas pats.
+  Telefons pēc `TIMING.wifiHintMs` (10 s) bez savienojuma rāda 📶 padomu „pārlādē lapu; ja nelīdz – tas pats Wi-Fi, kur dators” (player.js `wifiHint`; ne pie „Gaida spēles datoru…”). Instrukcijā – tas pats.
 - **Drošība**: pults kods `H.key` mainās katrai jaunai spēlei (`resetGame`) un ar „🔄 Mainīt pults kodu” (`changeRemoteKey`, network.js);
   nepareizs kods → `{t:'err'}`, pults rāda kļūdu. Ziņu ierobežojums vienam savienojumam (`RATE` config.js: 20/s, pieteikšanās 5 / 10 s), pārējās ignorē.
   CSP: tikai savi faili; `connect-src` – 0.peerjs.com un 127.0.0.1/localhost (testi). Jaunam ārējam resursam CSP jāpapildina tools/stamp.py.
@@ -214,7 +214,7 @@ Jautājuma / tēmas dzēšana un pārkārtošana spēles laikā – vienmēr cau
 **Attēlu / melodiju jautājumi** (`host/media.js`): jautājumā `q[3] = {type:'img'|'audio', id, name, start?, dur?}` (`mediaOf`, `hasQuestion` state.js – jautājums ar failu bez teksta arī ir derīgs).
 Fails – tikai pārlūka IndexedDB (`media:<id>` → `{name, blob}`), failā (⬇ Saglabāt) tikai apraksts; ja faila nav (`mediaMissing`) – sarkans iestatījumos un pārbaudēs pirms spēles.
 Dzēšot jautājumu / tēmu / failu – `dropMediaOf` / `removeMedia` izdzēš failu; ielāde no faila failus NEdzēš (atkārtota ielāde tos atgūst).
-Attēls: uz TV liels (`.qimg`), lasīšanas laiks kā parasti. Melodija: skan uzreiz, pogas atveras pēc tā paša `H.delay` kā citiem jautājumiem (arī dubultajam), `syncClip()` (render.js `refresh`) skan, kamēr `reading` / `open`
+Attēls: uz TV liels (`.qimg`), lasīšanas laiks kā parasti. Melodija: skan uzreiz, pogas atveras pēc tā paša `H.delay` kā citiem jautājumiem (arī dubultajam; ja fragments beidzas agrāk – tad, `clipDone`), `syncClip()` (render.js `refresh`) skan, kamēr `reading` / `open`
 (vai izlozes balva / `G.replay`), apstājas pie spiediena, pēc ✗ turpinās; `G.clip` – atskaņojuma nr. (jauns jautājums = no sākuma); „🔁 Melodija vēlreiz” (R, `ctl 'replay'`).
 Atskaņo ar `HTMLAudioElement` (lieli faili netiek atkodēti atmiņā).
 Paraugi iestatījumos („▶ Klausīties” – `previewClip`, `clipPlayingOf(m)` tikai skanošajai; uzvaras dziesma – `playSong(start, true)`) skan pa vienam un apstājas, ejot uz spēli (`goGame`: `stopClip`, `stopSongPreview`). Telefoni attēlu / melodiju nesaņem; pultij `media`, `clipOn`, tabulā `md`.

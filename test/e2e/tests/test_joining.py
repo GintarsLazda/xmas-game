@@ -76,6 +76,7 @@ def test_phone_that_cannot_connect_suggests_same_wifi(host, devices):
     expect(phone.text('Savienojas…')).to_be_visible()
     expect(phone.wifi_tip).to_be_hidden()                  # uzreiz vēl ne
     expect(phone.wifi_tip).to_contain_text('tam pašam Wi-Fi', timeout=15_000)
+    expect(phone.wifi_tip).to_contain_text('Pārlādē lapu. Ja nelīdz')   # K-15: vispirms pārlādēt (mobilie dati strādā caur TURN)
     phone.shot('p_wifi_tip')
 
 

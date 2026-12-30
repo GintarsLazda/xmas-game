@@ -40,7 +40,7 @@ export default {
   'GATAVI…': 'ВНИМАНИЕ…',
   'Gaida atļauju…': 'Ожидание разрешения…',
   'Gaida komandas…': 'Ждём команды…',
-  '📶 Nevar savienoties? Pieslēdz telefonu tam pašam Wi-Fi, kur dators, un pārlādē lapu.': '📶 Не удаётся соединиться? Подключите телефон к той же сети Wi-Fi, что и компьютер, и перезагрузите страницу.',
+  '📶 Nevar savienoties? Pārlādē lapu. Ja nelīdz – pieslēdz telefonu tam pašam Wi-Fi, kur dators.': '📶 Не удаётся соединиться? Перезагрузите страницу. Если не помогает – подключите телефон к той же сети Wi-Fi, что и компьютер.',
   'Jautājumu augstāk': 'Вопрос выше',
   'Jautājumu zemāk': 'Вопрос ниже',
   'Tēmu augstāk (uz TV – pa kreisi)': 'Тему выше (на ТВ – левее)',

@@ -24,6 +24,23 @@ def test_image_question_shows_the_picture_only_on_tv(host, join_party, media_fil
     host.shot('s_image_question')
 
 
+def test_short_tune_opens_buttons_when_it_ends_instead_of_silence(host, join_party, media_files):
+    """K-14: fragments (1 s) īsāks par pogu bloķēšanu (6 s) – pogas atveras, tiklīdz melodija beidzas, nevis pēc klusuma."""
+    host.setup.add_tune(0, 0, media_files['tune'])
+    host.setup.set_tune_length(0, 0, 1)
+    host.setup.set_delay(6)
+    game = join_party(host)
+    game.start()
+    game.skip_draw_prize()
+    rukis = game.phone('Rūķi')
+
+    host.board.open_cell(0)
+
+    rukis.expect_cannot_press()
+    rukis.expect_can_press(timeout=4000)
+    assert not host.clip_playing()
+
+
 def test_tune_plays_until_someone_buzzes_and_resumes_after_wrong(host, join_party, media_files):
     """Melodija skan uzreiz, bet pogas atveras pēc tā paša bloķēšanas laika kā citiem jautājumiem (Ziemassvētku spēlē – uzreiz)."""
     host.setup.add_tune(0, 0, media_files['tune'])

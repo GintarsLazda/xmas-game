@@ -215,6 +215,12 @@ class SetupView(BasePage):
         self.media_row(category, question).locator('input[accept="audio/*"]').set_input_files(path)
         expect(self.media_row(category, question).get_by_text('▶ Klausīties')).to_be_visible()
 
+    def set_tune_length(self, category: int, question: int, seconds: int) -> None:
+        """Cik sekundes skan melodijas fragments (lauks „skan (s)”)."""
+        field = self.media_row(category, question).locator('label', has_text='skan (s)').locator('input')
+        field.fill(str(seconds))
+        self.press_tab()
+
     # priekšskatījums „tā izskatīsies uz TV”
     def open_preview(self) -> None:
         self.page.get_by_role('button', name='👁 Priekšskatījums').click()

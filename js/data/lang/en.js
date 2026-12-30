@@ -40,7 +40,7 @@ export default {
   'GATAVI…': 'READY…',
   'Gaida atļauju…': 'Waiting for permission…',
   'Gaida komandas…': 'Waiting for teams…',
-  '📶 Nevar savienoties? Pieslēdz telefonu tam pašam Wi-Fi, kur dators, un pārlādē lapu.': '📶 Can’t connect? Connect the phone to the same Wi-Fi as the computer and reload the page.',
+  '📶 Nevar savienoties? Pārlādē lapu. Ja nelīdz – pieslēdz telefonu tam pašam Wi-Fi, kur dators.': '📶 Can’t connect? Reload the page. If that doesn’t help, connect the phone to the same Wi-Fi as the computer.',
   'Jautājumu augstāk': 'Move question up',
   'Jautājumu zemāk': 'Move question down',
   'Tēmu augstāk (uz TV – pa kreisi)': 'Move category up (left on the TV)',

@@ -91,16 +91,16 @@ export function remoteMain(hostId, key, local){
       const champs = F.rows.filter(x=>x.place===1);
       body = [
         h('div',{class:'q',text: F.champ ? t('🏆 Čempioni: {list}', {list: champs.map(x=>teamLabel(T[x.i])).join(', ')}) : (F.drum ? '🥁 ' + t('Rezultāti…') : t('Rezultāti…'))}),
-        shownRows.map(x=> h('div',{class:'muted',style:'font-size:18px',text: medal(x.place) + ' ' + teamLabel(T[x.i]) + ' – ' + x.score})),
+        shownRows.map(x=> h('div',{class:'muted rfin',style:'font-size:18px',text: medal(x.place) + ' ' + teamLabel(T[x.i]) + ' – ' + x.score})),
         F.awards ? h('div',{class:'q',text:'🎖 ' + t('Apbalvojumi {n}/{of}', {n: F.awards.length, of: F.awardsOf})}) : null,
-        F.awards ? F.awards.map(a=>{ const x = awardText(a); return h('div',{style:'font-size:17px'}, h('b',{text:x.icon + ' ' + x.title + ': '}), a.teams.map(i=>teamLabel(T[i])).join(', ') + ' – ' + x.detail); }) : null,
+        F.awards ? F.awards.map(a=>{ const x = awardText(a); return h('div',{class:'rfin',style:'font-size:17px'}, h('b',{text:x.icon + ' ' + x.title + ': '}), a.teams.map(i=>teamLabel(T[i])).join(', ') + ' – ' + x.detail); }) : null,
         h('div',{class:'big'},
           h('button',{class:'gold', onclick:()=>ctl('board')},t('Uz tabulu →')),
           S.hasSong && F.champ ? h('button',{onclick:()=>ctl('music')}, S.songOn ? t('⏸ Mūzika') : t('▶ Mūzika')) : null)];
     } else if (S.rb){
       const s = T[S.rb.starter];
       body = [h('div',{class:'q',text: t('🎬 {n}. RAUNDS!', {n: S.rb.n}) + (S.rb.x > 1 ? ' · ×' + S.rb.x : '')}),
-        s ? h('div',{class:'muted',text:t('Sāk: {name} – vismazāk punktu 🎯', {name: teamLabel(s)})}) : null,
+        s ? h('div',{class:'muted rfin',text:t('Sāk: {name} – vismazāk punktu 🎯', {name: teamLabel(s)})}) : null,
         h('div',{class:'big'}, h('button',{class:'gold', onclick:()=>ctl('board')},t('Sākt raundu →'))),
         h('button',{onclick:()=>ctl('back')},t('← Atpakaļ uz tabulu'))];
     } else if (S.draw){
@@ -142,7 +142,7 @@ export function remoteMain(hostId, key, local){
         h('div',{class:'a',text:'✓ '+S.a}),
         h('div',{class:'q', style:S.phase==='answering'?'color:'+T[S.answering].color:'', text:st}),
         S.phase==='answering' && S.clock ? countdownEl(S.clock.end - Date.now(), S.clock.total, t('⏰ Laiks!')) : null,
-        S.order.length ? h('div',{class:'muted',text:S.order.map((o,n)=>`${n+1}. ${teamLabel(T[o.team])} ${buzzTime(S.order, n)}`).join('  ·  ')}) : null,
+        S.order.length ? h('div',{class:'muted rfin',text:S.order.map((o,n)=>`${n+1}. ${teamLabel(T[o.team])} ${buzzTime(S.order, n)}`).join('  ·  ')}) : null,
         h('div',{class:'big'},
           h('button',{class:'ok', disabled:S.phase!=='answering', onclick:()=>ctl('ok')},t('✓ Pareizi')),
           h('button',{class:'bad', disabled:S.phase!=='answering', onclick:()=>ctl('bad')},t('✗ Nepareizi'))),

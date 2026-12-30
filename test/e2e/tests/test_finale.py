@@ -57,6 +57,9 @@ def test_long_team_names_stay_inside_award_cards(game, size, theme):
     _play_briezi_win(game)
     host.rename_teams('ApenesZemJostasVietasXYZ', 'MMMMMMMMMMMMMMMMMMMMMMMM')   # garākie iespējamie (24 zīmes), bez atstarpēm
     host.use_theme(theme)
+    game.remote.page.set_viewport_size({'width': 320, 'height': 568})               # BUG-34: pults šaurākajā telefonā
+    expect(game.remote.text('MMMMMMMMMMMMMMMMMMMMMMMM').first).to_be_visible()
+    assert game.remote.sticking_out(320) == []                                     # punkti augšā
     host.set_timing(awardsDelayMs=300, awardStepMs=300)
 
     game.remote.show_results()
@@ -67,6 +70,9 @@ def test_long_team_names_stay_inside_award_cards(game, size, theme):
     host.page.wait_for_timeout(800)                            # pēdējās kartītes animācija
     host.shot(f's_awards_long_{size[0]}_{theme}')
     assert host.show.names_sticking_out() == []
+    game.remote.shot(f'r_awards_long_320_{theme}')
+    game.remote.page.evaluate('scrollTo(0, 0)')
+    assert game.remote.sticking_out(320) == []                                     # „Čempioni”, vietas, apbalvojumi
 
 
 @pytest.mark.skipif(not TEST_SONG, reason='TEST_SONG nav norādīts')

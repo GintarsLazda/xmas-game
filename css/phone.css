@@ -40,6 +40,7 @@
 .rm.pc{max-width:900px;padding:24px}
 /* pults „✏️ Labot punktus” */
 .rm .fixbtn{align-self:flex-start;padding:8px 14px;font-size:15px}
+.rm .rscores>span,.rm .q,.rm .rfin{max-width:100%;min-width:0;overflow-wrap:anywhere}   /* garš nosaukums bez atstarpēm (24 M) – pārnesas, lapa nekļūst platāka (BUG-34) */
 .rm .rscore{display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:12px;background:var(--bg2)}
 .rm .rscore .steps{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .rm .rscore .steps button{padding:6px 12px;min-width:52px}

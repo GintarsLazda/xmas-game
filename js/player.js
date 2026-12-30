@@ -135,7 +135,7 @@ export function playerMain(hostId){
       const hint = !online && wifiHint();
       show('spin', h('div',{class:'ph', style:'justify-content:center'},
         brandEl('40px'), h('div',{class:'spin'}), h('div',{class:'msg',text:t(status)}),
-        hint ? h('div',{class:'wifitip', text:t('📶 Nevar savienoties? Pieslēdz telefonu tam pašam Wi-Fi, kur dators, un pārlādē lapu.')}) : null,
+        hint ? h('div',{class:'wifitip', text:t('📶 Nevar savienoties? Pārlādē lapu. Ja nelīdz – pieslēdz telefonu tam pašam Wi-Fi, kur dators.')}) : null,
         langSwitch()));
       return;
     }
