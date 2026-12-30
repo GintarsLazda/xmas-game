@@ -7,7 +7,19 @@
    Šo failu kopē uz Cloudflare ar roku (sk. README „Cloudflare TURN”); spēles lapa to neielādē. */
 
 const ORIGINS = ['https://kurszina.lv', 'https://www.kurszina.lv'];
-const TTL = 172800;   // 48 h – maksimums; spēles lapa pati atjauno ik 12 h
+const TTL = 6 * 3600;   // 6 h: nozagta parole ilgi nederēs; spēles lapa paroles atjauno ik stundu (TIMING.iceRefreshMs)
+
+/* Ierobežojums vienai IP adresei: LIMIT pieprasījumi WINDOW_MS laikā (visai ballītei vienā Wi-Fi pietiek ar ~20).
+   Aptuvens: katra Worker kopija skaita atsevišķi – tas ir „ātruma valnis”, nevis pilna aizsardzība. */
+const LIMIT = 60, WINDOW_MS = 10 * 60e3;
+const seen = new Map();   // ip → {n, since}
+function tooMany(ip, now = Date.now()){
+  const e = seen.get(ip);
+  if (e && now - e.since < WINDOW_MS) return ++e.n > LIMIT;
+  seen.set(ip, {n: 1, since: now});
+  if (seen.size > 5000) for (const [k, v] of seen) if (now - v.since >= WINDOW_MS) seen.delete(k);
+  return false;
+}
 
 export default {
   async fetch(request, env){
@@ -17,6 +29,7 @@ export default {
     if (allowed) headers['Access-Control-Allow-Origin'] = origin;
     if (request.method === 'OPTIONS') return new Response(null, {status: 204, headers: {...headers, 'Access-Control-Allow-Methods': 'GET'}});
     if (!allowed || request.method !== 'GET') return new Response('forbidden', {status: 403, headers});
+    if (tooMany(request.headers.get('CF-Connecting-IP') || '?')) return new Response('too many requests', {status: 429, headers});
 
     const r = await fetch(`https://rtc.live.cloudflare.com/v1/turn/keys/${env.TURN_KEY_ID}/credentials/generate-ice-servers`, {
       method: 'POST',

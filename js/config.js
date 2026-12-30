@@ -39,7 +39,7 @@ export const TIMING = {
   presenterPingMs: 1500,     // vadītāja logs ziņo, ka ir atvērts
   presenterTimeoutMs: 5000,
   iceFetchMs: 4000,          // tik ilgi gaida TURN paroles; ja nav – savienojas bez TURN
-  iceRefreshMs: 12 * 3600e3, // jaunas TURN paroles (derīgas 48 h) – ja spēles lapa atvērta ilgi
+  iceRefreshMs: 3600e3,      // jaunas TURN paroles ik stundu (derīgas 6 h, tools/turn-worker.js) – ja spēles lapa atvērta ilgi
 };
 
 /** Mūsu Cloudflare Worker (tools/turn-worker.js): izsniedz īslaicīgas TURN paroles tikai kurszina.lv lapai */

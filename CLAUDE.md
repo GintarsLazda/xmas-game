@@ -106,9 +106,9 @@ TV dators ir PeerJS "serveris" ar fiksētu ID `lvxmas-xxxxxxxx`. Telefoni ar to 
 - Vienmēr tiek sūtīts **pilns stāvoklis**, nevis izmaiņas. Kurš nospieda pirmais, nosaka pēc tā, kad TV saņēma ziņu.
 - Klienti katras 2,5 s pārbauda savienojumu un paši pievienojas atkārtoti (`makeClient`).
 - Tiešs savienojums (WebRTC) – vienā Wi-Fi; ja tas neizdodas (Windows ugunsmūris / „Publisks” tīkls, viesu Wi-Fi, mobilie dati, CGNAT) – caur **Cloudflare TURN**.
-  PeerJS bezmaksas TURN vairs neeksistē. TURN paroles (48 h) izsniedz mūsu Cloudflare Worker `https://kurszina-turn.gintarss-lazda.workers.dev/` (`TURN_URL` config.js, kods `tools/turn-worker.js`,
+  PeerJS bezmaksas TURN vairs neeksistē. TURN paroles (6 h; max 60 pieprasījumi / 10 min vienai IP) izsniedz mūsu Cloudflare Worker `https://kurszina-turn.gintarss-lazda.workers.dev/` (`TURN_URL` config.js, kods `tools/turn-worker.js`,
   atslēga tikai Cloudflare: `TURN_KEY_ID`, `TURN_KEY_API_TOKEN`; tikai Origin kurszina.lv). net/peer.js `loadIce()` pirms pirmā savienojuma (TV `startPeer`, `makeClient`),
-  gaida max `TIMING.iceFetchMs`; ja neatbild – tikai STUN (`FALLBACK_ICE`); atjauno ik 12 h (`refreshIce` maina `iceConfig` saturu – PeerJS to lasa katram jaunam savienojumam). Testos (`&ps=`) – bez TURN.
+  gaida max `TIMING.iceFetchMs`; ja neatbild – tikai STUN (`FALLBACK_ICE`); atjauno ik stundu (`refreshIce` maina `iceConfig` saturu – PeerJS to lasa katram jaunam savienojumam). Testos (`&ps=`) – bez TURN.
   Telefons pēc `TIMING.wifiHintMs` (10 s) bez savienojuma rāda 📶 padomu „tas pats Wi-Fi, kur dators” (player.js `wifiHint`; ne pie „Gaida spēles datoru…”). Instrukcijā – tas pats.
 - **Drošība**: pults kods `H.key` mainās katrai jaunai spēlei (`resetGame`) un ar „🔄 Mainīt pults kodu” (`changeRemoteKey`, network.js);
   nepareizs kods → `{t:'err'}`, pults rāda kļūdu. Ziņu ierobežojums vienam savienojumam (`RATE` config.js: 20/s, pieteikšanās 5 / 10 s), pārējās ignorē.
