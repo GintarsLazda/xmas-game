@@ -14,7 +14,7 @@ Pilna instrukcija spēlētājiem un vadītājam: `…/?help` (saite **📖 Instr
    Ar **↑ ↓** jautājumu pārvieto citā vietā tēmā (vērtība paliek vietā) vai maina tēmu secību. **👁 Priekšskatījums** rāda raunda tabulu un katru jautājumu (ar attēlu / melodiju) tieši tā, kā uz TV – spēlei tas neko nemaina.
    Spēle pārbauda, vai nekas nav aizmirsts (jautājumi bez atbildēm, tukšas tēmas, izšķirošie jautājumi, tikai 1 komanda), un parāda sarakstu: **← Labot** vai **Sākt tik un tā →**.
 3. Komandas noskenē QR kodu (ar telefona kameru vai kurszina.lv → **▶ Sākt spēli** → **📷 Esmu dalībnieks**), telefonā ievada savu komandas nosaukumu, izvēlas emocijzīmi (🦊 🐼 🚀 …, redzama uz TV) un spiež **Gatavi!**. Katra komanda automātiski saņem savu pogas skaņu (🔔 zvans, 📯 taure, 🦆 pīle …), kas skan no TV.
-   Telefoniem jābūt tajā pašā Wi-Fi, kur dators: ja telefons 10 s nevar savienoties, tas parāda 📶 padomu. Uz ekrāna redzams, kuras komandas ir pieteikušās un gaida. Kad visi ir klāt, spied **Aiziet!** – izloze nosaka, kura komanda sāk.
+   Labāk, ja telefoni ir tajā pašā Wi-Fi, kur dators (tiešs savienojums – ātrākais). Ja tiešs savienojums neizdodas (mobilie dati, viesu Wi-Fi, Windows ugunsmūris), telefons savienojas caur Cloudflare TURN starpniekserveri. Ja telefons 10 s nevar savienoties, tas parāda 📶 padomu. Uz ekrāna redzams, kuras komandas ir pieteikušās un gaida. Kad visi ir klāt, spied **Aiziet!** – izloze nosaka, kura komanda sāk.
 4. Vadītāja pults QR kods ir Iestatījumos (tavam telefonam). Katrai jaunai spēlei tas mainās; „🔄 Mainīt pults kodu” – ja kods nonācis pie citiem.
 5. Pirms sākuma: **🔔 Pārbaudīt pogas** (katra komanda nospiež pogu telefonā – uz TV iedegas 🔔) un **🔊 Pārbaudīt skaņu** (vai skaņa nāk no TV).
 6. Ja dators ir pieslēgts TV ar HDMI (paplašināts ekrāns): spied **🖥 Vadītāja logs**, spēles logu pārvelc uz TV un ieslēdz pilnekrānu, bet vadītāja logu (ar atbildēm) atstāj datora ekrānā.
@@ -45,6 +45,14 @@ Tehniskās detaļas un testi ir aprakstīti `CLAUDE.md`.
 - `js/host/`: TV un vadītāja loģika, ekrāni ir `js/host/views/`. `js/player.js`: komandas telefons. `js/remote.js`: vadītāja pults un logs. `js/help.js`: instrukcija.
 - `js/landing.js`: sākumlapa (telefonā – dalībnieks / vadītājs). `js/scan.js`: QR skenēšana ar kameru lapā.
 - `js/vendor/`: PeerJS, qrcode-generator (MIT) un jsQR (Apache-2.0, QR lasītājs) – iebūvēti, nevis no CDN.
+- `tools/turn-worker.js`: Cloudflare Worker, kas izsniedz īslaicīgas TURN paroles (sk. „Cloudflare TURN”).
 - `tools/stamp.py`: kešatmiņas versijas un drošības politika (CSP) index.html (pirms publicēšanas). `tools/i18n_keys.py`: pārbauda, vai visi teksti ir iztulkoti.
 
 Lapa jāatver caur http(s) (GitHub Pages vai `python3 test/serve.py`), nevis kā failu no diska.
+
+## Cloudflare TURN
+Ja telefons nevar savienoties ar datoru tieši, dati iet caur Cloudflare TURN (bez maksas līdz 1000 GB mēnesī). Atslēga glabājas tikai Cloudflare:
+1. Cloudflare panelī **Realtime → TURN Server → Create** – saglabā atslēgas ID un slepeno kodu (rāda tikai vienreiz).
+2. **Workers & Pages → Create → Worker** (nosaukums, piem., `kurszina-turn`) → **Edit code** → iekopē `tools/turn-worker.js` → **Deploy**.
+3. Worker **Settings → Variables and Secrets**: `TURN_KEY_ID` (Text) un `TURN_KEY_API_TOKEN` (Secret).
+Spēle paroles prasa no Worker adreses `https://kurszina-turn.gintarss-lazda.workers.dev/` (`TURN_URL` js/config.js; CSP – tools/stamp.py). Ja Worker neatbild, spēle strādā kā agrāk (tikai tiešs savienojums).

@@ -1,14 +1,43 @@
 /* PeerJS savienojums (WebRTC). TV ir "serveris" ar fiksētu ID; telefoni un pults ir klienti. */
 import { params } from '../lib/util.js';
-import { TIMING } from '../config.js';
+import { TIMING, TURN_URL } from '../config.js';
 import { tk } from '../lib/i18n.js';
+
+/* Savienojuma ceļi (ICE): tiešs (tas pats Wi-Fi) → caur Cloudflare TURN, ja tiešs neizdodas
+   (Windows ugunsmūris / „Publisks” tīkls, viesu Wi-Fi, mobilie dati). TURN paroles – no mūsu Worker (TURN_URL);
+   ja tas neatbild, paliek tikai STUN (kā agrāk). PeerJS bezmaksas TURN vairs nedarbojas. */
+export const FALLBACK_ICE = [{urls: 'stun:stun.cloudflare.com:3478'}, {urls: 'stun:stun.l.google.com:19302'}];
+const iceConfig = {iceServers: FALLBACK_ICE};   // PeerJS paņem šo objektu katram jaunam savienojumam – atjaunojot mainās tikai saturs
+let iceReady = null;
+
+/** Pieprasa TURN paroles; derīgas – ieliek iceConfig. Atgriež sarakstu, kas tagad tiek lietots. */
+export async function refreshIce(url = TURN_URL){
+  const ac = new AbortController(), timer = setTimeout(() => ac.abort(), TIMING.iceFetchMs);
+  try{
+    const r = await fetch(url, {signal: ac.signal, cache: 'no-store'});
+    const d = r.ok ? await r.json() : null;
+    const list = Array.isArray(d && d.iceServers) ? d.iceServers.filter(s => s && (typeof s.urls === 'string' || Array.isArray(s.urls))) : [];
+    if (list.length) iceConfig.iceServers = list;
+  }catch(e){ console.warn('TURN nav pieejams', e && e.name); }
+  finally{ clearTimeout(timer); }
+  return iceConfig.iceServers;
+}
+
+/** Vienreiz pirms pirmā savienojuma (testos ar &ps= – bez TURN), tad atjauno ik TIMING.iceRefreshMs */
+export function loadIce(){
+  if (!iceReady){
+    if (params.get('ps')) iceReady = Promise.resolve(iceConfig.iceServers);
+    else { iceReady = refreshIce(); setInterval(() => refreshIce(), TIMING.iceRefreshMs); }
+  }
+  return iceReady;
+}
 
 /** ?ps=host:port – lokāls PeerJS serveris testiem; citādi PeerJS bezmaksas mākonis */
 export function peerOpts(){
   const ps = params.get('ps');
-  if (!ps) return {debug: 1};
+  if (!ps) return {debug: 1, config: iceConfig};
   const [host, port] = ps.split(':');
-  return {host, port: +port, path: '/', secure: false, debug: 1};
+  return {host, port: +port, path: '/', secure: false, debug: 1, config: iceConfig};
 }
 
 /**
@@ -51,8 +80,10 @@ export function makeClient(hostId, onOpen, onData, onStatus){
     else connect();
   }
 
-  newPeer();
-  setInterval(tick, TIMING.clientTickMs);
-  document.addEventListener('visibilitychange', ()=>{ if (document.visibilityState === 'visible') tick(); });
+  loadIce().then(()=>{
+    newPeer();
+    setInterval(tick, TIMING.clientTickMs);
+    document.addEventListener('visibilitychange', ()=>{ if (document.visibilityState === 'visible') tick(); });
+  });
   return { send(d){ if (conn && conn.open){ try{ conn.send(d); return true; }catch(e){} } return false; } };
 }

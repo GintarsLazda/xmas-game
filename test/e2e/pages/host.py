@@ -100,6 +100,18 @@ class HostPage(BasePage):
         """Uzvaras dziesma (vai tās paraugs iestatījumos) pašlaik skan."""
         return self.page.evaluate("import('./js/host/audio.js').then(m => m.songPlaying())")
 
+    def turn_servers(self, worker) -> dict:
+        """Spēles lapa pieprasa TURN paroles; Worker atbildi aizstāj worker: dict (JSON), HTTP kods vai None (nav tīkla).
+        Atgriež {'used': saraksts, ko lapa tagad lieto, 'peer': ko saņem PeerJS jauniem savienojumiem}."""
+        cors = {'Access-Control-Allow-Origin': '*'}
+        def answer(route):
+            if worker is None: route.abort()
+            elif isinstance(worker, int): route.fulfill(status=worker, body='error', headers=cors)
+            else: route.fulfill(status=200, json=worker, headers=cors)
+        self.page.route('https://kurszina-turn.gintarss-lazda.workers.dev/**', answer)
+        return self.page.evaluate("""import('./js/net/peer.js')
+            .then(async m => ({used: await m.refreshIce(), peer: m.peerOpts().config.iceServers}))""")
+
     def set_timing(self, **values) -> None:
         """Paātrina laikus testam, piemēram set_timing(awardsDelayMs=500)."""
         self.page.evaluate("v => import('./js/config.js').then(m => Object.assign(m.TIMING, v))", values)

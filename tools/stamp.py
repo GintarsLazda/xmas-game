@@ -22,7 +22,7 @@ else:
     s = s.replace('<script src="js/vendor/peerjs.min.js"', block + '\n<script src="js/vendor/peerjs.min.js"', 1)
 # CSS, bibliotēkas un main.js: ?v=<hash>
 s = re.sub(r'(href|src)="((?:css|js)/[^"?]+\.(?:css|js))(?:\?v=[0-9a-f]+)?"', lambda m: f'{m.group(1)}="{m.group(2)}?v={ver(m.group(2))}"', s)
-# CSP: tikai savi faili; savienojumi – PeerJS mākonis (0.peerjs.com) un lokāls testa serveris (&ps=127.0.0.1:9000)
+# CSP: tikai savi faili; savienojumi – PeerJS mākonis (0.peerjs.com), TURN paroles (Cloudflare Worker, tools/turn-worker.js) un lokāls testa serveris (&ps=127.0.0.1:9000)
 body = block[block.index('>') + 1:block.rindex('</script>')]
 digest = base64.b64encode(hashlib.sha256(body.encode('utf-8')).digest()).decode()
 csp = ("default-src 'self'; "
@@ -31,7 +31,7 @@ csp = ("default-src 'self'; "
        "img-src 'self' blob: data:; "
        "media-src 'self' blob:; "
        "font-src 'self'; "
-       "connect-src 'self' https://0.peerjs.com wss://0.peerjs.com http://127.0.0.1:* ws://127.0.0.1:* http://localhost:* ws://localhost:*; "
+       "connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://kurszina-turn.gintarss-lazda.workers.dev http://127.0.0.1:* ws://127.0.0.1:* http://localhost:* ws://localhost:*; "
        "object-src 'none'; base-uri 'self'; form-action 'none'")
 meta = f'<meta http-equiv="Content-Security-Policy" content="{csp}">'
 if 'http-equiv="Content-Security-Policy"' in s:

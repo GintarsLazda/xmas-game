@@ -69,6 +69,7 @@ test/
   serve.py              statisks HTTP serveris testiem (127.0.0.1:8080)
 tools/stamp.py          kešatmiņas versijas un CSP (ar import map sha256) index.html (palaist pirms publicēšanas)
 tools/library.py        bibliotēka: `decode > fails ārpus repo` → labo → `encode fails` (atšifrētu failu repo nelikt)
+tools/turn-worker.js    Cloudflare Worker (kurszina-turn, workers.dev): īslaicīgas TURN paroles; kopē uz Cloudflare ar roku (README „Cloudflare TURN”)
 tools/i18n_keys.py      pārbauda, vai katram t()/tk() tekstam ir EN un RU tulkojums (palaist pēc teksta maiņas)
 ```
 Cikliskie importi starp `host/*` moduļiem ir apzināti: funkcijas tiek sauktas tikai izpildes laikā, nevis ielādējot.
@@ -104,8 +105,11 @@ TV dators ir PeerJS "serveris" ar fiksētu ID `lvxmas-xxxxxxxx`. Telefoni ar to 
 - Izšķirošā jautājuma laikā pogu spiedienus pieņem tikai no neizšķirtajām komandām (arī ja kāda pievienojas tagad).
 - Vienmēr tiek sūtīts **pilns stāvoklis**, nevis izmaiņas. Kurš nospieda pirmais, nosaka pēc tā, kad TV saņēma ziņu.
 - Klienti katras 2,5 s pārbauda savienojumu un paši pievienojas atkārtoti (`makeClient`).
-- Tiešs savienojums (WebRTC) drošs vienā Wi-Fi; ar mobilajiem datiem / citā tīklā (CGNAT) vajag TURN – PeerJS bezmaksas TURN bieži nestrādā, sava TURN nav (atslēgas būtu publiskas).
-  Tāpēc telefons pēc `TIMING.wifiHintMs` (10 s) bez savienojuma rāda 📶 padomu „tas pats Wi-Fi, kur dators” (player.js `wifiHint`; ne pie „Gaida spēles datoru…”). Instrukcijā – tas pats.
+- Tiešs savienojums (WebRTC) – vienā Wi-Fi; ja tas neizdodas (Windows ugunsmūris / „Publisks” tīkls, viesu Wi-Fi, mobilie dati, CGNAT) – caur **Cloudflare TURN**.
+  PeerJS bezmaksas TURN vairs neeksistē. TURN paroles (48 h) izsniedz mūsu Cloudflare Worker `https://kurszina-turn.gintarss-lazda.workers.dev/` (`TURN_URL` config.js, kods `tools/turn-worker.js`,
+  atslēga tikai Cloudflare: `TURN_KEY_ID`, `TURN_KEY_API_TOKEN`; tikai Origin kurszina.lv). net/peer.js `loadIce()` pirms pirmā savienojuma (TV `startPeer`, `makeClient`),
+  gaida max `TIMING.iceFetchMs`; ja neatbild – tikai STUN (`FALLBACK_ICE`); atjauno ik 12 h (`refreshIce` maina `iceConfig` saturu – PeerJS to lasa katram jaunam savienojumam). Testos (`&ps=`) – bez TURN.
+  Telefons pēc `TIMING.wifiHintMs` (10 s) bez savienojuma rāda 📶 padomu „tas pats Wi-Fi, kur dators” (player.js `wifiHint`; ne pie „Gaida spēles datoru…”). Instrukcijā – tas pats.
 - **Drošība**: pults kods `H.key` mainās katrai jaunai spēlei (`resetGame`) un ar „🔄 Mainīt pults kodu” (`changeRemoteKey`, network.js);
   nepareizs kods → `{t:'err'}`, pults rāda kļūdu. Ziņu ierobežojums vienam savienojumam (`RATE` config.js: 20/s, pieteikšanās 5 / 10 s), pārējās ignorē.
   CSP: tikai savi faili; `connect-src` – 0.peerjs.com un 127.0.0.1/localhost (testi). Jaunam ārējam resursam CSP jāpapildina tools/stamp.py.

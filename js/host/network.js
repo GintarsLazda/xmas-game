@@ -8,7 +8,7 @@ import { joinTeam, testPress } from './teams.js';
 import { buzz, canUndo, canAdjust, answerClock } from './game.js';
 import { handleCtl } from './controls.js';
 import { refresh } from './render.js';
-import { peerOpts } from '../net/peer.js';
+import { peerOpts, loadIce } from '../net/peer.js';
 import { rand, baseUrl } from '../lib/util.js';
 import { tiebreakQuestions } from './tiebreak.js';
 import { PRESENTER_CHANNEL, TIMING, RATE } from '../config.js';
@@ -21,7 +21,8 @@ const channel = ('BroadcastChannel' in window) ? new BroadcastChannel(PRESENTER_
 export const netStatus = () => ({ ok: peerOk, msg: peerMsg });
 
 /* ---------- PeerJS ---------- */
-export function startPeer(){
+export async function startPeer(){
+  await loadIce();   // TURN paroles (vai bez tām pēc TIMING.iceFetchMs)
   try{ if (peer) peer.destroy(); }catch(e){}
   peerOk = false;
   peer = new window.Peer(H.peerId, peerOpts());

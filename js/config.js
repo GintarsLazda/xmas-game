@@ -38,7 +38,12 @@ export const TIMING = {
   wifiHintMs: 10000,         // telefons tik ilgi nevar savienoties → 📶 padoms par to pašu Wi-Fi
   presenterPingMs: 1500,     // vadītāja logs ziņo, ka ir atvērts
   presenterTimeoutMs: 5000,
+  iceFetchMs: 4000,          // tik ilgi gaida TURN paroles; ja nav – savienojas bez TURN
+  iceRefreshMs: 12 * 3600e3, // jaunas TURN paroles (derīgas 48 h) – ja spēles lapa atvērta ilgi
 };
+
+/** Mūsu Cloudflare Worker (tools/turn-worker.js): izsniedz īslaicīgas TURN paroles tikai kurszina.lv lapai */
+export const TURN_URL = 'https://kurszina-turn.gintarss-lazda.workers.dev/';
 
 /** Izskati: id → nosaukums Iestatījumos (krāsas – css/themes.css). Nosaukumi tiek tulkoti ar t(). */
 export const THEMES = [
